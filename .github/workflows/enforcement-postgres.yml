@@ -51,6 +51,10 @@ jobs:
           ref: '202117ae82a48a7f8d536c29d5d700e8fbf11c70'
           path: .watchtower-dependency
           persist-credentials: false
+      - run: node --import=tsx --test tests/scoped-application-postgres.test.mjs
+        env:
+          NATIVE_CURRENT_PG_PORT: '5432'
+          NATIVE_CURRENT_PG_PASSWORD: local-synthetic-ci-only
       - run: node --import=tsx --test tests/watchtower-river-postgres.test.mjs
         env:
           WATCHTOWER_SIGNAL_SOURCE: .watchtower-dependency

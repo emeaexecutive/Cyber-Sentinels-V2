@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {scopedApplicationBinding,createScopedApplicationPort} from '../lib/qualification/scoped-application-client.ts';
+const env={QUALIFICATION_SCOPED_APPLICATION:'true',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk',CYBER_SENTINELS_ENVIRONMENT:'staging',CONTROL_PLANE_STAGING_QUALIFICATION:'true',CYBER_SENTINELS_PUBLIC_ORIGIN:'https://cyber-sentinels-pr58-acceptance.vercel.app',NEXT_PUBLIC_SUPABASE_URL:'https://agpyhygpfmppjkxwcpac.supabase.co',QUALIFICATION_TENANT_ID:'12345678-1234-4234-8234-123456789012',QUALIFICATION_OWNER_ID:'22345678-1234-4234-8234-123456789012',QUALIFICATION_RUN_ID:'qualification:actual-run-01',QUALIFICATION_APPLICATION_DATABASE_URL:'postgresql://qualification31_login:synthetic@db.agpyhygpfmppjkxwcpac.supabase.co/postgres'};
+test('scoped application requires exact isolated Preview, tenant, owner and dedicated login',()=>{
+ assert.equal(scopedApplicationBinding({}),null);assert.equal(scopedApplicationBinding(env).tenant,env.QUALIFICATION_TENANT_ID);
+ for(const change of [{VERCEL_ENV:'production'},{SUPABASE_SERVICE_ROLE_KEY:'forbidden'},{SUPABASE_SECRET_KEY:'forbidden'},{SUPABASE_ACCESS_TOKEN:'forbidden'},{NEXT_PUBLIC_SUPABASE_URL:'https://production.supabase.co'},{QUALIFICATION_OWNER_ID:'arbitrary'},{QUALIFICATION_APPLICATION_DATABASE_URL:env.QUALIFICATION_APPLICATION_DATABASE_URL.replace('qualification31_login','postgres')},{QUALIFICATION_APPLICATION_DATABASE_URL:env.QUALIFICATION_APPLICATION_DATABASE_URL+'?sslmode=disable'}])assert.throws(()=>scopedApplicationBinding({...env,...change}));
+});
+test('actual source query shapes are bounded and execute once without fabricating database data',async()=>{
+ const calls=[];const data={entity_id:'actual-database-row'};const client=createScopedApplicationPort(async command=>{calls.push(command);return {data,error:null};});
+ const query=client.from('operational_entities').select('entity_id,lifecycle_state').eq('enterprise_id',env.QUALIFICATION_TENANT_ID).eq('entity_id','agent:one').order('created_at',{ascending:false}).limit(1).maybeSingle();
+ assert.equal((await query).data,data);await query;assert.equal(calls.length,1);assert.equal(calls[0].single,'optional');assert.equal(calls[0].limit,1);assert.throws(()=>query.eq('enterprise_id','changed'));
+ await client.rpc('consume_public_api_rate_limit_v1',{p_tenant_id:env.QUALIFICATION_TENANT_ID});assert.equal(calls[1].rpc,'consume_public_api_rate_limit_v1');
+ assert.equal(client.auth,undefined);assert.equal(client.schema,undefined);
+});
+test('SQL fragments, arbitrary joins, unbounded payload shapes and unsupported upsert fail before transport',async()=>{
+ let calls=0;const client=createScopedApplicationPort(async()=>{calls++;throw Error('unreachable');});
+ for(const attempt of [()=>client.from('api_keys;drop table api_keys'),()=>client.from('api_keys').select('*,auth.users(*)'),()=>client.from('api_keys').eq('id OR true','value'),()=>client.from('api_keys').limit(502),()=>client.from('api_keys').or('id.eq.a),true.eq.true'),()=>client.from('api_keys').upsert({id:'a'},{onConflict:'id',ignoreDuplicates:true}),()=>client.rpc('arbitrary.sql()',{})])assert.throws(attempt);
+ assert.equal(calls,0);
+});

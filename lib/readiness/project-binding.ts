@@ -1,4 +1,5 @@
 // Keep credential material and upstream responses out of readiness output.
+import { scopedApplicationBinding } from "../qualification/scoped-application-client.ts";
 const projects = { staging: "agpyhygpfmppjkxwcpac", production: "kecgtsfibkypjuaxqbjx" } as const;
 type Status = "PRESENT" | "MISSING" | "INVALID" | "WRONG ENVIRONMENT";
 
@@ -18,6 +19,9 @@ function credentialStatus(value: string | undefined, role: "anon" | "service_rol
 }
 
 export function configuredProjectBinding(env: NodeJS.ProcessEnv = process.env) {
+  let scopedBackend = false;
+  let scopedInvalid = false;
+  try { scopedBackend = Boolean(scopedApplicationBinding(env)); } catch { scopedInvalid = true; }
   const environment = env.CYBER_SENTINELS_ENVIRONMENT?.trim().toLowerCase();
   const expectedProject = environment === "staging" || environment === "production" ? projects[environment] : null;
   const statuses: Record<string, Status> = {};
@@ -34,10 +38,11 @@ export function configuredProjectBinding(env: NodeJS.ProcessEnv = process.env) {
   }
   statuses.NEXT_PUBLIC_SUPABASE_ANON_KEY = credentialStatus(env.NEXT_PUBLIC_SUPABASE_ANON_KEY, "anon", expectedProject ?? "");
   statuses.SUPABASE_SERVICE_ROLE_KEY = credentialStatus(env.SUPABASE_SERVICE_ROLE_KEY, "service_role", expectedProject ?? "");
-  const valid = Boolean(expectedProject) && statuses.NEXT_PUBLIC_SUPABASE_URL === "PRESENT"
+  if (env.QUALIFICATION_SCOPED_APPLICATION === "true") statuses.QUALIFICATION_APPLICATION_DATABASE_URL = scopedBackend ? "PRESENT" : "INVALID";
+  const valid = !scopedInvalid && Boolean(expectedProject) && statuses.NEXT_PUBLIC_SUPABASE_URL === "PRESENT"
     && (!env.SUPABASE_URL?.trim() || statuses.SUPABASE_URL === "PRESENT")
-    && statuses.NEXT_PUBLIC_SUPABASE_ANON_KEY === "PRESENT" && statuses.SUPABASE_SERVICE_ROLE_KEY === "PRESENT";
-  return { valid, expectedProject, projectIdentity: valid ? "CONFIGURED" : "INVALID", statuses };
+    && statuses.NEXT_PUBLIC_SUPABASE_ANON_KEY === "PRESENT" && (scopedBackend || statuses.SUPABASE_SERVICE_ROLE_KEY === "PRESENT");
+  return { valid, expectedProject, projectIdentity: valid ? "CONFIGURED" : "INVALID", backendMode: scopedBackend ? "scoped" : "service-role", statuses };
 }
 
 export async function verifyRuntimeProjectBinding(env: NodeJS.ProcessEnv = process.env, request: typeof fetch = fetch) {
@@ -57,12 +62,17 @@ export async function verifyRuntimeProjectBinding(env: NodeJS.ProcessEnv = proce
   }
   const [browser, server] = await Promise.all([
     probe("/auth/v1/settings", env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim(), false),
-    probe("/auth/v1/admin/users?page=1&per_page=1", env.SUPABASE_SERVICE_ROLE_KEY!.trim(), true),
+    configured.backendMode === "scoped" ? Promise.resolve(null)
+      : probe("/auth/v1/admin/users?page=1&per_page=1", env.SUPABASE_SERVICE_ROLE_KEY!.trim(), true),
   ]);
-  const valid = browser === "PRESENT" && server === "PRESENT";
+  // Scoped database acceptance is checked by the real readiness RPC in /api/ready;
+  // no Auth-admin probe or synthetic server-permission result is used here.
+  const valid = browser === "PRESENT" && (configured.backendMode === "scoped" || server === "PRESENT");
   return {
     ...configured, valid, projectIdentity: valid ? "VALID" : "INVALID",
+    ...(configured.backendMode === "scoped" ? { databaseContract: "REQUIRES_SCOPED_READINESS_RPC" } : {}),
     productionProjectActive: valid ? configured.expectedProject === projects.production ? "ACTIVE" : "NOT_ACTIVE" : "NOT_CHECKED",
-    statuses: { ...configured.statuses, NEXT_PUBLIC_SUPABASE_ANON_KEY: browser, SUPABASE_SERVICE_ROLE_KEY: server },
+    statuses: { ...configured.statuses, NEXT_PUBLIC_SUPABASE_ANON_KEY: browser,
+      ...(configured.backendMode === "scoped" ? {} : { SUPABASE_SERVICE_ROLE_KEY: server }) },
   };
 }

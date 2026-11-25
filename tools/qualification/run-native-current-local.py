@@ -30,7 +30,7 @@ try:
     # Exercise the restricted login under the same password-auth boundary as CI.
     hba = data / 'pg_hba.conf'
     hba_original = hba.read_bytes()
-    hba.write_bytes(b'host all execution20_gateway_login 127.0.0.1/32 scram-sha-256\n' + hba_original)
+    hba.write_bytes(b'host all execution20_gateway_login,qualification31_login 127.0.0.1/32 scram-sha-256\n' + hba_original)
     with (out / 'postgres.log').open('w') as server_log:
         server = subprocess.Popen([str(binary / 'postgres.exe'), '-D', str(data), '-h', '127.0.0.1', '-p', '55643'], env=env, stdout=server_log, stderr=server_log, creationflags=flags)
         for _ in range(100):
@@ -39,7 +39,7 @@ try:
                     break
             time.sleep(.1)
         with (out / 'native-current-postgres.tap').open('w') as log:
-            result = subprocess.run(['node', '--import=tsx', '--test', '--test-concurrency=1', 'tests/native-current-dispatch-postgres.test.mjs'], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180, creationflags=flags)
+            result = subprocess.run(['node', '--import=tsx', '--test', '--test-concurrency=1', 'tests/native-current-dispatch-postgres.test.mjs', 'tests/scoped-application-postgres.test.mjs'], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180, creationflags=flags)
             receipt['exitCode'] = result.returncode
 finally:
     if server:

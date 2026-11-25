@@ -5,6 +5,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { publicApiEnvironmentMetadata } from "@/lib/public-api/v1/environment";
 import { verifyRuntimeProjectBinding } from "@/lib/readiness/project-binding";
 import { apiKeyPepperConfigured } from "@/lib/public-api/v1/api-key-crypto";
+import { scopedApplicationBinding } from "@/lib/qualification/scoped-application-client";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,14 @@ const requiredEnvironment = [
 export async function GET() {
   const generatedAt = new Date().toISOString();
   const runtimeCommit = process.env.VERCEL_GIT_COMMIT_SHA?.trim() || null;
-  const missingEnvironment = getMissingEnv([...requiredEnvironment]);
+  let scopedBackend = false;
+  try {
+    scopedBackend = Boolean(scopedApplicationBinding(process.env));
+  } catch {
+    return NextResponse.json({ schemaVersion: "readiness-v3", status: "NOT_READY", reasonCode: "CONFIGURATION_INVALID", generatedAt },
+      { status: 503, headers: { "cache-control": "no-store" } });
+  }
+  const missingEnvironment = getMissingEnv(requiredEnvironment.filter(name => !scopedBackend || name !== "SUPABASE_SERVICE_ROLE_KEY"));
   const publicApiEnvironment = publicApiEnvironmentMetadata();
   const rotationSecret = process.env.API_KEY_ROTATION_SECRET?.trim() || process.env.PUBLIC_API_KEY_ROTATION_SECRET?.trim() || "";
   const rotationSecretValid = new TextEncoder().encode(rotationSecret).byteLength >= 32;
