@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scopedApplicationBinding,createScopedApplicationPort} from '../lib/qualification/scoped-application-client.ts';
+import {compareCatalogNames,prepareRelationPins} from '../security/qualification/catalog-pins.mjs';
 const env={QUALIFICATION_SCOPED_APPLICATION:'true',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk',CYBER_SENTINELS_ENVIRONMENT:'staging',CONTROL_PLANE_STAGING_QUALIFICATION:'true',CYBER_SENTINELS_PUBLIC_ORIGIN:'https://cyber-sentinels-pr58-acceptance.vercel.app',NEXT_PUBLIC_SUPABASE_URL:'https://agpyhygpfmppjkxwcpac.supabase.co',QUALIFICATION_TENANT_ID:'12345678-1234-4234-8234-123456789012',QUALIFICATION_OWNER_ID:'22345678-1234-4234-8234-123456789012',QUALIFICATION_RUN_ID:'qualification:actual-run-01',QUALIFICATION_APPLICATION_DATABASE_URL:'postgresql://qualification31_login:synthetic@db.agpyhygpfmppjkxwcpac.supabase.co/postgres'};
 test('scoped application requires exact isolated Preview, tenant, owner and dedicated login',()=>{
  assert.equal(scopedApplicationBinding({}),null);assert.equal(scopedApplicationBinding(env).tenant,env.QUALIFICATION_TENANT_ID);
+ for(const flag of [undefined,'false'])assert.throws(()=>scopedApplicationBinding({...env,QUALIFICATION_SCOPED_APPLICATION:flag}),/SCOPED_APPLICATION_REQUIRED/);
  for(const change of [{VERCEL_ENV:'production'},{SUPABASE_SERVICE_ROLE_KEY:'forbidden'},{SUPABASE_SECRET_KEY:'forbidden'},{SUPABASE_ACCESS_TOKEN:'forbidden'},{NEXT_PUBLIC_SUPABASE_URL:'https://production.supabase.co'},{QUALIFICATION_OWNER_ID:'arbitrary'},{QUALIFICATION_APPLICATION_DATABASE_URL:env.QUALIFICATION_APPLICATION_DATABASE_URL.replace('qualification31_login','postgres')},{QUALIFICATION_APPLICATION_DATABASE_URL:env.QUALIFICATION_APPLICATION_DATABASE_URL+'?sslmode=disable'}])assert.throws(()=>scopedApplicationBinding({...env,...change}));
 });
 test('actual source query shapes are bounded and execute once without fabricating database data',async()=>{
@@ -17,4 +19,16 @@ test('SQL fragments, arbitrary joins, unbounded payload shapes and unsupported u
  let calls=0;const client=createScopedApplicationPort(async()=>{calls++;throw Error('unreachable');});
  for(const attempt of [()=>client.from('api_keys;drop table api_keys'),()=>client.from('api_keys').select('*,auth.users(*)'),()=>client.from('api_keys').eq('id OR true','value'),()=>client.from('api_keys').limit(502),()=>client.from('api_keys').or('id.eq.a),true.eq.true'),()=>client.from('api_keys').upsert({id:'a'},{onConflict:'id',ignoreDuplicates:true}),()=>client.rpc('arbitrary.sql()',{})])assert.throws(attempt);
  assert.equal(calls,0);
+});
+test('catalog pins preserve database defaults and resolved policy roles with PostgreSQL C ordering',()=>{
+ const policy=name=>({name,command:'r',permissive:true,roles:['authenticated'],using:'true',check:null});
+ const state={name:'example',owner:'postgres',kind:'r',rls:true,forceRls:false,options:null,columns:[{name:'id',type:'integer',notNull:true,default:'42'}],policies:[policy('Users read'),policy('customer read')],triggers:null};
+ assert.deepEqual(['customer read','Users read'].sort(compareCatalogNames),['Users read','customer read']);
+ const pins=prepareRelationPins([{relation_name:'example',state}],new Set(),new Set(['example']));
+ assert.deepEqual(pins[0].expected_state,state);
+ assert.deepEqual(prepareRelationPins([{relation_name:'example',state}],new Set(['example']),new Set(['example']))[0].expected_state,{...state,forceRls:true});
+});
+test('incomplete catalog defaults, numeric role OIDs and locale-reordered policies fail closed',()=>{
+ const base={name:'example',owner:'postgres',kind:'r',rls:true,forceRls:false,options:null,columns:[{name:'id',type:'integer',notNull:true,default:null}],policies:[{name:'Users',command:'r',permissive:true,roles:['authenticated'],using:'true',check:null},{name:'customer',command:'r',permissive:true,roles:['authenticated'],using:'true',check:null}],triggers:null};
+ for(const modify of [state=>delete state.columns[0].default,state=>state.policies[0].roles=[16485],state=>state.policies.reverse()]){const state=structuredClone(base);modify(state);assert.throws(()=>prepareRelationPins([{relation_name:'example',state}],new Set(),new Set(['example'])),/CANONICAL_/);}
 });

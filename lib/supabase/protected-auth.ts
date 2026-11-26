@@ -1,17 +1,23 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getPublicSupabaseEnv } from "@/lib/env";
+import { scopedApplicationBinding } from "../qualification/scoped-application-client";
 import { getServiceRoleEnv } from "@/lib/env.server";
 
 // Auth only, after application Siteverify. Supabase exempts the server admin
 // credential from its own CAPTCHA check, avoiding consuming a token twice.
 // Public/anon Auth must independently have CAPTCHA enabled in Supabase.
 export async function createProtectedAuthClient() {
-  const { supabaseUrl, serviceRoleKey } = getServiceRoleEnv("Protected authentication");
+  // Invalid scoped configuration throws; it must never fall back to admin Auth.
+  const scoped = scopedApplicationBinding(process.env);
+  const environment = scoped ? getPublicSupabaseEnv("Scoped public authentication") : getServiceRoleEnv("Protected authentication");
+  const supabaseUrl = environment.supabaseUrl;
+  const key = "supabaseAnonKey" in environment ? environment.supabaseAnonKey : environment.serviceRoleKey;
   const jar = await cookies();
-  return createServerClient(supabaseUrl, serviceRoleKey, {
+  return createServerClient(supabaseUrl, key, {
     cookies: {
-      getAll: () => [],
+      getAll: () => scoped ? jar.getAll() : [],
       setAll: values => values.forEach(({ name, value, options }) => jar.set(name, value, options)),
     },
   });

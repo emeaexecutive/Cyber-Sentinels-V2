@@ -9,3 +9,15 @@ export async function recoverSwarmProjections(tenantId: string, events: SwarmEve
   if (through > start) await cursor.advance(start, through);
   return { projected: pending.length, through, remaining: events.length - through };
 }
+
+/** Capture the cursor before the append-only journal, so a concurrent projector
+ * cannot advance the cursor beyond the snapshot this invocation will validate. */
+export async function recoverCurrentSwarmProjections(tenantId: string, load: () => Promise<SwarmEvent[] | null>, cursor: { read(): Promise<number>; advance(expected: number, next: number): Promise<number> }, project: (event: SwarmEvent) => Promise<void>, batch = 100) {
+  const start = await cursor.read();
+  const events = await load();
+  if (!events) {
+    if (start !== 0) throw new Error("SWARM_PROJECTION_CURSOR_INVALID");
+    return { projected: 0, through: 0, remaining: 0 };
+  }
+  return recoverSwarmProjections(tenantId, events, { read: async () => start, advance: (expected, next) => cursor.advance(expected, next) }, project, batch);
+}

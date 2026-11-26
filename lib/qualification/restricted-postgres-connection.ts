@@ -3,17 +3,18 @@ import { RestrictedPostgresAdapter, type RestrictedSqlConnection } from "./restr
 import type { RestrictedPreviewCommand } from "./restricted-preview-gateway";
 
 export const RESTRICTED_POSTGRES_PRIVILEGE_CHECK = `select current_user=session_user and current_user='execution20_gateway_login'
-        and not exists(select 1 from pg_roles where rolname in (current_user,'execution20_gateway_owner') and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication))
-        and not exists(select 1 from pg_auth_members where member in (select oid from pg_roles where rolname in (current_user,'execution20_gateway_owner')))
-        and not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+        and not exists(select 1 from pg_catalog.pg_roles where rolname in (current_user,'execution20_gateway_owner') and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication))
+        and not exists(select 1 from pg_catalog.pg_auth_members where member in (select oid from pg_catalog.pg_roles where rolname in (current_user,'execution20_gateway_owner')))
+        and not exists(select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
           where n.nspname not in ('pg_catalog','information_schema')
           and not (n.nspname='qualification20' and p.proname in ('schema_read','agent_register','authority_read','decision_create','review_read','replay_read')
             and p.proargtypes::text='25 25 25 3802 25' and p.prorettype='jsonb'::regtype and p.prosecdef
-            and p.proowner=(select oid from pg_roles where rolname='execution20_gateway_owner'))
+            and p.proowner=(select oid from pg_catalog.pg_roles where rolname='execution20_gateway_owner'))
           and has_schema_privilege(current_user,n.oid,'USAGE') and has_function_privilege(current_user,p.oid,'EXECUTE'))
-        and not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+        and not exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
           where n.nspname not in ('pg_catalog','information_schema') and c.relkind in ('r','v','m','p')
-          and has_schema_privilege(current_user,n.oid,'USAGE') and has_table_privilege(current_user,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')) as restricted`;
+          and has_schema_privilege(current_user,n.oid,'USAGE') and (has_table_privilege(current_user,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+            or has_any_column_privilege(current_user,c.oid,'SELECT,INSERT,UPDATE,REFERENCES'))) as restricted`;
 
 type Connection = { connect(): Promise<void>; query(sql: string, values?: readonly unknown[]): Promise<{ rows: Record<string, unknown>[] }>; end(): Promise<void> };
 const stagingRef = "agpyhygpfmppjkxwcpac";

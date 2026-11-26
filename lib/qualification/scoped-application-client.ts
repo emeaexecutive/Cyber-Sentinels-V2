@@ -9,7 +9,10 @@ const identifier = /^[a-z][a-z0-9_]{0,79}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const staging = "agpyhygpfmppjkxwcpac";
 export function scopedApplicationBinding(env: Environment) {
-  if (env.QUALIFICATION_SCOPED_APPLICATION !== "true") return null;
+  if (env.QUALIFICATION_SCOPED_APPLICATION !== "true") {
+    if (env.VERCEL_ENV === "preview" && env.VERCEL_PROJECT_ID === "prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk") throw new Error("SCOPED_APPLICATION_REQUIRED");
+    return null;
+  }
   if (env.VERCEL_ENV !== "preview" || env.VERCEL_PROJECT_ID !== "prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk"
     || env.CYBER_SENTINELS_ENVIRONMENT !== "staging" || env.CONTROL_PLANE_STAGING_QUALIFICATION !== "true"
     || env.CYBER_SENTINELS_PUBLIC_ORIGIN !== "https://cyber-sentinels-pr58-acceptance.vercel.app"

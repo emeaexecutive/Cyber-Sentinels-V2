@@ -5,18 +5,23 @@ import {randomUUID,randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import pg from 'pg';
 import {createScopedApplicationPort} from '../lib/qualification/scoped-application-client.ts';
+import {prepareRelationPins} from '../security/qualification/catalog-pins.mjs';
 const port=Number(process.env.NATIVE_CURRENT_PG_PORT??55643);
 assert.ok(port===55643||(port===5432&&process.env.CI==='true'));
 const config={host:'127.0.0.1',port,user:'postgres',password:process.env.NATIVE_CURRENT_PG_PASSWORD,database:'postgres',connectionTimeoutMillis:3000};
 const database='scoped_application_'+randomUUID().replaceAll('-','');
+const bootstrapRole='scoped_bootstrap_'+randomUUID().replaceAll('-','');
+const bootstrapPassword=randomBytes(32).toString('hex');
 const tenant=randomUUID(),other=randomUUID(),owner=randomUUID(),clientId=randomUUID(),foreignClient=randomUUID(),key=randomUUID(),foreignKey=randomUUID(),entity='agent:synthetic',foreignEntity='agent:foreign',tx=randomUUID(),foreignTx=randomUUID(),review=randomUUID(),foreignReview=randomUUID(),authority=randomUUID(),foreignAuthority=randomUUID();
-const run='qualification:pg-boundaries';let admin,db,login,sourceClient;const createdRoles=[];
+const run='qualification:pg-boundaries';let admin,db,login,sourceClient,system;const createdRoles=[];
 const bundle=readFileSync('security/qualification/scoped-application.sql','utf8');
 async function invoke(command){return (await login.query('select qualification31.execute($1,$2,$3,$4) as result',[tenant,owner,run,command])).rows[0].result;}
 before(async()=>{
  admin=new pg.Client(config);await admin.connect();
  for(const role of ['anon','authenticated','service_role'])if(!(await admin.query('select 1 from pg_roles where rolname=$1',[role])).rowCount){await admin.query(`create role ${role} nologin`);createdRoles.push(role);}
- await admin.query(`create database ${database}`);db=new pg.Client({...config,database});await db.connect();
+ await admin.query(`create role ${bootstrapRole} login nosuperuser createrole bypassrls password '${bootstrapPassword}'`);
+ await admin.query(`create database ${database} owner ${bootstrapRole}`);db=new pg.Client({...config,database,user:bootstrapRole,password:bootstrapPassword});await db.connect();
+ system=new pg.Client({...config,database});await system.connect();
  await db.query("create schema auth; create function auth.role() returns text language sql stable as $$select current_setting('request.jwt.claim.role',true)$$; grant usage on schema auth to public");
  const relationRows=[...bundle.matchAll(/\('([a-z_0-9]+)',(null|'[a-z_0-9]+'),'(?:tenant|owner|global)',(?:true|false)\)/g)];
  for(const [,name,scope] of relationRows){
@@ -43,13 +48,29 @@ before(async()=>{
  await db.query('grant execute on function public.consume_public_api_rate_limit_v1(uuid,uuid,text,integer,integer) to qualification31_owner');
  await db.query("insert into qualification31.function_dependencies select format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)),encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'),pg_get_userbyid(p.proowner) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='consume_public_api_rate_limit_v1'");
  await db.query("insert into qualification31.relation_dependencies values('operational_entities',qualification31.relation_state('operational_entities'))");
+ // The actual non-superuser bootstrap administrator retains ADMIN-only control
+ // and can rotate the login credential after the bootstrap transaction commits.
  const password=randomBytes(32).toString('hex');await db.query(`alter role qualification31_login password '${password}'`);
- login=new pg.Client({...config,database,user:'qualification31_login',password});await login.connect();
+ const firstHash=(await system.query("select rolpassword from pg_authid where rolname='qualification31_login'")).rows[0].rolpassword;
+ const rotatedPassword=randomBytes(32).toString('hex');await db.query(`alter role qualification31_login password '${rotatedPassword}'`);
+ assert.equal((await system.query("select rolpassword from pg_authid where rolname='qualification31_login'")).rows[0].rolpassword!==firstHash,true);
+ login=new pg.Client({...config,database,user:'qualification31_login',password:rotatedPassword});await login.connect();
  sourceClient=createScopedApplicationPort(invoke);
 });
-after(async()=>{await login?.end();await db?.end();if(admin){await admin.query(`drop database ${database} with (force)`);await admin.query('drop role if exists qualification31_login; drop role if exists qualification31_owner');for(const role of createdRoles)await admin.query(`drop role ${role}`);await admin.end();}});
+after(async()=>{await login?.end();await db?.end();await system?.end();if(admin){await admin.query(`drop database ${database} with (force)`);await admin.query('drop role if exists qualification31_login; drop role if exists qualification31_owner');await admin.query(`drop role ${bootstrapRole}`);for(const role of createdRoles)await admin.query(`drop role ${role}`);await admin.end();}});
 test('source port persists real rows only inside immutable synthetic tenant; direct SQL is denied',async()=>{
- await db.query('begin; grant execute on function qualification31.assert_privileges() to qualification31_login; set local session authorization qualification31_login; select qualification31.assert_privileges(); reset session authorization; revoke execute on function qualification31.assert_privileges() from qualification31_login; commit;');
+ const bootstrap=(await db.query('select current_user,rolsuper,rolcreaterole,rolbypassrls from pg_roles where rolname=current_user')).rows[0];
+ assert.equal(bootstrap.current_user,bootstrapRole);assert.equal(bootstrap.rolsuper,false);assert.equal(bootstrap.rolcreaterole,true);assert.equal(bootstrap.rolbypassrls,true);
+ const assertion=bundle.match(/create function qualification31\.assert_privileges\(\)[\s\S]*? as \$\$([\s\S]*?)\$\$;/)[1];
+ await db.query('do $managed_catalog_check$'+assertion+'$managed_catalog_check$;');
+ assert.equal((await db.query("select has_schema_privilege('qualification31_owner','qualification31','CREATE') as create_schema")).rows[0].create_schema,false);
+ const lifecycle=(await db.query("select m.admin_option,m.inherit_option,m.set_option from pg_auth_members m join pg_roles r on r.oid=m.roleid where r.rolname in ('qualification31_login','qualification31_owner') and m.member=(select oid from pg_roles where rolname=current_user)")).rows;
+ assert.equal(lifecycle.length,2);for(const membership of lifecycle)assert.deepEqual(membership,{admin_option:true,inherit_option:false,set_option:false});
+ await assert.rejects(db.query('set role qualification31_owner'),/permission denied/);
+ await assert.rejects(login.query('set role qualification31_owner'),/permission denied/);
+ assert.equal((await login.query('select session_user')).rows[0].session_user,'qualification31_login');
+ await assert.rejects(login.query('select qualification31.bound()'),/permission denied/);
+ await assert.rejects(login.query("select qualification31.relation_state('api_keys')"),/permission denied/);
  const observed=await sourceClient.from('operational_entities').select('entity_id').eq('enterprise_id',tenant);assert.deepEqual(observed.data,[{entity_id:entity}]);
  assert.deepEqual((await sourceClient.from('operational_entities').select('entity_id').eq('enterprise_id',other)).data,[]);
  await assert.rejects(async()=>await sourceClient.from('operational_entities').insert({enterprise_id:other,entity_id:'forbidden'}),/TENANT_DENIED/);
@@ -78,7 +99,7 @@ test('actual pinned product limiter executes and persists, while null/foreign bi
   await holder.query('begin');await holder.query("update public.account_access_approvals set status='REVOKED' where user_id=$1",[owner]);
   const backend=(await login.query('select pg_backend_pid() as pid')).rows[0].pid;
   const pending=sourceClient.rpc('consume_public_api_rate_limit_v1',args);
-  let waiting=false;for(let n=0;n<50;n++){waiting=(await db.query("select wait_event_type='Lock' as waiting from pg_stat_activity where pid=$1",[backend])).rows[0]?.waiting===true;if(waiting)break;await new Promise(resolve=>setTimeout(resolve,10));}
+  let waiting=false;for(let n=0;n<50;n++){waiting=(await system.query("select wait_event_type='Lock' as waiting from pg_stat_activity where pid=$1",[backend])).rows[0]?.waiting===true;if(waiting)break;await new Promise(resolve=>setTimeout(resolve,10));}
   assert.equal(waiting,true);await holder.query('commit');await assert.rejects(pending,/CURRENT_OWNER_APPROVAL_REQUIRED/);
   assert.equal((await db.query('select sum(request_count) as n from public.public_api_rate_limit_windows')).rows[0].n,'2');
  }finally{await holder.query('rollback');await holder.end();await db.query("update public.account_access_approvals set status='APPROVED' where user_id=$1",[owner]);}
@@ -95,7 +116,7 @@ test('direct writes cannot attach foreign graph, subject, client or key-owner re
 });
 test('resource validation rejects foreign authority, review, transaction, entity and key IDs before any RPC grant',async()=>{
  // Call the same real database boundary helper as its owner to isolate argument validation.
- await db.query('grant execute on function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) to qualification31_login');
+ await system.query('grant execute on function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) to qualification31_login');
  try{
   const base={p_tenant_id:tenant,p_client_id:clientId,p_key_id:key,p_agent_id:entity};
   for(const [name,args] of [
@@ -105,7 +126,7 @@ test('resource validation rejects foreign authority, review, transaction, entity
    ['register_native_entity_manifest_v1',{p_enterprise_id:tenant,p_registered_by:owner,p_operational_entity_id:foreignEntity}],
    ['rotate_public_api_key_v1',{p_tenant_id:tenant,p_actor_user_id:owner,p_key_id:foreignKey}],
   ])await assert.rejects(login.query('select qualification31.assert_rpc_scope(row(\'qualification31_login\',$1,$2,$3,clock_timestamp()+interval \'1 hour\')::qualification31.bindings,$4,$5)',[tenant,owner,run,name,args]),/DENIED/);
- }finally{await db.query('revoke execute on function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) from qualification31_login');}
+ }finally{await system.query('revoke execute on function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) from qualification31_login');}
  assert.equal((await db.query('select sum(request_count) as n from public.public_api_rate_limit_windows')).rows[0].n,'2');
 });
 test('actual native-consumption RPC grant cannot activate a foreign pending credential or retire a foreign ancestor',async()=>{
@@ -133,7 +154,7 @@ test('actual native-consumption RPC grant cannot activate a foreign pending cred
   await holder.query('begin');await holder.query('update public.operational_entity_native_credentials set rotated_from_credential_id=$1 where credential_id=$2',[foreignAncestor,ownPending]);
   const backend=(await login.query('select pg_backend_pid() as pid')).rows[0].pid;
   const pending=sourceClient.rpc('consume_native_entity_challenge_v1',{...args,p_verification:{manifestId:manifest,credentialId:ownPending}});
-  let waiting=false;for(let n=0;n<50;n++){waiting=(await db.query("select wait_event_type='Lock' as waiting from pg_stat_activity where pid=$1",[backend])).rows[0]?.waiting===true;if(waiting)break;await new Promise(resolve=>setTimeout(resolve,10));}
+  let waiting=false;for(let n=0;n<50;n++){waiting=(await system.query("select wait_event_type='Lock' as waiting from pg_stat_activity where pid=$1",[backend])).rows[0]?.waiting===true;if(waiting)break;await new Promise(resolve=>setTimeout(resolve,10));}
   assert.equal(waiting,true);await holder.query('commit');
   await assert.rejects(pending,/SCOPED_RPC_ROTATION_LINK_DENIED/);
   assert.equal((await db.query('select state from public.operational_entity_native_credentials where credential_id=$1',[foreignAncestor])).rows[0].state,'ACTIVE');
@@ -142,6 +163,9 @@ test('actual native-consumption RPC grant cannot activate a foreign pending cred
 });
 test('exact function-definition drift, dangerous relation grants, mutable manifest and schema CREATE fail closed',async()=>{
  const command={relation:'operational_entities',action:'select',columns:'*',filters:[],order:[],limit:1};
+ await login.query('create temporary table pg_roles (like pg_catalog.pg_roles)');
+ await system.query('alter role qualification31_login createdb');
+ try{await assert.rejects(invoke(command),/SCOPED_PRIVILEGE_DENIED/);}finally{await system.query('alter role qualification31_login nocreatedb');await login.query('drop table pg_temp.pg_roles');}
  for(const [grant,revoke] of [
   ['grant delete on public.operational_entities to qualification31_owner','revoke delete on public.operational_entities from qualification31_owner'],
   ['grant update on qualification31.bindings to qualification31_owner','revoke update on qualification31.bindings from qualification31_owner'],
@@ -157,4 +181,16 @@ test('exact function-definition drift, dangerous relation grants, mutable manife
  const definition=(await db.query("select pg_get_functiondef('public.consume_public_api_rate_limit_v1(uuid,uuid,text,integer,integer)'::regprocedure) as definition")).rows[0].definition;
  await db.query(definition.replace('Public API service path required','altered function definition'));
  try{await assert.rejects(invoke(command),/PRIVILEGE_DRIFT|FUNCTION_DEPENDENCY_DRIFT/);}finally{await db.query(definition);}
+});
+test('actual PostgreSQL C-ordered policy/default catalog produces exact pins without weakening drift checks',async()=>{
+ await db.query('create policy "Users catalog regression" on public.operational_entities for select to qualification31_owner using(false); create policy "customer catalog regression" on public.operational_entities for select to qualification31_owner using(false); alter table public.operational_entities add column catalog_default integer default 42');
+ try{
+  const state=(await db.query("select qualification31.relation_state('operational_entities') as state")).rows[0].state;
+  assert.deepEqual(state.policies.map(policy=>policy.name),['Users catalog regression','customer catalog regression']);
+  assert.equal(state.columns.find(column=>column.name==='catalog_default').default,'42');
+  assert.deepEqual(state.policies[0].roles,['qualification31_owner']);
+  const [pin]=prepareRelationPins([{relation_name:'operational_entities',state}],new Set(['operational_entities']),new Set(['operational_entities']));
+  assert.deepEqual(pin.expected_state,state);
+  await assert.rejects(invoke({relation:'operational_entities',action:'select',columns:'*',filters:[],order:[],limit:1}),/SCOPED_RELATION_DEPENDENCY_DRIFT/);
+ }finally{await db.query('drop policy "Users catalog regression" on public.operational_entities; drop policy "customer catalog regression" on public.operational_entities; alter table public.operational_entities drop column catalog_default');}
 });

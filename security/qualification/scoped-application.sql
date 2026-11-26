@@ -1,13 +1,18 @@
 -- REVIEW BUNDLE. Apply only to isolated Staging after role/surface review.
 -- No passwords, Production grants, Auth-admin grant or synthetic decision algorithm.
 begin;
+set local createrole_self_grant = '';
 create role qualification31_owner nologin noinherit nosuperuser nobypassrls nocreatedb nocreaterole noreplication;
 create role qualification31_login login noinherit nosuperuser nobypassrls nocreatedb nocreaterole noreplication;
+-- Managed PostgreSQL administrators are CREATEROLE, not superusers. These
+-- temporary rights permit ownership transfer, and are removed below.
+grant qualification31_owner to current_user with inherit false, set true;
 alter role qualification31_login set search_path='';
 alter role qualification31_login set statement_timeout='5s';
 create schema qualification31;
 revoke all on schema qualification31 from public;
 grant usage on schema qualification31 to qualification31_owner,qualification31_login;
+grant create on schema qualification31 to qualification31_owner;
 grant usage on schema public to qualification31_owner;
 create table qualification31.bindings(login_role name primary key,tenant_id uuid not null unique,owner_id uuid not null,run_id text not null unique check(run_id like 'qualification:%'),expires_at timestamptz not null);
 create table qualification31.relations(relation_name name primary key,scope_column name,scope_kind text not null check(scope_kind in ('tenant','owner','global')),writable boolean not null default false);
@@ -38,14 +43,14 @@ insert into qualification31.rpcs(function_name) values
 create function qualification31.bound() returns qualification31.bindings language sql stable security definer set search_path='' as $$
  select b from qualification31.bindings b where b.login_role=session_user and b.expires_at>clock_timestamp()
 $$;
-alter function qualification31.bound() owner to qualification31_owner;
 revoke all on function qualification31.bound() from public;
+alter function qualification31.bound() owner to qualification31_owner;
 
 -- RLS enforces the immutable database-side binding in addition to wrapper predicates.
 do $$ declare r record; predicate text; kind "char"; begin
  for r in select * from qualification31.relations loop
-  select c.relkind into strict kind from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname=r.relation_name;
-  if kind='v' and r.relation_name='enterprise_trust_objects' and exists(select 1 from pg_class where oid='public.enterprise_trust_objects'::regclass and 'security_invoker=true'=any(reloptions)) then
+  select c.relkind into strict kind from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname=r.relation_name;
+  if kind='v' and r.relation_name='enterprise_trust_objects' and exists(select 1 from pg_catalog.pg_class where oid='public.enterprise_trust_objects'::regclass and 'security_invoker=true'=any(reloptions)) then
    execute format('grant select on public.%I to qualification31_owner',r.relation_name);
    continue;
   end if;
@@ -102,8 +107,8 @@ begin
   if v->>'evidence_id' is not null and not exists(select 1 from public.evidence_objects e where e.enterprise_id=b.tenant_id and e.evidence_id::text=v->>'evidence_id') then raise exception 'SCOPED_ROW_GRAPH_EVIDENCE_DENIED' using errcode='42501'; end if;
  end if;
 end $$;
-alter function qualification31.assert_row_scope(qualification31.bindings,name,jsonb) owner to qualification31_owner;
 revoke all on function qualification31.assert_row_scope(qualification31.bindings,name,jsonb) from public;
+alter function qualification31.assert_row_scope(qualification31.bindings,name,jsonb) owner to qualification31_owner;
 
 create function qualification31.predicate(filters jsonb) returns text language plpgsql immutable set search_path='' as $$
 declare f jsonb; term jsonb; parts text[]:='{}'; alternatives text[]; expression text; column_name text;
@@ -131,8 +136,8 @@ begin
  end loop;
  return coalesce(nullif(array_to_string(parts,' AND '),''),'true');
 end $$;
-alter function qualification31.predicate(jsonb) owner to qualification31_owner;
 revoke all on function qualification31.predicate(jsonb) from public;
+alter function qualification31.predicate(jsonb) owner to qualification31_owner;
 
 create function qualification31.assert_rpc_scope(b qualification31.bindings,n text,a jsonb) returns void language plpgsql security definer set search_path='' as $$
 declare tenant text; actor text; client text; entity text; tx text; contract text;
@@ -187,49 +192,51 @@ begin
   if a->>'p_operation' in ('open','append') and (tx is null or not exists(select 1 from public.canonical_trust_transactions tr where tr.enterprise_id=b.tenant_id and tr.transaction_id::text=tx and tr.actor_id::text=client)) then raise exception 'SCOPED_RPC_INCIDENT_TRANSACTION_DENIED' using errcode='42501'; end if;
  end if;
 end $$;
-alter function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) owner to qualification31_owner;
 revoke all on function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) from public;
+alter function qualification31.assert_rpc_scope(qualification31.bindings,text,jsonb) owner to qualification31_owner;
 
 create function qualification31.relation_state(relation_name name) returns jsonb language sql stable security definer set search_path='' as $$
  select jsonb_build_object('name',c.relname,'owner',pg_get_userbyid(c.relowner),'kind',c.relkind,'rls',c.relrowsecurity,'forceRls',c.relforcerowsecurity,'options',to_jsonb(c.reloptions),
- 'columns',(select jsonb_agg(jsonb_build_object('name',a.attname,'type',format_type(a.atttypid,a.atttypmod),'notNull',a.attnotnull,'default',replace(pg_get_expr(d.adbin,d.adrelid),'public.','')) order by a.attnum) from pg_attribute a left join pg_attrdef d on d.adrelid=a.attrelid and d.adnum=a.attnum where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped),
- 'policies',(select jsonb_agg(jsonb_build_object('name',p.polname,'command',p.polcmd,'permissive',p.polpermissive,'roles',(select jsonb_agg(role_name order by role_name) from (select case when role_oid=0 then 'public' else pg_get_userbyid(role_oid) end role_name from unnest(p.polroles) role_oid) roles),'using',replace(pg_get_expr(p.polqual,p.polrelid),'public.',''),'check',replace(pg_get_expr(p.polwithcheck,p.polrelid),'public.','')) order by p.polname) from pg_policy p where p.polrelid=c.oid and p.polname not in ('qualification31_allow','qualification31_bound')),
- 'triggers',(select jsonb_agg(jsonb_build_object('name',t.tgname,'enabled',t.tgenabled,'definition',replace(pg_get_triggerdef(t.oid),'public.','')) order by t.tgname) from pg_trigger t where t.tgrelid=c.oid and not t.tgisinternal))
- from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname=relation_name
+ 'columns',(select jsonb_agg(jsonb_build_object('name',a.attname,'type',format_type(a.atttypid,a.atttypmod),'notNull',a.attnotnull,'default',replace(pg_get_expr(d.adbin,d.adrelid),'public.','')) order by a.attnum) from pg_catalog.pg_attribute a left join pg_catalog.pg_attrdef d on d.adrelid=a.attrelid and d.adnum=a.attnum where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped),
+ 'policies',(select jsonb_agg(jsonb_build_object('name',p.polname,'command',p.polcmd,'permissive',p.polpermissive,'roles',(select jsonb_agg(role_name order by role_name collate "C") from (select case when role_oid=0 then 'public' else pg_get_userbyid(role_oid) end role_name from unnest(p.polroles) role_oid) roles),'using',replace(pg_get_expr(p.polqual,p.polrelid),'public.',''),'check',replace(pg_get_expr(p.polwithcheck,p.polrelid),'public.','')) order by p.polname collate "C") from pg_catalog.pg_policy p where p.polrelid=c.oid and p.polname not in ('qualification31_allow','qualification31_bound')),
+ 'triggers',(select jsonb_agg(jsonb_build_object('name',t.tgname,'enabled',t.tgenabled,'definition',replace(pg_get_triggerdef(t.oid),'public.','')) order by t.tgname collate "C") from pg_catalog.pg_trigger t where t.tgrelid=c.oid and not t.tgisinternal))
+ from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname=relation_name
 $$;
-alter function qualification31.relation_state(name) owner to qualification31_owner;
 revoke all on function qualification31.relation_state(name) from public;
+alter function qualification31.relation_state(name) owner to qualification31_owner;
 
 create function qualification31.assert_privileges() returns void language plpgsql security definer set search_path='' as $$
 declare who name;
 begin
- if exists(select 1 from pg_roles where rolname in (session_user,current_user) and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication)) or exists(select 1 from pg_auth_members where member in(select oid from pg_roles where rolname in(session_user,current_user))) or exists(select 1 from pg_class where relnamespace='public'::regnamespace and relowner in(select oid from pg_roles where rolname in(session_user,current_user))) then raise exception 'SCOPED_PRIVILEGE_DENIED' using errcode='42501'; end if;
- if exists(select 1 from qualification31.function_dependencies d left join pg_proc p on p.oid=to_regprocedure(d.signature) where p.oid is null or d.definition_sha256 is distinct from encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') or d.owner_name is distinct from pg_get_userbyid(p.proowner)) then raise exception 'SCOPED_FUNCTION_DEPENDENCY_DRIFT' using errcode='42501'; end if;
+ if exists(select 1 from pg_catalog.pg_roles where rolname in ('qualification31_login','qualification31_owner') and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication)) or exists(select 1 from pg_catalog.pg_auth_members m join pg_catalog.pg_roles platform_admin on platform_admin.oid=m.member where m.member in(select oid from pg_catalog.pg_roles where rolname in('qualification31_login','qualification31_owner')) or m.roleid in(select oid from pg_catalog.pg_roles where rolname in('qualification31_login','qualification31_owner')) and (not m.admin_option or m.inherit_option or m.set_option or not (platform_admin.rolsuper or platform_admin.rolcreaterole and platform_admin.rolbypassrls))) or exists(select 1 from pg_catalog.pg_class where relnamespace='public'::regnamespace and relowner in(select oid from pg_catalog.pg_roles where rolname in('qualification31_login','qualification31_owner'))) then raise exception 'SCOPED_PRIVILEGE_DENIED' using errcode='42501'; end if;
+ if exists(select 1 from qualification31.function_dependencies d left join pg_catalog.pg_proc p on p.oid=to_regprocedure(d.signature) where p.oid is null or d.definition_sha256 is distinct from encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') or d.owner_name is distinct from pg_get_userbyid(p.proowner)) then raise exception 'SCOPED_FUNCTION_DEPENDENCY_DRIFT' using errcode='42501'; end if;
  if exists(select 1 from qualification31.relation_dependencies d where d.expected_state is distinct from qualification31.relation_state(d.relation_name)) then raise exception 'SCOPED_RELATION_DEPENDENCY_DRIFT' using errcode='42501'; end if;
- if exists(select 1 from qualification31.relations r join pg_class c on c.relname=r.relation_name and c.relnamespace='public'::regnamespace where r.scope_kind<>'global' and c.relkind in ('r','p') and (not c.relrowsecurity or not c.relforcerowsecurity or (select count(*) from pg_policy p where p.polrelid=c.oid and p.polroles=array[(select oid from pg_roles where rolname='qualification31_owner')] and p.polcmd='*' and p.polqual is not null and p.polwithcheck=p.polqual and pg_get_expr(p.polqual,p.polrelid)=format('(%I = (qualification31.bound()).%I)',r.scope_column,case when r.scope_kind='owner' then 'owner_id' else 'tenant_id' end) and (p.polname='qualification31_allow' and p.polpermissive or p.polname='qualification31_bound' and not p.polpermissive))<>2)) then raise exception 'SCOPED_POLICY_DEPENDENCY_DRIFT' using errcode='42501'; end if;
- foreach who in array array[session_user::name,current_user::name] loop
-  if exists(select 1 from pg_namespace n where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'CREATE'))
-   or exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'USAGE') and case when c.relkind='S' then has_sequence_privilege(who,c.oid,'SELECT,UPDATE,USAGE') else false end)
-   or exists(select 1 from pg_namespace n where n.nspname not in ('pg_catalog','information_schema','public','qualification31','auth','extensions') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'USAGE'))
-   or exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and c.relkind in ('r','v','m','p') and has_schema_privilege(who,n.oid,'USAGE') and (
+ if exists(select 1 from qualification31.relations r join pg_catalog.pg_class c on c.relname=r.relation_name and c.relnamespace='public'::regnamespace where r.scope_kind<>'global' and c.relkind in ('r','p') and (not c.relrowsecurity or not c.relforcerowsecurity or (select count(*) from pg_catalog.pg_policy p where p.polrelid=c.oid and p.polroles=array[(select oid from pg_catalog.pg_roles where rolname='qualification31_owner')] and p.polcmd='*' and p.polqual is not null and p.polwithcheck=p.polqual and pg_get_expr(p.polqual,p.polrelid)=format('(%I = (qualification31.bound()).%I)',r.scope_column,case when r.scope_kind='owner' then 'owner_id' else 'tenant_id' end) and (p.polname='qualification31_allow' and p.polpermissive or p.polname='qualification31_bound' and not p.polpermissive))<>2)) then raise exception 'SCOPED_POLICY_DEPENDENCY_DRIFT' using errcode='42501'; end if;
+ -- Explicit catalog targets: provisioning can inspect these roles without
+ -- impersonating their session identity. execute() separately binds session_user.
+ foreach who in array array['qualification31_login'::name,'qualification31_owner'::name] loop
+  if exists(select 1 from pg_catalog.pg_namespace n where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'CREATE'))
+   or exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'USAGE') and case when c.relkind='S' then has_sequence_privilege(who,c.oid,'SELECT,UPDATE,USAGE') else false end)
+   or exists(select 1 from pg_catalog.pg_namespace n where n.nspname not in ('pg_catalog','information_schema','public','qualification31','auth','extensions') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'USAGE'))
+   or exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and c.relkind in ('r','v','m','p') and has_schema_privilege(who,n.oid,'USAGE') and (
     has_table_privilege(who,c.oid,'DELETE,TRUNCATE,REFERENCES,TRIGGER')
     or has_table_privilege(who,c.oid,'INSERT,UPDATE') and not (who='qualification31_owner' and n.nspname='public' and exists(select 1 from qualification31.relations r where r.relation_name=c.relname and r.writable))
    ))
-   or exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and c.relkind in ('r','v','m','p') and has_schema_privilege(who,n.oid,'USAGE') and (
+   or exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and c.relkind in ('r','v','m','p') and has_schema_privilege(who,n.oid,'USAGE') and (
     has_any_column_privilege(who,c.oid,'REFERENCES')
-    or has_any_column_privilege(who,c.oid,'INSERT,UPDATE') and not (who='qualification31_owner' and n.nspname='public' and (exists(select 1 from qualification31.relations r where r.relation_name=c.relname and r.writable) or c.relname='account_access_approvals' and not has_table_privilege(who,c.oid,'INSERT,UPDATE') and not exists(select 1 from pg_attribute a where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped and (has_column_privilege(who,c.oid,a.attnum,'INSERT') or a.attname<>'user_id' and has_column_privilege(who,c.oid,a.attnum,'UPDATE')))))
+    or has_any_column_privilege(who,c.oid,'INSERT,UPDATE') and not (who='qualification31_owner' and n.nspname='public' and (exists(select 1 from qualification31.relations r where r.relation_name=c.relname and r.writable) or c.relname='account_access_approvals' and not has_table_privilege(who,c.oid,'INSERT,UPDATE') and not exists(select 1 from pg_catalog.pg_attribute a where a.attrelid=c.oid and a.attnum>0 and not a.attisdropped and (has_column_privilege(who,c.oid,a.attnum,'INSERT') or a.attname<>'user_id' and has_column_privilege(who,c.oid,a.attnum,'UPDATE')))))
     or has_any_column_privilege(who,c.oid,'SELECT') and not (who='qualification31_owner' and (n.nspname='qualification31' and c.relname in ('bindings','relations','rpcs','function_dependencies','relation_dependencies') or n.nspname='public' and exists(select 1 from qualification31.relations r where r.relation_name=c.relname)))
    ))
-   or exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and c.relkind in ('r','v','m','p') and has_schema_privilege(who,n.oid,'USAGE') and has_table_privilege(who,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') and not (who='qualification31_owner' and (n.nspname='qualification31' and c.relname in ('bindings','relations','rpcs','function_dependencies','relation_dependencies') or n.nspname='public' and exists(select 1 from qualification31.relations r where r.relation_name=c.relname))))
-   or exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'USAGE') and has_function_privilege(who,p.oid,'EXECUTE') and not (
+   or exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and c.relkind in ('r','v','m','p') and has_schema_privilege(who,n.oid,'USAGE') and has_table_privilege(who,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') and not (who='qualification31_owner' and (n.nspname='qualification31' and c.relname in ('bindings','relations','rpcs','function_dependencies','relation_dependencies') or n.nspname='public' and exists(select 1 from qualification31.relations r where r.relation_name=c.relname))))
+   or exists(select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_%' and has_schema_privilege(who,n.oid,'USAGE') and has_function_privilege(who,p.oid,'EXECUTE') and not (
     n.nspname='auth' and p.proname in ('uid','role','email','jwt') and p.pronargs=0 and not p.prosecdef
     or n.nspname='qualification31' and (p.oid in ('qualification31.execute(uuid,uuid,text,jsonb)'::regprocedure,'qualification31.assert_privileges()'::regprocedure) or who='qualification31_owner' and p.proname in ('bound','predicate','assert_rpc_scope','assert_privileges','relation_state','assert_row_scope'))
     or who='qualification31_owner' and n.nspname='public' and exists(select 1 from qualification31.rpcs r where r.enabled and r.expected_signature=format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)) and r.expected_owner=pg_get_userbyid(p.proowner) and r.expected_definition_sha256=encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'))
    )) then raise exception 'SCOPED_EFFECTIVE_PRIVILEGE_DRIFT' using errcode='42501'; end if;
  end loop;
 end $$;
-alter function qualification31.assert_privileges() owner to qualification31_owner;
 revoke all on function qualification31.assert_privileges() from public;
+alter function qualification31.assert_privileges() owner to qualification31_owner;
 
 create function qualification31.execute(t uuid,o uuid,r text,c jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare b qualification31.bindings; surface qualification31.relations; proc record; item jsonb; nested jsonb; row_value jsonb; key_name text; col text; cols text; expressions text; predicate text; statement text; ordering text; result jsonb; total bigint; amount integer; current_role_claim text; current_claims text;
@@ -247,9 +254,9 @@ begin
   and not (not exists(select 1 from public.trust_workspaces w where w.id=b.tenant_id) and (
    c->>'rpc'='public_api_readiness_v1' or c->>'relation' in ('trust_domain_versions','trust_workspaces','workspace_members','account_access_approvals','api_keys') and (c->>'action'='select' or c->>'relation'='trust_workspaces' and c->>'action'='insert')
   )) then raise exception 'SCOPED_CURRENT_OWNER_MEMBERSHIP_REQUIRED' using errcode='42501'; end if;
- if exists(select 1 from pg_roles where rolname in (session_user,current_user) and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication))
-  or exists(select 1 from pg_auth_members where member in(select oid from pg_roles where rolname in(session_user,current_user)))
-  or exists(select 1 from pg_class where relnamespace='public'::regnamespace and relowner in(select oid from pg_roles where rolname in(session_user,current_user))) then raise exception 'SCOPED_PRIVILEGE_DENIED' using errcode='42501'; end if;
+ if exists(select 1 from pg_catalog.pg_roles where rolname in (session_user,current_user) and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication))
+  or exists(select 1 from pg_catalog.pg_auth_members where member in(select oid from pg_catalog.pg_roles where rolname in(session_user,current_user)))
+  or exists(select 1 from pg_catalog.pg_class where relnamespace='public'::regnamespace and relowner in(select oid from pg_catalog.pg_roles where rolname in(session_user,current_user))) then raise exception 'SCOPED_PRIVILEGE_DENIED' using errcode='42501'; end if;
  if jsonb_typeof(c)<>'object' or octet_length(c::text)>262144 then raise exception 'SCOPED_COMMAND_DENIED'; end if;
  perform qualification31.assert_privileges();
  if c ? 'rpc' then
@@ -263,10 +270,10 @@ begin
       and not exists(select 1 from public.api_keys k where k.tenant_id=b.tenant_id and k.created_by=b.owner_id and k.client_id::text=item#>>'{}') then raise exception 'SCOPED_RPC_ACTOR_DENIED'; end if;
    end loop;
   end loop;
-  select p.*,n.nspname into strict proc from pg_proc p join pg_namespace n on n.oid=p.pronamespace join qualification31.rpcs manifest on manifest.function_name=p.proname and manifest.enabled and manifest.expected_signature=format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)) and manifest.expected_owner=pg_get_userbyid(p.proowner) and manifest.expected_definition_sha256=encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') where n.nspname='public' and p.proname=c->>'rpc';
+  select p.*,n.nspname into strict proc from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace join qualification31.rpcs manifest on manifest.function_name=p.proname and manifest.enabled and manifest.expected_signature=format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)) and manifest.expected_owner=pg_get_userbyid(p.proowner) and manifest.expected_definition_sha256=encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') where n.nspname='public' and p.proname=c->>'rpc';
   if not proc.prosecdef or proc.proretset or proc.provariadic<>0 then raise exception 'SCOPED_RPC_SHAPE_DENIED'; end if;
   if (select count(*) from jsonb_object_keys(c->'args'))<>proc.pronargs or not (c->'args' ?& coalesce(proc.proargnames,array[]::text[])) then raise exception 'SCOPED_RPC_ARGUMENTS_DENIED'; end if;
-  select string_agg(format('%I => %s',a.name,case when typ.typname in ('json','jsonb') then format('($1->%L)::%s',a.name,format_type(typ.oid,null)) else format('($1->>%L)::%s',a.name,format_type(typ.oid,null)) end),',' order by a.ordinality) into expressions from unnest(proc.proargnames,proc.proargtypes::oid[]) with ordinality a(name,type_oid,ordinality) join pg_type typ on typ.oid=a.type_oid;
+  select string_agg(format('%I => %s',a.name,case when typ.typname in ('json','jsonb') then format('($1->%L)::%s',a.name,format_type(typ.oid,null)) else format('($1->>%L)::%s',a.name,format_type(typ.oid,null)) end),',' order by a.ordinality) into expressions from unnest(proc.proargnames,proc.proargtypes::oid[]) with ordinality a(name,type_oid,ordinality) join pg_catalog.pg_type typ on typ.oid=a.type_oid;
   current_role_claim:=current_setting('request.jwt.claim.role',true); current_claims:=current_setting('request.jwt.claims',true);
   perform set_config('request.jwt.claim.role','service_role',true); perform set_config('request.jwt.claims',jsonb_build_object('role','service_role','sub',b.owner_id)::text,true);
   execute format('select to_jsonb(public.%I(%s))',proc.proname,coalesce(expressions,'')) into result using c->'args';
@@ -322,11 +329,23 @@ begin
  if c->>'head'='true' or (c->>'action'<>'select' and c->>'returning'<>'true') then result:=null; end if;
  return jsonb_build_object('data',result,'error',null,'count',total);
 end $$;
-alter function qualification31.execute(uuid,uuid,text,jsonb) owner to qualification31_owner;
 revoke all on function qualification31.execute(uuid,uuid,text,jsonb) from public;
 grant execute on function qualification31.execute(uuid,uuid,text,jsonb) to qualification31_login;
+alter function qualification31.execute(uuid,uuid,text,jsonb) owner to qualification31_owner;
 -- All underlying RPC grants must be individually reviewed against their exact immutable
 -- function definitions before grant to qualification31_owner. This bundle intentionally
 -- does not grant a SECURITY DEFINER RPC from its name alone. Missing grant fails closed.
 -- Bindings and password are provisioned separately; neither role owns application tables.
+-- Read-only catalog helper for the existing platform administrator's activation
+-- assertion. It returns schema metadata only and is never granted to the login.
+set local role qualification31_owner;
+grant execute on function qualification31.relation_state(name) to session_user;
+reset role;
+revoke create on schema qualification31 from qualification31_owner;
+-- Retain ADMIN-only lifecycle control for the existing platform administrator.
+-- PostgreSQL 17 requires it for later password rotation. Neither INHERIT nor SET
+-- is retained, and no platform administrator credential enters Preview.
+-- This revokes the self-granted SET membership. PostgreSQL's separate automatic
+-- bootstrap-superuser grant of ADMIN-only membership remains for lifecycle control.
+revoke qualification31_owner from current_user;
 commit;

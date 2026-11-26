@@ -4,8 +4,10 @@ import {
   architectureFailure,
   architectureResponse,
   assertArchitectureMutation,
+  TrustArchitectureApiError,
 } from "@/src/lib/trust-architecture/http";
 import { listEmploymentDecisionEvents, recordEmploymentDecision } from "@/src/lib/employment/decision-service";
+import { readBoundedText } from "@/lib/qualification/bounded-body";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +30,15 @@ export async function POST(request: Request) {
       return architectureResponse({ ok: false, code: "PAYLOAD_TOO_LARGE", error: "Request is too large." }, 413, correlationId);
     }
     const context = await architectureContext(request, ["owner", "admin", "reviewer"]);
-    const body = await request.json() as Record<string, unknown>;
+    let text: string;
+    try { text = await readBoundedText(request.body, 32_000); }
+    catch (error) {
+      if (error instanceof RangeError && error.message === "BODY_TOO_LARGE") {
+        throw new TrustArchitectureApiError("Request is too large.", 413, "PAYLOAD_TOO_LARGE");
+      }
+      throw error;
+    }
+    const body = JSON.parse(text) as Record<string, unknown>;
     const result = await recordEmploymentDecision({
       enterpriseId: context.enterpriseId,
       actorId: context.user.id,

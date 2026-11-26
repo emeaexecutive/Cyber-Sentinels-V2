@@ -1,3 +1,4 @@
+import { scopedApplicationBinding } from "@/lib/qualification/scoped-application-client";
 import { NextResponse } from "next/server";
 import {
   checkRequestRateLimit,
@@ -111,32 +112,40 @@ export async function POST(request: Request) {
     );
   }
 
-  const turnstile = await verifyTurnstileToken(
-    turnstileToken,
-    getClientIp(request),
-    getExpectedTurnstileHostname(new URL(request.url).hostname),
-    "password_reset",
-  );
-
-  if (!turnstile.ok) {
-    const unavailable = [
-      "turnstile_not_configured",
-      "turnstile_configuration_invalid",
-      "provider_unavailable",
-      "provider_error",
-    ].includes(turnstile.reason);
-    captureOperationalIssue("password_recovery", "warning", "PASSWORD_RESET_FAILED", {
-      correlation_id: correlationId,
-      reason: turnstile.reason,
-    });
-    return safeFailure(
-      unavailable ? 503 : 400,
-      turnstile.reason.toUpperCase(),
-      unavailable
-        ? "Security check is temporarily unavailable."
-        : "We couldn't complete the security check. Please try again.",
-      correlationId,
+  let publicCaptcha = false;
+  try { publicCaptcha = Boolean(scopedApplicationBinding(process.env)); }
+  catch { return safeFailure(503, "PASSWORD_RESET_UNAVAILABLE", "Authentication configuration is unavailable.", correlationId); }
+  if (publicCaptcha) {
+    if (!turnstileToken || /\s/.test(turnstileToken)) return safeFailure(400, "TURNSTILE_TOKEN_INVALID", "We couldn't complete the security check. Please try again.", correlationId);
+    // The normal public Supabase Auth endpoint verifies the original token once.
+  } else {
+    const turnstile = await verifyTurnstileToken(
+      turnstileToken,
+      getClientIp(request),
+      getExpectedTurnstileHostname(new URL(request.url).hostname),
+      "password_reset",
     );
+
+    if (!turnstile.ok) {
+      const unavailable = [
+        "turnstile_not_configured",
+        "turnstile_configuration_invalid",
+        "provider_unavailable",
+        "provider_error",
+      ].includes(turnstile.reason);
+      captureOperationalIssue("password_recovery", "warning", "PASSWORD_RESET_FAILED", {
+        correlation_id: correlationId,
+        reason: turnstile.reason,
+      });
+      return safeFailure(
+        unavailable ? 503 : 400,
+        turnstile.reason.toUpperCase(),
+        unavailable
+          ? "Security check is temporarily unavailable."
+          : "We couldn't complete the security check. Please try again.",
+        correlationId,
+      );
+    }
   }
 
   const authHeaders = new Headers();
@@ -149,6 +158,7 @@ export async function POST(request: Request) {
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: callbackUrl.toString(),
+      ...(publicCaptcha ? { captchaToken: turnstileToken } : {}),
     });
 
     if (error) {
