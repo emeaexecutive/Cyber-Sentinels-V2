@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
-  ...publicSocialMetadata("Privacidad y preferencias de confianza | Cyber Sentinels", "Información sobre identificadores de cuenta, flujos gobernados, preferencias de consentimiento y controles de privacidad.", "/privacy"),
+  ...publicSocialMetadata("Privacidad y preferencias de confianza | Cyber Sentinels", "Información sobre identificadores de cuenta, flujos gobernados, preferencias de consentimiento y controles de privacidad.", "/es/privacy", "es"),
   title: "Privacidad y preferencias de confianza | Cyber Sentinels",
   description: "Información sobre identificadores de cuenta, flujos gobernados, preferencias de consentimiento y controles de privacidad.",
   alternates: publicPageAlternates("/privacy", "es"),

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
-  ...publicSocialMetadata("Cookies y preferencias | Cyber Sentinels", "Categorías de cookies y rastreadores, proveedores, finalidades, almacenamiento y conservación.", "/cookies"),
+  ...publicSocialMetadata("Cookies y preferencias | Cyber Sentinels", "Categorías de cookies y rastreadores, proveedores, finalidades, almacenamiento y conservación.", "/es/cookies", "es"),
   title: "Cookies y preferencias | Cyber Sentinels",
   description: "Categorías de cookies y rastreadores, proveedores, finalidades, almacenamiento y conservación.",
   alternates: publicPageAlternates("/cookies", "es"),

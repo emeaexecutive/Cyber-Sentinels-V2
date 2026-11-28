@@ -243,3 +243,16 @@ test("resource metadata keeps English URLs and social locale with reciprocal Spa
   assert.equal(sitemap.some(({ url }) => new URL(url).pathname === "/es/platform"), true);
   assert.equal(sitemap.some(({ url }) => new URL(url).pathname === "/es/solutions"), true);
 });
+
+test("Spanish privacy and cookie metadata uses the localized URL and social locale", () => {
+  for (const [file, path] of [
+    ["app/es/privacy/page.tsx", "/es/privacy"],
+    ["app/es/privacy/cookies/page.tsx", "/es/privacy/cookies"],
+    ["app/es/cookies/page.tsx", "/es/cookies"],
+  ]) {
+    const metadata = h.load(file).metadata;
+    assert.equal(metadata.openGraph.url, `https://www.cybersentinels.com${path}`, path);
+    assert.equal(metadata.openGraph.locale, publicLocales.es.openGraphLocale, path);
+    assert.equal(metadata.alternates.canonical, path, path);
+  }
+});

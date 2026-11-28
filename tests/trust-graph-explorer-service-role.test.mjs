@@ -9,8 +9,12 @@ test("admin trust graph metrics use privileged access only after the admin guard
   assert.match(liveCount, /createServiceRoleClient\(\)/);
   assert.doesNotMatch(liveCount, /createClient\(\)/);
   const page = source.slice(source.indexOf("export default async function TrustGraphExplorerPage"));
+  const adminGuardIndex = page.indexOf("await requireAdminPageAccess");
+  const serviceRoleIndex = page.indexOf("const supabase = createServiceRoleClient()");
+  assert.notEqual(adminGuardIndex, -1, "admin guard exists");
+  assert.notEqual(serviceRoleIndex, -1, "privileged client exists");
   assert.ok(
-    page.indexOf("await requireAdminPageAccess") < page.indexOf("const supabase = createServiceRoleClient()"),
+    adminGuardIndex < serviceRoleIndex,
     "service-role reads must follow the admin guard",
   );
 });
