@@ -9,9 +9,9 @@ export function PrivacyPageContent({ locale: initialLocale = "en" }: { locale?: 
   const spanish = useConsentLocale(pathname ?? undefined, initialLocale) === "es";
   const links = spanish
     ? [
-        ["/privacy/preferences?lang=es", "Gestionar preferencias de confianza", "Revise o cambie cada categoría opcional."],
+        ["/es/privacy/preferences", "Gestionar preferencias de confianza", "Revise o cambie cada categoría opcional."],
         ["/es/privacy/cookies", "Catálogo de cookies y rastreadores", "Consulte proveedores, finalidades, almacenamiento y conservación."],
-        ["/privacy/consent-history?lang=es", "Cronología de consentimiento™", "Revise recibos de consentimiento™ no modificables."],
+        ["/es/privacy/consent-history", "Cronología de consentimiento™", "Revise recibos de consentimiento™ no modificables."],
       ]
     : [
         ["/privacy/preferences", "Manage Trust Preferences", "Review or change every optional category."],

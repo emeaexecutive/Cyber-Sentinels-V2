@@ -60,8 +60,10 @@ const publishedSpanishPages: Readonly<Partial<Record<CanonicalPublicPath, `/es${
   "/about": "/es/about",
   "/about/mission": "/es/about/mission",
 };
-const localizedAccountPages = {
+const localizedNonCanonicalPages = {
   "/login": "/es/login",
+  "/privacy/preferences": "/es/privacy/preferences",
+  "/privacy/consent-history": "/es/privacy/consent-history",
 } as const;
 const canonicalPaths: ReadonlySet<string> = new Set(canonicalPublicRoutes);
 const publishedEnglishResourcePaths = new Set(
@@ -75,22 +77,20 @@ const englishOnlyFallbackPaths = new Set([
   "/trust-replay",
   "/verification-receipts",
   "/knowledge-base",
-  "/privacy/preferences",
-  "/privacy/consent-history",
 ]);
 const spanishSources = new Map<string, string>();
 for (const [source, translated] of Object.entries(publishedSpanishPages)) {
   if (translated) spanishSources.set(translated, source);
 }
-for (const [source, translated] of Object.entries(localizedAccountPages)) {
+for (const [source, translated] of Object.entries(localizedNonCanonicalPages)) {
   spanishSources.set(translated, source);
 }
 
 export function getPublishedPublicEquivalents(sourcePath: string): Partial<Record<PublicLocale, string>> {
-  if (!canonicalPaths.has(sourcePath) && !(sourcePath in localizedAccountPages)) return {};
+  if (!canonicalPaths.has(sourcePath) && !(sourcePath in localizedNonCanonicalPages)) return {};
   const spanishPath = canonicalPaths.has(sourcePath)
     ? publishedSpanishPages[sourcePath as CanonicalPublicPath]
-    : localizedAccountPages[sourcePath as keyof typeof localizedAccountPages];
+    : localizedNonCanonicalPages[sourcePath as keyof typeof localizedNonCanonicalPages];
   return {
     en: sourcePath,
     ...(spanishPath ? { es: spanishPath } : {}),
@@ -118,7 +118,7 @@ export function publicEnglishFallbackHref(candidate: string | null | undefined) 
     parsed.origin !== "https://public.invalid" ||
     (!canonicalPaths.has(parsed.pathname) &&
       !englishOnlyFallbackPaths.has(parsed.pathname) &&
-      !(parsed.pathname in localizedAccountPages) &&
+      !(parsed.pathname in localizedNonCanonicalPages) &&
       !publishedEnglishResourcePaths.has(parsed.pathname))
   ) return "/";
   return `${parsed.pathname}${parsed.search}${parsed.hash}`;

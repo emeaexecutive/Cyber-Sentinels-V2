@@ -82,6 +82,8 @@ const nextConfig = {
         "/reset-password",
         "/privacy/preferences",
         "/privacy/consent-history",
+        "/es/privacy/preferences",
+        "/es/privacy/consent-history",
       ].map((source) => ({
         source,
         headers: [
