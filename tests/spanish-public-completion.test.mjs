@@ -57,7 +57,8 @@ test('Spanish legal routes translate publication status without publishing hidde
     const html=renderToStaticMarkup(React.createElement(SpanishPublicationNotice,{path}));
     assert.match(html,/Todavía no se ha publicado una versión aprobada/);
     assert.match(html,/Contactar con Cyber Sentinels/);
-    assert.match(html,/en inglés/);
+    assert.match(html,/<a href="\/es\/privacy\/preferences"[^>]*>Gestionar preferencias de privacidad/);
+    assert.doesNotMatch(html,/en inglés/);
     assert.equal(spanishNoticeMetadata(path).robots.index,false);
     assert.equal(spanishNoticeMetadata(path).alternates.canonical,`/es${path}`);
   }
