@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import { SUPABASE_DATABASE_ROOT_CA } from "./supabase-root-ca.ts";
 
 type Environment = Record<string, string | undefined>;
 type Json = Record<string, unknown>;
@@ -81,7 +82,7 @@ export function createScopedApplicationClient(env: Environment = process.env) {
   if (!binding) throw new Error("SCOPED_APPLICATION_DISABLED");
   return createScopedApplicationPort(async command => {
     if (Buffer.byteLength(JSON.stringify(command), "utf8") > 262144) return { data: null, error: { code: "54000", message: "Scoped operation exceeds limit." } };
-    const client = new Client({ connectionString: binding.url, ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 5000, statement_timeout: 5000, query_timeout: 7000 });
+    const client = new Client({ connectionString: binding.url, ssl: { rejectUnauthorized: true, ca: SUPABASE_DATABASE_ROOT_CA }, connectionTimeoutMillis: 5000, statement_timeout: 5000, query_timeout: 7000 });
     try {
       await client.connect();
       const result = await client.query("select qualification31.execute($1::uuid,$2::uuid,$3::text,$4::jsonb) as result", [binding.tenant, binding.owner, binding.run, JSON.stringify(command)]);

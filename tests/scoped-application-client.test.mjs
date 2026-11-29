@@ -1,8 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {X509Certificate} from 'node:crypto';
+import {SUPABASE_DATABASE_ROOT_CA} from '../lib/qualification/supabase-root-ca.ts';
 import {scopedApplicationBinding,createScopedApplicationPort} from '../lib/qualification/scoped-application-client.ts';
 import {compareCatalogNames,prepareRelationPins} from '../security/qualification/catalog-pins.mjs';
 const env={QUALIFICATION_SCOPED_APPLICATION:'true',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk',CYBER_SENTINELS_ENVIRONMENT:'staging',CONTROL_PLANE_STAGING_QUALIFICATION:'true',CYBER_SENTINELS_PUBLIC_ORIGIN:'https://cyber-sentinels-pr58-acceptance.vercel.app',NEXT_PUBLIC_SUPABASE_URL:'https://agpyhygpfmppjkxwcpac.supabase.co',QUALIFICATION_TENANT_ID:'12345678-1234-4234-8234-123456789012',QUALIFICATION_OWNER_ID:'22345678-1234-4234-8234-123456789012',QUALIFICATION_RUN_ID:'qualification:actual-run-01',QUALIFICATION_APPLICATION_DATABASE_URL:'postgresql://qualification31_login:synthetic@db.agpyhygpfmppjkxwcpac.supabase.co/postgres'};
+
+test('qualification database trust uses the official independently verified Supabase root',()=>{
+ const certificate=new X509Certificate(SUPABASE_DATABASE_ROOT_CA);
+ assert.equal(certificate.ca,true);
+ assert.equal(certificate.fingerprint256.replaceAll(':','').toLowerCase(),'807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa');
+});
 test('scoped application requires exact isolated Preview, tenant, owner and dedicated login',()=>{
  assert.equal(scopedApplicationBinding({}),null);assert.equal(scopedApplicationBinding(env).tenant,env.QUALIFICATION_TENANT_ID);
  for(const flag of [undefined,'false'])assert.throws(()=>scopedApplicationBinding({...env,QUALIFICATION_SCOPED_APPLICATION:flag}),/SCOPED_APPLICATION_REQUIRED/);

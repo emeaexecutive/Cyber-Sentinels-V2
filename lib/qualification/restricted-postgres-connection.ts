@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import { SUPABASE_DATABASE_ROOT_CA } from "./supabase-root-ca.ts";
 import { RestrictedPostgresAdapter, type RestrictedSqlConnection } from "./restricted-postgres-adapter";
 import type { RestrictedPreviewCommand } from "./restricted-preview-gateway";
 
@@ -31,7 +32,7 @@ export function restrictedPostgresUrl(value: string) {
 }
 /** A concrete TLS driver for the existing fixed wrappers; no general application/service-role fallback. */
 export class RestrictedPostgresConnectionAdapter {
-  constructor(private readonly url: string, private readonly createClient: (url: string) => Connection = url => new Client({ connectionString: url, ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 5000, statement_timeout: 3000, query_timeout: 5000 })) {
+  constructor(private readonly url: string, private readonly createClient: (url: string) => Connection = url => new Client({ connectionString: url, ssl: { rejectUnauthorized: true, ca: SUPABASE_DATABASE_ROOT_CA }, connectionTimeoutMillis: 5000, statement_timeout: 3000, query_timeout: 5000 })) {
     restrictedPostgresUrl(url);
   }
   async execute(command: RestrictedPreviewCommand) {
