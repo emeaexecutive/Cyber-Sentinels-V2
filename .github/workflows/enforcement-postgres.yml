@@ -59,6 +59,10 @@ jobs:
         env:
           NATIVE_CURRENT_PG_PORT: '5432'
           NATIVE_CURRENT_PG_PASSWORD: local-synthetic-ci-only
+      - run: node --import=tsx --test tests/incident-write-permissions-postgres.test.mjs
+        env:
+          NATIVE_CURRENT_PG_PORT: '5432'
+          NATIVE_CURRENT_PG_PASSWORD: local-synthetic-ci-only
       - run: node --import=tsx --test tests/watchtower-river-postgres.test.mjs
         env:
           WATCHTOWER_SIGNAL_SOURCE: .watchtower-dependency
