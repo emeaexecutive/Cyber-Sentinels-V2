@@ -33,7 +33,12 @@ import { consentText, useConsentLocale } from "@/src/lib/consent/localization";
 const receiptUpdatedEvent = "cs:consent-receipt-updated";
 const retryReceiptEvent = "cs:retry-consent-receipt";
 const savedToastDurationMs = 5_000;
-const hiddenManagerPaths = ["/privacy/preferences", "/privacy/consent-history"];
+const hiddenManagerPaths = [
+  "/privacy/preferences",
+  "/privacy/consent-history",
+  "/es/privacy/preferences",
+  "/es/privacy/consent-history",
+];
 const inMemorySavedToasts = new Set<string>();
 const strictConsentChoices = consentDefaults("GLOBAL_DEFAULT");
 

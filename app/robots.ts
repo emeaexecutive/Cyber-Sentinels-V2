@@ -26,6 +26,8 @@ const protectedPaths = [
   "/mission-control",
   "/privacy/consent-history",
   "/privacy/preferences",
+  "/es/privacy/consent-history",
+  "/es/privacy/preferences",
   "/qa-console",
   "/reset-password",
   "/signals",

@@ -9,8 +9,8 @@ const h=harness();
 const {canonicalPublicRoutes}=h.load('lib/navigation/route-visibility.ts');
 const {getPublishedPublicEquivalents}=h.load('lib/i18n/public-locales.ts');
 
-test('all 46 canonical public routes have real Spanish page ownership',()=>{
-  assert.equal(canonicalPublicRoutes.length,46);
+test('all 47 canonical public routes have real Spanish page ownership',()=>{
+  assert.equal(canonicalPublicRoutes.length,47);
   for(const path of canonicalPublicRoutes){
     const es=getPublishedPublicEquivalents(path).es;
     assert.equal(es,`/es${path==='/'?'':path}`);
@@ -57,7 +57,8 @@ test('Spanish legal routes translate publication status without publishing hidde
     const html=renderToStaticMarkup(React.createElement(SpanishPublicationNotice,{path}));
     assert.match(html,/Todavía no se ha publicado una versión aprobada/);
     assert.match(html,/Contactar con Cyber Sentinels/);
-    assert.match(html,/en inglés/);
+    assert.match(html,/<a href="\/es\/privacy\/preferences"[^>]*>Gestionar preferencias de privacidad/);
+    assert.doesNotMatch(html,/en inglés/);
     assert.equal(spanishNoticeMetadata(path).robots.index,false);
     assert.equal(spanishNoticeMetadata(path).alternates.canonical,`/es${path}`);
   }

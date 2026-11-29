@@ -73,21 +73,31 @@ test("Spanish URLs resolve only reviewed routes and unavailable pages keep a saf
     { kind: "translated", sourcePath: "/resources/agent-security/agent-authorization" },
   );
   assert.deepEqual(resolveSpanishRequestPath("/es/privacy/preferences"), {
-    kind: "unavailable",
+    kind: "translated",
     sourcePath: "/privacy/preferences",
+  });
+  assert.deepEqual(resolveSpanishRequestPath("/es/privacy/consent-history"), {
+    kind: "translated",
+    sourcePath: "/privacy/consent-history",
   });
   assert.deepEqual(resolveSpanishRequestPath("/es/unavailable"), { kind: "unavailable-page" });
   assert.deepEqual(resolveSpanishRequestPath("/es/not-a-page"), { kind: "unknown" });
   assert.equal(getSpanishSourcePath("/es/pricing"), "/pricing");
   assert.equal(getSpanishSourcePath("/es/login"), "/login");
+  assert.equal(getSpanishSourcePath("/es/privacy/preferences"), "/privacy/preferences");
+  assert.equal(getSpanishSourcePath("/es/privacy/consent-history"), "/privacy/consent-history");
   assert.equal(isIndexablePublishedSpanishPath("/es/platform"), true);
   assert.equal(isIndexablePublishedSpanishPath("/es/login"), false);
+  assert.equal(isIndexablePublishedSpanishPath("/es/privacy/preferences"), false);
+  assert.equal(isIndexablePublishedSpanishPath("/es/privacy/consent-history"), false);
   assert.equal(isPublishedSpanishPath("/es/pricing"), true);
   assert.equal(isPublishedSpanishPath("/es/solutions"), true);
   assert.equal(localizedPublicHref("/platform?source=nav#execution", "es"), "/es/platform?source=nav#execution");
   assert.equal(localizedPublicHref("/es/platform?source=nav#execution", "en"), "/platform?source=nav#execution");
   assert.equal(localizedPublicHref("/login?next=%2Fdashboard", "es"), "/es/login?next=%2Fdashboard");
   assert.equal(localizedPublicHref("/es/login?next=%2Fdashboard", "en"), "/login?next=%2Fdashboard");
+  assert.equal(localizedPublicHref("/privacy/preferences", "es"), "/es/privacy/preferences");
+  assert.equal(localizedPublicHref("/privacy/consent-history", "es"), "/es/privacy/consent-history");
   assert.equal(
     localizedPublicHref("/solutions?source=nav", "es"),
     "/es/solutions?source=nav",
@@ -238,8 +248,21 @@ test("resource metadata keeps English URLs and social locale with reciprocal Spa
     assert.equal(metadata.openGraph.locale, "en_GB");
   }
   const sitemap = h.load("app/sitemap.ts").default();
-  assert.equal(sitemap.length, 92);
+  assert.equal(sitemap.length, 94);
   assert.equal(sitemap.some(({ url }) => new URL(url).pathname === "/es/platform/kya"), true);
   assert.equal(sitemap.some(({ url }) => new URL(url).pathname === "/es/platform"), true);
   assert.equal(sitemap.some(({ url }) => new URL(url).pathname === "/es/solutions"), true);
+});
+
+test("Spanish privacy and cookie metadata uses the localized URL and social locale", () => {
+  for (const [file, path] of [
+    ["app/es/privacy/page.tsx", "/es/privacy"],
+    ["app/es/privacy/cookies/page.tsx", "/es/privacy/cookies"],
+    ["app/es/cookies/page.tsx", "/es/cookies"],
+  ]) {
+    const metadata = h.load(file).metadata;
+    assert.equal(metadata.openGraph.url, `https://www.cybersentinels.com${path}`, path);
+    assert.equal(metadata.openGraph.locale, publicLocales.es.openGraphLocale, path);
+    assert.equal(metadata.alternates.canonical, path, path);
+  }
 });
