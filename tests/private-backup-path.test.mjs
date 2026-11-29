@@ -18,7 +18,7 @@ test('private backup resolves parent junctions before credentials or output crea
   assert.equal(result.status,2);
   assert.equal(JSON.parse(result.stderr.trim()).error,'Storage backup must be outside Git');
   assert.equal(fs.existsSync(path.join(process.cwd(),destination)),false);
- }finally{if(fs.existsSync(config))fs.unlinkSync(config);if(fs.existsSync(alias))fs.rmdirSync(alias);fs.rmdirSync(base);}
+ }finally{if(fs.existsSync(config))fs.unlinkSync(config);if(fs.existsSync(alias))fs.unlinkSync(alias);fs.rmdirSync(base);}
 });
 
 test('a new external export uses its real parent and never overwrites an existing directory',()=>{
