@@ -47,13 +47,18 @@ export class SocModelBudget {
     this.configurationDigest = hashCanonical(c);
   }
   private tenant(tenantId: string) { if (tenantId !== this.configuration.tenantId) fail("SOC_MODEL_BUDGET_TENANT_DENIED"); }
-  async reserve(tenantId: string, investigationId: string, invocationId: string) {
+  async reserve(tenantId: string, investigationId: string, invocationId: string, expectedEntityId?: string) {
     this.tenant(tenantId);
     if (!reference(investigationId) || !reference(invocationId)) fail("SOC_MODEL_BUDGET_REFERENCE");
     const c = this.configuration;
     const result = await this.deps.store.transact(tenantId, state => {
       const now = this.deps.now();
       if (!Number.isSafeInteger(now) || now < 0) fail("SOC_MODEL_BUDGET_CLOCK");
+      const alert = state.events.find(e => e.kind === "SOC_ALERT" && e.digest === investigationId);
+      const entityId = alert?.details.canonicalEntityId ?? alert?.details.entityId;
+      if (alert && (typeof entityId !== "string" || !entityId.trim() || entityId.length > 240 || entityId === tenantId)
+        || expectedEntityId !== undefined && (!alert || entityId !== expectedEntityId)) fail("SOC_MODEL_BUDGET_ENTITY_BINDING");
+      const entityBinding = alert ? { canonicalEntityId: entityId } : {};
       const windowStart = Math.floor(now / c.windowMs) * c.windowMs;
       const reservations = state.events.filter(e => reserved(e, c.scope));
       const settlements = new Map(state.events.filter(e => e.kind === "SOC_MODEL_BUDGET_RECONCILED").map(e => [e.details.reservationDigest, e]));
@@ -77,10 +82,10 @@ export class SocModelBudget {
       else if (active.length >= c.maxParallel) reason = "SOC_MODEL_PARALLEL_LIMIT";
       else if (inWindow.length >= c.maxWindowCalls || reservations.length >= c.maxTotalCalls) reason = "SOC_MODEL_CALL_LIMIT";
       else if (used(inWindow) + carry + c.reserveMicrosPerCall > c.maxWindowSpendMicros || used(reservations) + c.reserveMicrosPerCall > c.maxTotalSpendMicros) reason = "SOC_MODEL_SPEND_LIMIT";
-      if (reason) return { allowed: false as const, reason, event: appendSwarmEvent(state, now, "SOC_MODEL_BUDGET_DENIED", "Sentinel-Copilot", investigationId, { scope: c.scope, configurationDigest: this.configurationDigest, invocationId, reason, authorityConferred: false }) };
+      if (reason) return { allowed: false as const, reason, event: appendSwarmEvent(state, now, "SOC_MODEL_BUDGET_DENIED", "Sentinel-Copilot", investigationId, { scope: c.scope, configurationDigest: this.configurationDigest, invocationId, investigationId, ...entityBinding, reason, authorityConferred: false }) };
       return { allowed: true as const, reason: null, event: appendSwarmEvent(state, now, "SOC_MODEL_BUDGET_RESERVED", "Sentinel-Copilot", investigationId, {
         scope: c.scope, configurationDigest: this.configurationDigest, policyVersion: c.policyVersion, provider: c.provider, model: c.model, environment: c.environment,
-        investigationId, invocationId, reservedMicros: c.reserveMicrosPerCall, windowStart, windowMs: c.windowMs,
+        investigationId, invocationId, ...entityBinding, reservedMicros: c.reserveMicrosPerCall, windowStart, windowMs: c.windowMs,
         maxDurationMs: c.maxDurationMs, billing: "UNKNOWN", estimateIsObservedBilling: false, automaticRetry: false,
         maxInputBytes: c.maxInputBytes, maxOutputTokens: c.maxOutputTokens,
       }) };
@@ -88,8 +93,8 @@ export class SocModelBudget {
     if (!result.allowed) fail(result.reason);
     return result.event;
   }
-  async run<T>(tenantId: string, investigationId: string, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
-    const reservation = await this.reserve(tenantId, investigationId, randomUUID());
+  async run<T>(tenantId: string, investigationId: string, work: (signal: AbortSignal) => Promise<T>, expectedEntityId?: string): Promise<T> {
+    const reservation = await this.reserve(tenantId, investigationId, randomUUID(), expectedEntityId);
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let observation = "PROVIDER_FAILURE_OR_UNCERTAIN";
@@ -102,7 +107,9 @@ export class SocModelBudget {
     } finally {
       if (timer) clearTimeout(timer);
       await this.deps.store.transact(tenantId, state => appendSwarmEvent(state, this.deps.now(), "SOC_MODEL_BUDGET_UNKNOWN", "Sentinel-Copilot", investigationId, {
-        scope: this.configuration.scope, reservationDigest: reservation.digest, observation, billing: "UNKNOWN", reservedMicros: this.configuration.reserveMicrosPerCall, automaticRetry: false,
+        scope: this.configuration.scope, reservationDigest: reservation.digest, investigationId,
+        ...(reservation.details.canonicalEntityId ? { canonicalEntityId: reservation.details.canonicalEntityId } : {}),
+        observation, billing: "UNKNOWN", reservedMicros: this.configuration.reserveMicrosPerCall, automaticRetry: false,
       }));
     }
   }
@@ -119,7 +126,8 @@ export class SocModelBudget {
       // An invoice above the approved worst case is observable accounting drift,
       // never silently accepted as successful enforcement. Keep the reserve held.
       if (charge.chargedMicros > Number(reservation.details.reservedMicros)) fail("SOC_MODEL_BILLING_EXCEEDS_RESERVATION");
-      return appendSwarmEvent(state, this.deps.now(), "SOC_MODEL_BUDGET_RECONCILED", "independent-billing-verifier", reservation.subjectId, { scope: c.scope, ...charge, billing: "INDEPENDENTLY_VERIFIED" });
+      return appendSwarmEvent(state, this.deps.now(), "SOC_MODEL_BUDGET_RECONCILED", "independent-billing-verifier", reservation.subjectId, { scope: c.scope, ...charge,
+        ...(reservation.details.canonicalEntityId ? { canonicalEntityId: reservation.details.canonicalEntityId } : {}), billing: "INDEPENDENTLY_VERIFIED" });
     });
   }
 }

@@ -3,9 +3,11 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {swarmSql} from './fixtures/swarm-sql.mjs';
 import {createSwarmStore} from '../lib/swarm/store.ts';
-import {emptySwarmState,verifySwarmReplay} from '../lib/swarm/containment.ts';
+import {emptySwarmState,verifySwarmReplay,appendSwarmEvent} from '../lib/swarm/containment.ts';
 import {hashCanonical} from '../src/lib/trust-core/hash.ts';
-import {projectSwarmReceipt} from '../lib/swarm/evidence-projection.ts';
+import {projectSwarmReceipt,budgetProjectionEntity} from '../lib/swarm/evidence-projection.ts';
+import {recoverCurrentSwarmProjections} from '../lib/swarm/projection-recovery.ts';
+import {SocModelBudget} from '../lib/soc/model-budget.ts';
 import {createSocFixture} from './fixtures/soc-control.mjs';
 
 const tenant='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
@@ -67,4 +69,52 @@ test('accepted Watchtower and SOC receipts project warning IDs through their can
  assert.deepEqual(rows.map(row=>row.operational_entity_id),['ALSAMORA','ALSAMORA']);
  assert.deepEqual(rows.map(row=>row.event_type),['SWARM_SOC_ALERT','SWARM_WATCHTOWER_WARNING']);
  assert.ok(rows.every(row=>row.evidence_references.includes(`warning:${alert.subjectId}`)));
+});
+
+test('real model-budget receipts and legacy causal bindings recover through canonical Replay FKs and advance past later SOC work',async t=>{
+ const {db}=await swarmSql(t);await db.exec('reset role');
+ for(const file of ['20261112104809_soc_replay_event_types.sql','20261112141743_soc_model_budget_replay.sql'])await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+ await db.query('insert into public.trust_workspaces(id) values($1)',[tenant]);
+ // This is the real canonical entity in the signed fixture warning. No alert
+ // digest or invented entity is inserted to satisfy the Replay foreign key.
+ await db.query('insert into public.operational_entities values($1,$2)',[tenant,'ALSAMORA']);
+ const f=await createSocFixture(t,{investigate:async()=>({authority:'NONE'})});
+ f.deps.modelBudget=new SocModelBudget({store:f.h.store,now:f.h.deps.now,verifyBilling:async(_tenant,evidence)=>evidence},f.deps.modelBudget.configuration);
+ const alert=await f.ready();
+ const reservation=(await f.h.read()).events.find(event=>event.kind==='SOC_MODEL_BUDGET_RESERVED');
+ await assert.rejects(f.deps.modelBudget.reserve(tenant,alert.digest,'retry:projection','ALSAMORA'),/RETRY_LIMIT/);
+ await f.deps.modelBudget.reconcile(tenant,reservation.digest,{tenantId:tenant,reservationDigest:reservation.digest,provider:'fixture',model:'mocked-transport',chargedMicros:3,invoiceLineId:'invoice:projection:1',evidenceRef:'independent:projection:1'});
+ await f.soc.feedback(tenant,'operator',alert.digest,false);
+ const fresh=(await f.h.read()).events.filter(event=>event.kind.startsWith('SOC_MODEL_BUDGET_'));
+ assert.deepEqual(new Set(fresh.map(event=>event.kind)),new Set(['SOC_MODEL_BUDGET_RESERVED','SOC_MODEL_BUDGET_UNKNOWN','SOC_MODEL_BUDGET_DENIED','SOC_MODEL_BUDGET_RECONCILED']));
+ assert.ok(fresh.every(event=>event.details.canonicalEntityId==='ALSAMORA'&&event.subjectId===alert.digest));
+ // Reproduce the historical, correctly hashed record shape without changing
+ // any stored receipt. Recovery derives its entity from the causal signed alert.
+ await f.h.store.transact(tenant,state=>{
+  const legacy=appendSwarmEvent(state,f.h.deps.now(),'SOC_MODEL_BUDGET_RESERVED','Sentinel-Copilot',alert.digest,{investigationId:alert.digest,scope:'historical:projection'});
+  appendSwarmEvent(state,f.h.deps.now(),'SOC_MODEL_BUDGET_UNKNOWN','Sentinel-Copilot',alert.digest,{reservationDigest:legacy.digest});
+ });
+ const later=await f.soc.feedback(tenant,'operator',alert.digest,true),events=(await f.h.read()).events;
+ let position=reservation.sequence-1;
+ const cursor={read:async()=>position,advance:async(expected,next)=>{assert.equal(position,expected);position=next;return position;}};
+ const recovered=await recoverCurrentSwarmProjections(tenant,async()=>events,cursor,event=>projectSwarmReceipt(event,async(table,row)=>{const keys=Object.keys(row);await db.query(`insert into public.${table} (${keys.join(',')}) values (${keys.map((_,i)=>'$'+(i+1)).join(',')})`,Object.values(row));},budgetProjectionEntity(event,events)));
+ assert.equal(position,events.length);assert.equal(recovered.through,events.length);
+ const rows=(await db.query('select operational_entity_id,event_type,payload from public.operational_entity_native_replay_events')).rows;
+ assert.equal(rows.length,events.length-reservation.sequence+1);
+ assert.ok(rows.every(row=>row.operational_entity_id==='ALSAMORA'));
+ assert.equal(rows.filter(row=>row.event_type.startsWith('SWARM_SOC_MODEL_BUDGET_')).length,6);
+ assert.ok(rows.some(row=>row.payload.swarmReceipt===later.digest));
+ assert.equal((await recoverCurrentSwarmProjections(tenant,async()=>events,cursor,async()=>assert.fail('completed journal must not repeat'))).projected,0);
+ const foreign=structuredClone(events);const selected=foreign.find(event=>event.digest===reservation.digest);selected.details.canonicalEntityId='foreign:entity';
+ assert.throws(()=>budgetProjectionEntity(selected,foreign),/BINDING/);
+});
+
+test('an orphan budget record fails recovery without being skipped or advancing its cursor',async t=>{
+ const f=await createSocFixture(t),alert=await f.alert();
+ const before=(await f.h.read()).events.length;
+ const orphan=await f.h.store.transact(tenant,state=>appendSwarmEvent(state,f.h.deps.now(),'SOC_MODEL_BUDGET_UNKNOWN','Sentinel-Copilot',alert.digest,{reservationDigest:'missing:reservation'}));
+ const events=(await f.h.read()).events;let position=before,writes=0;
+ await assert.rejects(recoverCurrentSwarmProjections(tenant,async()=>events,{read:async()=>position,advance:async(_expected,next)=>{position=next;return next;}},event=>projectSwarmReceipt(event,async()=>{writes++;},budgetProjectionEntity(event,events))),/PROJECTION_BINDING/);
+ assert.equal(position,before);assert.equal(writes,0);
+ assert.equal(events.at(-1).digest,orphan.digest);
 });

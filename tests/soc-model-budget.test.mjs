@@ -61,3 +61,11 @@ test('restart cannot expand a persisted budget or swap provider/model under the 
  }
  const events=await f.events();assert.equal(events.filter(e=>e.kind==='SOC_MODEL_BUDGET_RESERVED').length,1);assert.equal(events.filter(e=>e.kind==='SOC_MODEL_BUDGET_RECONCILED').length,0);assert.ok(events.filter(e=>e.kind==='SOC_MODEL_BUDGET_DENIED').every(e=>e.details.reason==='SOC_MODEL_POLICY_BINDING_CHANGED'));
 });
+
+test('SOC workflow entity binding must match the committed causal alert before any model reservation',async t=>{
+ const {createSocFixture}=await import('./fixtures/soc-control.mjs');
+ const f=await createSocFixture(t,{investigate:async()=>({authority:'NONE'})}),alert=await f.alert();
+ await assert.rejects(f.deps.modelBudget.run(tenant,alert.digest,async()=>assert.fail('foreign entity must not invoke model'),'foreign:entity'),/ENTITY_BINDING/);
+ await assert.rejects(f.deps.modelBudget.run(tenant,'missing:alert',async()=>assert.fail('missing causal alert'),'ALSAMORA'),/ENTITY_BINDING/);
+ assert.equal((await f.h.read()).events.filter(event=>event.kind==='SOC_MODEL_BUDGET_RESERVED').length,0);
+});

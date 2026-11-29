@@ -26,7 +26,7 @@
     "test:supabase-auth": "tsx --test tests/sign-out.test.mjs tests/supabase-ssr-auth-regression.test.mjs tests/supabase-protected-auth-cookies.test.mjs tests/supabase-browser-expiry.test.mjs tests/auth-callback-redirect-security.test.mjs tests/password-recovery.test.mjs tests/password-recovery-flow.test.mjs",
     "test:password-recovery-powershell": "node --test tests/powershell-password-recovery.test.mjs",
     "test:password-recovery-browser": "tsx --test tests/password-recovery-browser.mjs",
-    "test:auth-browser": "tsx --test tests/password-recovery-browser.mjs tests/sign-out-browser.mjs tests/login-navigation-browser.mjs tests/login-turnstile-browser.mjs tests/auth-public-smoke-browser.mjs",
+    "test:auth-browser": "tsx --test tests/password-recovery-browser.mjs tests/sign-out-browser.mjs tests/login-navigation-browser.mjs tests/login-turnstile-browser.mjs tests/auth-public-smoke-browser.mjs tests/account-locale-browser.mjs",
     "test:product-proof": "node --test tests/end-to-end-product-proof.test.mjs",
     "test:external-agent-platform": "tsx --test tests/public-api-v1-security.test.mjs tests/public-api-v1-openapi.test.mjs tests/cyber-sentinels-sdk.test.mjs tests/agent-gamma-boundary.test.mjs tests/external-agent-client-parity.test.mjs tests/multimodal-evidence-contract.test.mjs tests/synthetic-staging-provider.test.mjs tests/control-plane-evidence.test.mjs tests/public-webhook-delivery.test.mjs tests/api-key-stability.test.mjs",
     "perf:api-v1": "node tools/v1-api-performance.mjs",
@@ -174,10 +174,10 @@
     "test:soc-browser": "node --import tsx --test tests/soc-console-browser.mjs",
     "test:security-closure": "tsx --test tests/permissions-check-retired.test.mjs tests/sign-out.test.mjs tests/rls/legacy-security-closure.test.mjs tests/rls/legacy-security-closure-runtime.test.mjs",
     "test:swarm-authority": "tsx --test --test-concurrency=1 tests/swarm-authority.test.mjs tests/swarm-budget.test.mjs tests/swarm-loop-governance.test.mjs tests/swarm-delegation-properties.test.mjs tests/swarm-enterprise-context.test.mjs tests/swarm-five-agent-demo.test.mjs tests/swarm-contract.test.mjs tests/swarm-runtime-heartbeat.test.mjs tests/swarm-prevention-kit.test.mjs tests/swarm-cancellation.test.mjs tests/swarm-projection-recovery.test.mjs tests/swarm-projection-sql.test.mjs tests/swarm-memory-projection.test.mjs tests/swarm-http-budget.test.mjs tests/swarm-operations.test.mjs tests/rls/swarm-authority.test.mjs && node --import tsx --experimental-test-module-mocks --test tests/swarm-route.test.mjs tests/soc-model-budget-route.test.mjs tests/swarm-native-server-controls.test.mjs",
-    "test:authority-of-record": "tsx --test tests/authority-of-record-tenente.test.mjs tests/authority-of-record-http.test.mjs",
+    "test:authority-of-record": "tsx --test tests/authority-of-record-tenente.test.mjs tests/authority-of-record-http.test.mjs tests/authority-receipt-qualification-key.test.mjs",
     "qualify:authority-of-record:local": "node --experimental-strip-types tools/qualification/authority-of-record-local.mjs",
     "test:core-closure": "tsx --test tests/rls/account-approval-default-deny.test.mjs tests/rls/audited-account-transition.test.mjs tests/rls/active-customer-session.test.mjs tests/schema-equivalence.test.mjs tests/waitlist-approval-boundary.test.mjs tests/evidence-download-approval.test.mjs tests/billing-usage-unavailable.test.mjs tests/trust-graph-explorer-service-role.test.mjs",
-    "test:employment-governance": "node --experimental-strip-types --test tests/employment-decision-governance.test.mjs tests/backup-recovery-security.test.mjs tests/employment-request-boundary.test.mjs tests/storage-backup-binding.test.mjs tests/storage-backup-credentials.test.mjs tests/effective-privilege-gate.test.mjs",
+    "test:employment-governance": "node --experimental-strip-types --test tests/employment-decision-governance.test.mjs tests/backup-recovery-security.test.mjs tests/employment-request-boundary.test.mjs tests/storage-backup-binding.test.mjs tests/storage-backup-credentials.test.mjs tests/effective-privilege-gate.test.mjs tests/private-backup-path.test.mjs",
     "test:staging-readiness": "node --experimental-strip-types --test tests/environment-safety.test.mjs tests/live/staging-rls-governance.test.mjs tests/readiness-project-binding.test.mjs tests/readiness-route-binding.test.mjs",
     "test:live-staging-security": "node --test tests/live/staging-security-closure.test.mjs",
     "test:live-approval-lifecycle": "node --test tests/live/staging-approval-lifecycle.test.mjs",
@@ -187,7 +187,7 @@
     "test:treasury-browser": "node --import tsx tools/treasury/browser-check.mjs",
     "test:release-security-repairs": "node --import=tsx --test tests/workload-owner-revalidation.test.mjs tests/native-current-identity-revalidation.test.mjs tests/native-parent-current.test.mjs tests/gateway-transport-recovery.test.mjs tests/restricted-preview-route.test.mjs tests/restricted-preview-gateway.test.mjs tests/restricted-postgres-adapter.test.mjs tests/restricted-postgres-connection.test.mjs",
     "test:hosted-runner": "node --test tools/qualification/hosted-runner-boundaries.test.mjs",
-    "test:scoped-application": "node --import=tsx --test tests/scoped-application-client.test.mjs tests/readiness-project-binding.test.mjs tests/readiness-route-binding.test.mjs tests/controlled-onboarding-owner.test.mjs tests/scoped-public-auth.test.mjs"
+    "test:scoped-application": "node --import=tsx --test tests/scoped-application-client.test.mjs tests/readiness-project-binding.test.mjs tests/readiness-route-binding.test.mjs tests/controlled-onboarding-owner.test.mjs tests/scoped-public-auth.test.mjs tests/account-language-scope.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.4",

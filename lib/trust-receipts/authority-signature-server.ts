@@ -1,14 +1,10 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { platformReceiptKey, signAuthorityReceipt } from "./authority-signature";
+import { signAuthorityReceipt } from "./authority-signature";
+import { authorityReceiptSigningKey } from "./authority-signature-key";
 
 export async function attachAuthorityReceiptSignature(receipt: Record<string, unknown>, tenantId: string, receiptId: string) {
-  const keyPath = process.env.AUTHORITY_RECEIPT_PRIVATE_KEY_FILE?.trim();
-  const keyId = process.env.AUTHORITY_RECEIPT_KEY_ID?.trim();
-  if (!keyPath && !keyId) return { ...receipt, cryptographic_verification: { status: "NOT_CONFIGURED" as const } };
-  if (!keyPath || !keyId) throw new Error("Platform receipt signing configuration is incomplete.");
-  // Read from an operator-controlled secret mount. Never accept a client path/key.
-  const { privateKey } = platformReceiptKey(await readFile(keyPath, "utf8"));
+  const key = await authorityReceiptSigningKey(tenantId);
+  if (!key) return { ...receipt, cryptographic_verification: { status: "NOT_CONFIGURED" as const } };
   return { ...receipt, cryptographic_verification: { status: "SIGNED" as const,
-    proof: signAuthorityReceipt(receipt, { tenantId, receiptId, keyId, privateKey }) } };
+    proof: signAuthorityReceipt(receipt, { tenantId, receiptId, ...key }) } };
 }

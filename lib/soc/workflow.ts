@@ -109,7 +109,7 @@ export class GovernedSoc {
         if (!this.deps.modelBudget) throw Error("SOC_MODEL_BUDGET_NOT_CONFIGURED");
         if (new TextEncoder().encode(JSON.stringify(evidence)).byteLength > this.deps.modelBudget.configuration.maxInputBytes) throw Error("SOC_MODEL_INPUT_BUDGET_EXCEEDED");
         let timer: ReturnType<typeof setTimeout> | undefined;
-        const report = await this.deps.modelBudget.run(tenant, alertDigest, signal => Promise.race([this.deps.investigate!(tenant, structuredClone(evidence), signal), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Error("SOC_MODEL_TIMEOUT")), SOC_LIMITS.maxModelMs); })]).finally(() => { if (timer) clearTimeout(timer); }));
+        const report = await this.deps.modelBudget.run(tenant, alertDigest, signal => Promise.race([this.deps.investigate!(tenant, structuredClone(evidence), signal), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Error("SOC_MODEL_TIMEOUT")), SOC_LIMITS.maxModelMs); })]), entityId).finally(() => { if (timer) clearTimeout(timer); });
         if (report.authority !== "NONE") throw Error("SOC_MODEL_AUTHORITY_REJECTED");
         await this.record(tenant, "SOC_MODEL_RUN", "Sentinel Copilot", alert.subjectId, { alertDigest, canonicalEntityId: entityId, report, authorityConferred: false });
       } catch {

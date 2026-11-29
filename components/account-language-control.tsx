@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { ACCOUNT_LOCALE_COOKIE, type AccountLocale } from "@/lib/i18n/account";
 
 export function AccountLanguageControl({ locale }: { locale: AccountLocale }) {
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   return (
     <label className="mt-5 flex items-center gap-2 text-sm text-zinc-400">
       {locale === "es" ? "Idioma" : "Language"}

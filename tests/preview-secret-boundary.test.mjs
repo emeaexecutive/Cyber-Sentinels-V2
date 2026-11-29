@@ -1,8 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { getPublicSupabaseEnv } from "../lib/env.ts";
+import { getPublicSupabaseEnv, assertEnv } from "../lib/env.ts";
+import ts from "typescript";
 import { publicApiEnvironmentMetadata } from "../lib/public-api/v1/environment.ts";
+
+test("restoring a server key cannot bypass the scoped Preview through the admin client", async () => {
+  const original={...process.env};let clients=0;
+  const load=async(file,mocks)=>{const source=ts.transpileModule(await readFile(new URL('../'+file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;const loaded={exports:{}};new Function('require','module','exports',source)(id=>{assert.ok(id in mocks,id);return mocks[id];},loaded,loaded.exports);return loaded.exports;};
+  try{
+    const server=await load('lib/env.server.ts',{'server-only':{},'./env':{assertEnv}});
+    const admin=await load('lib/supabase/admin.ts',{'server-only':{},'@supabase/supabase-js':{createClient:()=>{clients++;return {};}},'@/lib/env.server':server});
+    Object.assign(process.env,{VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk',SUPABASE_SERVICE_ROLE_KEY:'synthetic-restored-server-credential'});
+    for(const project of ['agpyhygpfmppjkxwcpac','kecgtsfibkypjuaxqbjx']){
+      process.env.NEXT_PUBLIC_SUPABASE_URL=`https://${project}.supabase.co`;
+      assert.throws(()=>admin.createServiceRoleClient(),/ACCEPTANCE_SERVICE_ROLE_FORBIDDEN/);
+    }
+    assert.equal(clients,0);
+    process.env.VERCEL_PROJECT_ID='another-project';admin.createServiceRoleClient();assert.equal(clients,1);
+    process.env.VERCEL_ENV='production';admin.createServiceRoleClient();assert.equal(clients,2);
+  }finally{for(const key of Object.keys(process.env))if(!(key in original))delete process.env[key];Object.assign(process.env,original);}
+});
 
 test("browser configuration rejects modern and legacy privileged credentials without logging their values", () => {
   const original = { ...process.env };
