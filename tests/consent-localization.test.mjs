@@ -31,6 +31,13 @@ test("Spanish consent copy translates every catalogue field without changing cat
   assert.equal(localized.length, currentConsentPolicy.categories.length);
 });
 
+test("the Spanish privacy preference page localizes the consent withdrawal action", () => {
+  const manager = readFileSync(new URL("../src/components/consent/ConsentManager.tsx", import.meta.url), "utf8");
+
+  assert.equal(consentText("es", "withdraw", "Withdraw optional consent"), "Retirar el consentimiento opcional");
+  assert.match(manager, /consentText\(locale, "withdraw", "Withdraw optional consent"\)/);
+});
+
 test("consent footer initializes from its server locale and tracks client navigation", () => {
   const component = readFileSync(new URL("../src/components/consent/ConsentPreferencesLink.tsx", import.meta.url), "utf8");
   const localization = readFileSync(new URL("../src/lib/consent/localization.ts", import.meta.url), "utf8");

@@ -326,7 +326,7 @@ export function ConsentManager({ preferencePage = false }: { preferencePage?: bo
   const showConsentBanner = ready && decisionState === "undecided";
 
   if (!ready && !preferencePage) return null;
-  if (preferencePage) return <div className="grid gap-6" data-state={syncStatus}>{status}<ConsentPreferences policy={currentConsentPolicy} choices={choices} busy={saving} error={error} onChange={setChoices} onSave={() => persist("SAVE_PREFERENCES")} onAcceptAll={() => persist("ACCEPT_ALL")} onRejectOptional={() => persist("REJECT_OPTIONAL")} onCancel={() => history.back()}/><button type="button" className="justify-self-start text-sm text-red-300 underline" onClick={() => persist("WITHDRAW")}>Withdraw optional consent</button></div>;
+  if (preferencePage) return <div className="grid gap-6" data-state={syncStatus}>{status}<ConsentPreferences policy={currentConsentPolicy} choices={choices} busy={saving} error={error} onChange={setChoices} onSave={() => persist("SAVE_PREFERENCES")} onAcceptAll={() => persist("ACCEPT_ALL")} onRejectOptional={() => persist("REJECT_OPTIONAL")} onCancel={() => history.back()}/><button type="button" className="justify-self-start text-sm text-red-300 underline" onClick={() => persist("WITHDRAW")}>{consentText(locale, "withdraw", "Withdraw optional consent")}</button></div>;
   if (hiddenManagerPaths.includes(pathname)) return null;
   if (managing) return (
     <div
