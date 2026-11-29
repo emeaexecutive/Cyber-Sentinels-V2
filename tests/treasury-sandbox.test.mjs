@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import http from 'node:http';
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { generateKeyPairSync } from 'node:crypto';
 import { treasuryFixture } from './fixtures/treasury.mjs';
@@ -10,6 +11,36 @@ import { createFileSwarmPersistence } from '../lib/swarm/file-persistence.ts';
 import { exportTreasuryEvidence, verifyTreasuryExport } from '../lib/treasury/evidence.ts';
 import { treasurySandboxClient } from '../examples/treasury-sandbox/client.mjs';
 import { financialSignals } from '../lib/treasury/intelligence.ts';
+
+test('local Treasury client never forwards signed requests through redirects', async t => {
+  let received = 0;
+  const destination = http.createServer((req, res) => { received++; req.resume(); res.writeHead(200, {'content-type':'application/json'}).end('{}'); });
+  await new Promise(resolve => destination.listen(0, '127.0.0.1', resolve));
+  let redirectStatus = 307;
+  const redirect = http.createServer((req, res) => { req.resume(); res.writeHead(redirectStatus, {location:`http://127.0.0.1:${destination.address().port}/capture`}).end(); });
+  await new Promise(resolve => redirect.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { await Promise.all([destination, redirect].map(server => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }))); });
+  const client = treasurySandboxClient(`http://127.0.0.1:${redirect.address().port}`);
+  const signed = {payment:{tenantId:'synthetic:redirect-regression'},signature:'must-remain-at-configured-origin'};
+  for (const status of [301,302,303,307,308]) {
+    redirectStatus = status;
+    await assert.rejects(client.authorize(signed), TypeError);
+    await assert.rejects(client.commit('synthetic:mandate',signed), TypeError);
+    await assert.rejects(client.observe(), TypeError);
+  }
+  assert.equal(received,0,'no redirected signed body or observation request reaches another origin');
+});
+
+test('local Treasury client preserves normal signed POST and observation GET requests', async t => {
+  const calls=[];
+  const server=http.createServer(async(req,res)=>{let body='';for await(const chunk of req)body+=chunk;calls.push({method:req.method,path:req.url,body:body?JSON.parse(body):null});res.writeHead(200,{'content-type':'application/json'}).end('{"ok":true}');});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();}));
+  const client=treasurySandboxClient(`http://127.0.0.1:${server.address().port}`),signed={payment:{tenantId:'synthetic:normal'},signature:'synthetic-proof'};
+  assert.deepEqual(await client.authorize(signed),{ok:true});
+  assert.deepEqual(await client.observe(),{ok:true});
+  assert.deepEqual(calls,[{method:'POST',path:'/api/authorize',body:{signed}},{method:'GET',path:'/api/destination',body:null}]);
+});
 
 test('EUR50,000 commits exactly once and has a separately observed signed outcome', async () => {
   const h = await treasuryFixture(), s = h.signed();

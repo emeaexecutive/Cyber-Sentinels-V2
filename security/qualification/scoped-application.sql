@@ -25,7 +25,7 @@ grant select on all tables in schema qualification31 to qualification31_owner;
 insert into qualification31.relations values
  ('trust_workspaces','id','tenant',true),('workspace_members','workspace_id','tenant',true),('account_access_approvals','user_id','owner',false),('trust_domain_versions',null,'global',false),
  ('api_keys','tenant_id','tenant',true),('public_api_agent_bindings','tenant_id','tenant',true),('public_api_workload_bindings','tenant_id','tenant',true),('public_api_audit_events','tenant_id','tenant',true),('public_api_webhook_events','tenant_id','tenant',true),('public_api_outcome_submissions','tenant_id','tenant',true),
- ('operational_entities','enterprise_id','tenant',true),('operational_entity_native_credentials','enterprise_id','tenant',true),('operational_entity_owner_bindings','enterprise_id','tenant',true),('operational_entity_manifests','enterprise_id','tenant',false),('operational_entity_native_challenges','enterprise_id','tenant',true),('operational_entity_native_verifications','enterprise_id','tenant',true),('operational_entity_native_verification_attempts','enterprise_id','tenant',true),('operational_entity_native_replay_events','enterprise_id','tenant',true),('native_entity_identity_evidence','enterprise_id','tenant',true),
+ ('operational_entities','enterprise_id','tenant',true),('operational_entity_native_credentials','enterprise_id','tenant',true),('operational_entity_owner_bindings','enterprise_id','tenant',true),('operational_entity_manifests','enterprise_id','tenant',false),('operational_entity_native_challenges','enterprise_id','tenant',true),('operational_entity_native_verifications','enterprise_id','tenant',false),('operational_entity_native_verification_attempts','enterprise_id','tenant',true),('operational_entity_native_replay_events','enterprise_id','tenant',true),('native_entity_identity_evidence','enterprise_id','tenant',true),
  ('operational_entity_external_identities','enterprise_id','tenant',false),('operational_entity_authority_delegations','enterprise_id','tenant',false),('operational_entity_delegation_acceptances','enterprise_id','tenant',false),
  ('evidence_objects','enterprise_id','tenant',true),('evidence_graph_nodes','enterprise_id','tenant',true),('evidence_graph_edges','enterprise_id','tenant',true),('trust_memory_index','enterprise_id','tenant',true),('trust_architecture_audit_log','enterprise_id','tenant',true),
  ('trust_contracts','enterprise_id','tenant',false),('trust_policy_versions','enterprise_id','tenant',false),('trust_event_chain_heads','enterprise_id','tenant',false),('trust_subjects','enterprise_id','tenant',false),('subject_trust_state','enterprise_id','tenant',false),('enterprise_trust_objects','enterprise_id','tenant',false),
@@ -65,7 +65,11 @@ do $$ declare r record; predicate text; kind "char"; begin
    execute format('create policy qualification31_allow on public.%I to qualification31_owner using (%s) with check (%s)',r.relation_name,predicate,predicate);
    execute format('create policy qualification31_bound on public.%I as restrictive to qualification31_owner using (%s) with check (%s)',r.relation_name,predicate,predicate);
    execute format('grant select on public.%I to qualification31_owner',r.relation_name);
-   if r.writable then execute format('grant insert,update on public.%I to qualification31_owner',r.relation_name); end if;
+   if r.relation_name='native_entity_identity_evidence' then
+    -- Verified evidence is created only by the pinned proof-consumption RPC.
+    -- The ordinary server path can only revoke existing evidence.
+    grant update(revoked_at,revocation_reason) on public.native_entity_identity_evidence to qualification31_owner;
+   elsif r.writable then execute format('grant insert,update on public.%I to qualification31_owner',r.relation_name); end if;
   end if;
  end loop;
 end $$;
@@ -308,7 +312,20 @@ begin
    if c->>'action'='update' and (row_value ?| array[surface.scope_column::text,'created_by','owner_user_id','user_id','client_id']) then raise exception 'SCOPED_IMMUTABLE_BINDING_DENIED'; end if;
    if c->>'action'='update' and exists(select 1 from jsonb_object_keys(row_value) key where key ~ '(^|_)id$') then raise exception 'SCOPED_IMMUTABLE_RESOURCE_LINK_DENIED'; end if;
    if c->>'action'='update' and (surface.relation_name='operational_entity_native_credentials' and row_value ?| array['credential_id','operational_entity_id','rotated_from_credential_id','public_jwk','credential_fingerprint','signing_key_id'] or surface.relation_name='operational_entity_native_challenges' and row_value ?| array['challenge_id','operational_entity_id','manifest_id','credential_id','nonce_hash','expires_at']) then raise exception 'SCOPED_IMMUTABLE_NATIVE_BINDING_DENIED'; end if;
+   if surface.relation_name='native_entity_identity_evidence' and (
+    c->>'action'<>'update' or row_value-array['revoked_at','revocation_reason']<>'{}'::jsonb
+    or row_value->>'revoked_at' is null or nullif(btrim(row_value->>'revocation_reason'),'') is null
+    or (row_value->>'revoked_at')::timestamptz>clock_timestamp()
+   ) then raise exception 'SCOPED_RPC_ONLY_WRITE_DENIED' using errcode='42501'; end if;
+   if c->>'action'='update' and (
+    surface.relation_name='operational_entity_native_credentials' and (row_value-array['state','revoked_at','updated_at']<>'{}'::jsonb or row_value->>'state' is distinct from 'REVOKED' or row_value->>'revoked_at' is null)
+    or surface.relation_name='operational_entity_native_challenges' and (row_value-array['status','consumed_at']<>'{}'::jsonb or coalesce(row_value->>'status','') not in ('EXPIRED','REJECTED') or row_value->>'consumed_at' is null)
+   ) then raise exception 'SCOPED_RPC_ONLY_WRITE_DENIED' using errcode='42501'; end if;
    if c->>'action'='insert' then perform qualification31.assert_row_scope(b,surface.relation_name,row_value); end if;
+   if c->>'action'='insert' and (
+    surface.relation_name='operational_entity_native_credentials' and row_value->>'state' is distinct from case when row_value->>'rotated_from_credential_id' is null then 'ACTIVE' else 'PENDING' end
+    or surface.relation_name='operational_entity_native_challenges' and (row_value->>'status' is distinct from 'ISSUED' or row_value->>'consumed_at' is not null)
+   ) then raise exception 'SCOPED_RPC_ONLY_WRITE_DENIED' using errcode='42501'; end if;
    cols:=''; expressions:='';
    for key_name in select jsonb_object_keys(row_value) loop
     if key_name!~'^[a-z][a-z0-9_]{0,79}$' then raise exception 'SCOPED_COLUMN_DENIED'; end if;

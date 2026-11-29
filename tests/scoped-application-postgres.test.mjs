@@ -31,7 +31,8 @@ before(async()=>{
   await db.query(`create table public.${name}(${[...cols].map(([column,type])=>`${column} ${type}`).join(',')})`);
  }
  await db.query('alter table public.operational_entity_manifests add column manifest_id uuid; alter table public.operational_entity_native_credentials add column credential_id uuid,add column rotated_from_credential_id uuid,add column state text,add column updated_at timestamptz');
- await db.query('alter table public.evidence_graph_nodes add column node_id uuid; alter table public.evidence_objects add column evidence_id uuid');
+ await db.query('alter table public.operational_entity_native_challenges add column manifest_id uuid,add column credential_id uuid,add column consumed_at timestamptz');
+ await db.query('alter table public.evidence_graph_nodes add column node_id uuid; alter table public.evidence_objects add column evidence_id uuid; alter table public.native_entity_identity_evidence add column revocation_reason text');
  await db.query(bundle);
  await db.query('insert into qualification31.bindings values($1,$2,$3,$4,clock_timestamp()+interval \'1 hour\')',['qualification31_login',tenant,owner,run]);
  await db.query("insert into public.account_access_approvals(user_id,status) values($1,'APPROVED')",[owner]);
@@ -79,6 +80,46 @@ test('source port persists real rows only inside immutable synthetic tenant; dir
  await assert.rejects(login.query('select * from public.api_keys'),/permission denied/);
  await assert.rejects(login.query('select public.consume_public_api_rate_limit_v1($1,$2,\'read\',10,60)',[tenant,clientId]),/permission denied/);
 });
+test('native verification and evidence cannot be forged or revived through generic writes',async()=>{
+ const privileges=(await db.query("select has_table_privilege('qualification31_owner','public.operational_entity_native_verifications','INSERT,UPDATE') as verification_write,has_table_privilege('qualification31_owner','public.native_entity_identity_evidence','INSERT,UPDATE') as evidence_write,has_column_privilege('qualification31_owner','public.native_entity_identity_evidence','revoked_at','UPDATE') as evidence_revoke")).rows[0];
+ assert.deepEqual(privileges,{verification_write:false,evidence_write:false,evidence_revoke:true});
+ for(const relation of ['operational_entity_native_verifications','native_entity_identity_evidence']){
+  await assert.rejects(async()=>await sourceClient.from(relation).insert({enterprise_id:tenant,operational_entity_id:entity,status:'VERIFIED'}),/SCOPED_(?:RPC_ONLY_WRITE|OPERATION)_DENIED/);
+  assert.equal((await db.query(`select count(*) from public.${relation}`)).rows[0].count,'0');
+ }
+ await assert.rejects(async()=>await sourceClient.from('operational_entity_native_verifications').update({status:'VERIFIED'}).eq('operational_entity_id',entity),/SCOPED_(?:RPC_ONLY_WRITE|OPERATION)_DENIED/);
+ await assert.rejects(async()=>await sourceClient.from('operational_entity_native_credentials').update({state:'ACTIVE'}).eq('operational_entity_id',entity),/SCOPED_RPC_ONLY_WRITE_DENIED/);
+ await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').update({status:'VERIFIED'}).eq('operational_entity_id',entity),/SCOPED_RPC_ONLY_WRITE_DENIED/);
+ const evidenceId=randomUUID();await db.query('insert into public.native_entity_identity_evidence(id,enterprise_id,operational_entity_id) values($1,$2,$3)',[evidenceId,tenant,entity]);
+ try{
+  const revokedAt=new Date().toISOString();
+  await sourceClient.from('native_entity_identity_evidence').update({revoked_at:revokedAt,revocation_reason:'Synthetic operator revocation'}).eq('id',evidenceId);
+  assert.equal((await db.query('select revoked_at is not null as revoked from public.native_entity_identity_evidence where id=$1',[evidenceId])).rows[0].revoked,true);
+  await assert.rejects(async()=>await sourceClient.from('native_entity_identity_evidence').update({revoked_at:null}).eq('id',evidenceId),/SCOPED_RPC_ONLY_WRITE_DENIED/);
+  await assert.rejects(async()=>await sourceClient.from('native_entity_identity_evidence').update({status:'VERIFIED',revoked_at:revokedAt,revocation_reason:'forged'}).eq('id',evidenceId),/SCOPED_RPC_ONLY_WRITE_DENIED/);
+ }finally{await db.query('delete from public.native_entity_identity_evidence where id=$1',[evidenceId]);}
+ const ancestor=randomUUID(),pending=randomUUID(),manifest=randomUUID(),challenge=randomUUID();
+ await db.query("insert into public.operational_entity_native_credentials(enterprise_id,operational_entity_id,credential_id,state) values($1,$2,$3,'ACTIVE')",[tenant,entity,ancestor]);
+ await db.query('insert into public.operational_entity_manifests(enterprise_id,operational_entity_id,manifest_id) values($1,$2,$3)',[tenant,entity,manifest]);
+ try{
+  const rotation={enterprise_id:tenant,operational_entity_id:entity,credential_id:pending,rotated_from_credential_id:ancestor,state:'ACTIVE'};
+  await assert.rejects(async()=>await sourceClient.from('operational_entity_native_credentials').insert(rotation),/SCOPED_RPC_ONLY_WRITE_DENIED/);
+  await sourceClient.from('operational_entity_native_credentials').insert({...rotation,state:'PENDING'});
+  assert.equal((await db.query('select state from public.operational_entity_native_credentials where credential_id=$1',[pending])).rows[0].state,'PENDING');
+  const revokedAt=new Date().toISOString();await sourceClient.from('operational_entity_native_credentials').update({state:'REVOKED',revoked_at:revokedAt,updated_at:revokedAt}).eq('credential_id',pending);
+  assert.equal((await db.query('select state from public.operational_entity_native_credentials where credential_id=$1',[pending])).rows[0].state,'REVOKED');
+  const issued={enterprise_id:tenant,operational_entity_id:entity,challenge_id:challenge,manifest_id:manifest,credential_id:ancestor,status:'ISSUED'};
+  await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').insert({...issued,status:'VERIFIED'}),/SCOPED_RPC_ONLY_WRITE_DENIED/);
+  await sourceClient.from('operational_entity_native_challenges').insert(issued);
+  await sourceClient.from('operational_entity_native_challenges').update({status:'EXPIRED',consumed_at:new Date().toISOString()}).eq('challenge_id',challenge);
+  assert.equal((await db.query('select status from public.operational_entity_native_challenges where challenge_id=$1',[challenge])).rows[0].status,'EXPIRED');
+ }finally{
+  await db.query('delete from public.operational_entity_native_challenges where challenge_id=$1',[challenge]);
+  await db.query('delete from public.operational_entity_manifests where manifest_id=$1',[manifest]);
+  await db.query('delete from public.operational_entity_native_credentials where credential_id=any($1::uuid[])',[[ancestor,pending]]);
+ }
+});
+
 test('actual pinned product limiter executes and persists, while null/foreign bindings have zero effects',async()=>{
  const args={p_tenant_id:tenant,p_client_id:clientId,p_route_class:'read',p_limit:1,p_window_seconds:60};
  assert.equal((await sourceClient.rpc('consume_public_api_rate_limit_v1',args)).data.allowed,true);
