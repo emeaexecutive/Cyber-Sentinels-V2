@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
-import {readBoundedText} from '../lib/qualification/bounded-body.ts';
 const source=ts.transpileModule(readFileSync('app/api/employment/decisions/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 function route(){
   let writes=0;
@@ -11,8 +10,11 @@ function route(){
   const mocks={
     '@/src/lib/trust-architecture/http':{architectureCorrelationId:()=>crypto.randomUUID(),assertArchitectureMutation:()=>{},architectureContext:async()=>({enterpriseId:'synthetic:tenant',user:{id:'synthetic:owner'},role:'owner'}),architectureResponse:response,architectureFailure:error=>response({code:error.code},error.status??500),TrustArchitectureApiError:ApiError},
     '@/src/lib/employment/decision-service':{recordEmploymentDecision:async()=>{writes++;return {};},listEmploymentDecisionEvents:async()=>[]},
-    '@/lib/qualification/bounded-body':{readBoundedText},
   };
+  const helperSource=ts.transpileModule(readFileSync('src/lib/scope-continuity/http.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const helperModule={exports:{}};
+  new Function('require','module','exports',helperSource)(id=>{assert.equal(id,'../trust-architecture/http.ts');return mocks['@/src/lib/trust-architecture/http'];},helperModule,helperModule.exports);
+  mocks['@/src/lib/scope-continuity/http']=helperModule.exports;
   const loadedModule={exports:{}};new Function('require','module','exports',source)(id=>{assert.ok(id in mocks);return mocks[id];},loadedModule,loadedModule.exports);
   return {post:loadedModule.exports.POST,writes:()=>writes};
 }

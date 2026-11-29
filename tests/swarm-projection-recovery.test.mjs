@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {fixture,tenant} from './fixtures/swarm-control.mjs';
 import {recoverSwarmProjections,recoverCurrentSwarmProjections} from '../lib/swarm/projection-recovery.ts';
@@ -24,3 +25,5 @@ test('cursor captured before missing or truncated journal still fails closed',as
  await assert.rejects(recoverCurrentSwarmProjections(tenant,async()=>null,cursor,async()=>assert.fail()),/CURSOR_INVALID/);
  await assert.rejects(recoverCurrentSwarmProjections(tenant,async()=>[],cursor,async()=>assert.fail()));
 });
+
+test('Projection recovery uses a cursor snapshot captured before the journal read',async()=>{const h=await fixture();await h.run();const current=(await h.read()).events;const snapshot=current.slice(0,-1);let position=0;let reads=0;const cursor={read:async()=>{reads++;return position;},advance:async(expected,next)=>{if(position===expected)position=next;return position;}};const initial=await cursor.read();position=current.length;await recoverSwarmProjections(tenant,snapshot,cursor,async()=>{},100,initial);assert.equal(reads,1);assert.equal(position,current.length);const server=await readFile(new URL('../lib/swarm/evidence-projection-server.ts',import.meta.url),'utf8');assert.match(server,/return recoverCurrentSwarmProjections\(tenantId,\s*async \(\) =>/);});

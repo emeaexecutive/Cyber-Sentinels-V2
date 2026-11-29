@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
+import {writeAuthCookieChunks} from '../lib/supabase/auth-cookie-chunks.ts';
 import {NextResponse} from 'next/server.js';
 import * as recovery from '../lib/auth/password-recovery.ts';
 import * as protection from '../lib/bot-protection.ts';
@@ -31,7 +32,7 @@ test('normal public Auth receives unconsumed token for all operations; only actu
 test('strict scoped client uses public key and normal SSR cookies without invoking service credentials',async()=>{
  const restore=setEnv();try{
   let capture;const jar={getAll:()=>[{name:'existing-cookie',value:'value'}],set:(...args)=>capture.cookie=args};
-  const {createProtectedAuthClient}=load('lib/supabase/protected-auth.ts',{'server-only':{},'@supabase/ssr':{createServerClient:(url,key,options)=>{capture={url,key,options};return {auth:{}};}},'next/headers':{cookies:async()=>jar},'@/lib/env.server':{getServiceRoleEnv:()=>assert.fail('admin credential forbidden')},'@/lib/env':{getPublicSupabaseEnv:()=>({supabaseUrl:env.NEXT_PUBLIC_SUPABASE_URL,supabaseAnonKey:'public-anon-key'})},'../qualification/scoped-application-client':{scopedApplicationBinding}});
+  const {createProtectedAuthClient}=load('lib/supabase/protected-auth.ts',{'./auth-cookie-chunks':{writeAuthCookieChunks},'server-only':{},'@supabase/ssr':{createServerClient:(url,key,options)=>{capture={url,key,options};return {auth:{}};}},'next/headers':{cookies:async()=>jar},'@/lib/env.server':{getServiceRoleEnv:()=>assert.fail('admin credential forbidden')},'@/lib/env':{getPublicSupabaseEnv:()=>({supabaseUrl:env.NEXT_PUBLIC_SUPABASE_URL,supabaseAnonKey:'public-anon-key'})},'../qualification/scoped-application-client':{scopedApplicationBinding}});
   await createProtectedAuthClient();assert.equal(capture.key,'public-anon-key');assert.equal(capture.url,env.NEXT_PUBLIC_SUPABASE_URL);assert.deepEqual(capture.options.cookies.getAll(),jar.getAll());capture.options.cookies.setAll([{name:'auth-cookie',value:'actual-session',options:{httpOnly:true}}]);assert.equal(capture.cookie[0],'auth-cookie');
   process.env.SUPABASE_SERVICE_ROLE_KEY='forbidden';await assert.rejects(createProtectedAuthClient(),/BINDING_DENIED/);
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;delete process.env.QUALIFICATION_SCOPED_APPLICATION;
