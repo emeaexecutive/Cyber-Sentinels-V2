@@ -304,7 +304,17 @@ function trustedLocaleHeaders(req: NextRequest, locale: "en" | "es", sourcePath?
   return headers;
 }
 
+function apiErrorResponse(status: number, code: string, error: string) {
+  return NextResponse.json(
+    { ok: false, code, error },
+    { status, headers: { "cache-control": "private, no-store" } }
+  );
+}
+
 function protectedSurfaceUnavailable(req?: NextRequest) {
+  if (req?.nextUrl.pathname.startsWith("/api/")) {
+    return apiErrorResponse(503, "PROTECTED_SURFACE_UNAVAILABLE", "Protected service is temporarily unavailable.");
+  }
   const spanish = req && (req.nextUrl.searchParams.get("lang")?.toLowerCase() === "es" || req.nextUrl.pathname === "/es" || req.nextUrl.pathname.startsWith("/es/"));
   const response = preventIndexing(
     new NextResponse(spanish ? "Superficie protegida no disponible." : "Protected surface unavailable.", { status: 503 })
@@ -525,6 +535,10 @@ async function applicationMiddleware(req: NextRequest) {
   if (!user) {
     const nextPath = `${pathname}${search}`;
 
+    if (pathname.startsWith("/api/")) {
+      return apiErrorResponse(401, "AUTHENTICATION_REQUIRED", "Authentication is required.");
+    }
+
     if (protectsAdmin) {
       return clearAdminCookie(
         redirectTo(req, `/login?next=${encodeURIComponent(nextPath)}`)
@@ -539,6 +553,9 @@ async function applicationMiddleware(req: NextRequest) {
 
   if (!isEmailVerified(user)) {
     const nextPath = `${pathname}${search}`;
+    if (pathname.startsWith("/api/")) {
+      return apiErrorResponse(403, "EMAIL_VERIFICATION_REQUIRED", "Email verification is required.");
+    }
     return clearAdminCookie(
       redirectTo(req, `/verify-email?next=${encodeURIComponent(nextPath)}`)
     );
@@ -573,10 +590,7 @@ async function applicationMiddleware(req: NextRequest) {
 
     if (!approved) {
       if (pathname.startsWith("/api/")) {
-        return NextResponse.json(
-          { ok: false, error: "ACCESS_APPROVAL_REQUIRED" },
-          { status: 403 }
-        );
+        return apiErrorResponse(403, "ACCESS_APPROVAL_REQUIRED", "Account approval is required.");
       }
 
       return redirectTo(req, "/access-pending");
@@ -591,6 +605,10 @@ async function applicationMiddleware(req: NextRequest) {
       return clearAdminCookie(response);
     }
 
+    if (pathname.startsWith("/api/")) {
+      return apiErrorResponse(503, "ADMIN_SURFACE_UNAVAILABLE", "Administrator access is temporarily unavailable.");
+    }
+
     return clearAdminCookie(
       redirectTo(req, "/back-office?denied=1&reason=admin_not_configured")
     );
@@ -602,6 +620,10 @@ async function applicationMiddleware(req: NextRequest) {
     if (isBackOfficePage(pathname)) {
       console.error("Middleware allowing Back Office to render not_allowlisted gate.");
       return clearAdminCookie(response);
+    }
+
+    if (pathname.startsWith("/api/")) {
+      return apiErrorResponse(403, "ADMIN_ACCESS_REQUIRED", "Administrator access is required.");
     }
 
     return clearAdminCookie(
@@ -622,6 +644,9 @@ async function applicationMiddleware(req: NextRequest) {
   console.error("Middleware admin redirect reason: missing admin verification cookie.", {
     pathname,
   });
+  if (pathname.startsWith("/api/")) {
+    return apiErrorResponse(403, "ADMIN_VERIFICATION_REQUIRED", "Administrator verification is required.");
+  }
   return redirectTo(req, "/back-office?denied=1");
 }
 

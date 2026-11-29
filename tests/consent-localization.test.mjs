@@ -47,3 +47,13 @@ test("consent footer initializes from its server locale and tracks client naviga
   assert.match(localization, /useState<ConsentLocale>\(initialLocale\)/);
   assert.match(localization, /\[pathname\]/);
 });
+
+test("consent history initializes in Spanish and localizes request states", () => {
+  const component = readFileSync(new URL("../src/components/consent/ConsentTimeline.tsx", import.meta.url), "utf8");
+  const spanishPage = readFileSync(new URL("../app/es/privacy/consent-history/page.tsx", import.meta.url), "utf8");
+
+  assert.match(spanishPage, /<ConsentTimeline initialLocale="es" \/>/);
+  assert.match(component, /useConsentLocale\(undefined, initialLocale\)/);
+  assert.equal(consentText("es", "historySignInRequired", "Sign in to view consent history."), "Inicie sesión para ver el historial de consentimiento.");
+  assert.equal(consentText("es", "retryHistory", "Retry"), "Reintentar");
+});
