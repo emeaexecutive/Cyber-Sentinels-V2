@@ -590,7 +590,7 @@ async function applicationMiddleware(req: NextRequest) {
 
     if (!approved) {
       if (pathname.startsWith("/api/")) {
-        return apiErrorResponse(403, "ACCESS_APPROVAL_REQUIRED", "Account approval is required.");
+        return apiErrorResponse(403, "ACCESS_APPROVAL_REQUIRED", "ACCESS_APPROVAL_REQUIRED");
       }
 
       return redirectTo(req, "/access-pending");
