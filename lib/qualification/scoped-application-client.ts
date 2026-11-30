@@ -58,6 +58,13 @@ class ScopedQuery implements PromiseLike<ScopedResult> {
   ilike(column: string, value: string) { return this.filter("ilike", column, value); }
   in(column: string, value: unknown[]) { if (!Array.isArray(value) || value.length > 501) throw new Error("SCOPED_IN_DENIED"); return this.filter("in", column, value); }
   or(value: string) {
+    // The consent repository's fixed keyset cursor is the only supported nested
+    // PostgREST expression. Serialize typed values, never a SQL fragment.
+    if (this.command.relation === "consent_receipts") {
+      const cursor = /^occurred_at\.lt\.([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z),and\(occurred_at\.eq\.\1,receipt_id\.lt\.([0-9a-f-]{36})\)$/.exec(value);
+      if (!cursor || !uuid.test(cursor[2]) || new Date(cursor[1]).toISOString() !== cursor[1]) throw new Error("SCOPED_CONSENT_CURSOR_DENIED");
+      this.mutable(); this.command.filters!.push({ op: "consent_cursor", occurredAt: cursor[1], receiptId: cursor[2] }); return this;
+    }
     const terms = value.split(",");
     if (terms.length !== 2) throw new Error("SCOPED_OR_DENIED");
     const parsed = terms.map(term => { const match = /^([a-z][a-z0-9_]{0,79})\.(eq|is)\.(null|[a-zA-Z0-9_:-]{1,240})$/.exec(term); if (!match) throw new Error("SCOPED_OR_DENIED"); return { column: match[1], op: match[2], value: match[3] === "null" ? null : match[3] }; });

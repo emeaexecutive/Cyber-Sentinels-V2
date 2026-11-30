@@ -40,3 +40,15 @@ test('incomplete catalog defaults, numeric role OIDs and locale-reordered polici
  const base={name:'example',owner:'postgres',kind:'r',rls:true,forceRls:false,options:null,columns:[{name:'id',type:'integer',notNull:true,default:null}],policies:[{name:'Users',command:'r',permissive:true,roles:['authenticated'],using:'true',check:null},{name:'customer',command:'r',permissive:true,roles:['authenticated'],using:'true',check:null}],triggers:null};
  for(const modify of [state=>delete state.columns[0].default,state=>state.policies[0].roles=[16485],state=>state.policies.reverse()]){const state=structuredClone(base);modify(state);assert.throws(()=>prepareRelationPins([{relation_name:'example',state}],new Set(),new Set(['example'])),/CANONICAL_/);}
 });
+
+
+test('consent keyset cursor permits only its fixed timestamp and UUID shape',async()=>{
+ const calls=[];const client=createScopedApplicationPort(async command=>{calls.push(command);return {data:[],error:null};});
+ const at='2026-11-29T10:00:00.000Z',id='11111111-1111-4111-8111-111111111111';
+ await client.from('consent_receipts').or(`occurred_at.lt.${at},and(occurred_at.eq.${at},receipt_id.lt.${id})`);
+ assert.deepEqual(calls[0].filters,[{op:'consent_cursor',occurredAt:at,receiptId:id}]);
+ for(const bad of [at.replace('10:','99:'),at+"');drop table api_keys;--"]){assert.throws(()=>client.from('consent_receipts').or(`occurred_at.lt.${bad},and(occurred_at.eq.${bad},receipt_id.lt.${id})`));}
+ assert.throws(()=>client.from('consent_receipts').or(`occurred_at.lt.${at},and(occurred_at.eq.2025-01-01T00:00:00.000Z,receipt_id.lt.${id})`));
+ assert.throws(()=>client.from('api_keys').or(`occurred_at.lt.${at},and(occurred_at.eq.${at},receipt_id.lt.${id})`));
+ assert.equal(calls.length,1);
+});

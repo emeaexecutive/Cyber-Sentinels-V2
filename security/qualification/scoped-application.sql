@@ -23,7 +23,7 @@ revoke all on all tables in schema qualification31 from public;
 grant select on all tables in schema qualification31 to qualification31_owner;
 -- Dedicated synthetic tenant only. Readonly owner approval remains the real application gate.
 insert into qualification31.relations values
- ('trust_workspaces','id','tenant',true),('workspace_members','workspace_id','tenant',true),('account_access_approvals','user_id','owner',false),('trust_domain_versions',null,'global',false),
+ ('trust_workspaces','id','tenant',true),('workspace_members','workspace_id','tenant',true),('account_access_approvals','user_id','owner',false),('trust_domain_versions',null,'global',false),('consent_receipts','enterprise_id','tenant',false),
  ('api_keys','tenant_id','tenant',true),('public_api_agent_bindings','tenant_id','tenant',true),('public_api_workload_bindings','tenant_id','tenant',true),('public_api_audit_events','tenant_id','tenant',true),('public_api_webhook_events','tenant_id','tenant',true),('public_api_outcome_submissions','tenant_id','tenant',true),
  ('operational_entities','enterprise_id','tenant',true),('operational_entity_native_credentials','enterprise_id','tenant',true),('operational_entity_owner_bindings','enterprise_id','tenant',true),('operational_entity_manifests','enterprise_id','tenant',false),('operational_entity_native_challenges','enterprise_id','tenant',true),('operational_entity_native_verifications','enterprise_id','tenant',false),('operational_entity_native_verification_attempts','enterprise_id','tenant',true),('operational_entity_native_replay_events','enterprise_id','tenant',true),('native_entity_identity_evidence','enterprise_id','tenant',true),
  ('operational_entity_external_identities','enterprise_id','tenant',false),('operational_entity_authority_delegations','enterprise_id','tenant',false),('operational_entity_delegation_acceptances','enterprise_id','tenant',false),
@@ -35,7 +35,7 @@ insert into qualification31.relations values
  ('external_action_requests','enterprise_id','tenant',false),('external_action_acknowledgements','enterprise_id','tenant',false),('external_action_outcomes','enterprise_id','tenant',false),('native_enforcement_requests','enterprise_id','tenant',false),('native_enforcement_acknowledgements','enterprise_id','tenant',false),('native_execution_claims','enterprise_id','tenant',false),('native_runtime_execution_observations','enterprise_id','tenant',false),('native_destination_observations','enterprise_id','tenant',false),('native_enforcement_outcomes','enterprise_id','tenant',false),('native_execution_contradictions','enterprise_id','tenant',false);
 -- Only actual public API/onboarding dependency functions. Their source algorithms run unchanged.
 insert into qualification31.rpcs(function_name) values
- ('public_api_readiness_v1'),('consume_public_api_rate_limit_v1'),('rotate_public_api_key_v1'),
+ ('persist_consent_change_v1'),('public_api_readiness_v1'),('consume_public_api_rate_limit_v1'),('rotate_public_api_key_v1'),
  ('register_native_agent_operational_entity_v1'),('register_native_entity_manifest_v1'),('consume_native_entity_challenge_v1'),
  ('create_trust_policy_version_v1'),('persist_trust_contract_v1'),('persist_public_api_authority_v1'),('revoke_public_api_authority_v1'),('create_public_api_review_v1'),('resolve_public_api_review_v1'),
  ('persist_canonical_trust_transaction_decision_v1'),('extend_canonical_trust_transaction_graph_v1'),('append_canonical_trust_transaction_replay_v1'),('emit_canonical_trust_transaction_memory_v1'),('request_canonical_external_execution_v1'),('persist_operational_incident_v2');
@@ -60,6 +60,7 @@ do $$ declare r record; predicate text; kind "char"; begin
   else
    if not exists(select 1 from information_schema.columns where table_schema='public' and table_name=r.relation_name and column_name=r.scope_column) then raise exception 'SCOPED_COLUMN_MISSING: %',r.relation_name; end if;
    predicate:=format('%I=(qualification31.bound()).%I',r.scope_column,case when r.scope_kind='owner' then 'owner_id' else 'tenant_id' end);
+   if r.relation_name='consent_receipts' then predicate:='('||predicate||') AND user_id=(qualification31.bound()).owner_id'; end if;
    execute format('alter table public.%I enable row level security',r.relation_name);
    execute format('alter table public.%I force row level security',r.relation_name);
    execute format('create policy qualification31_allow on public.%I to qualification31_owner using (%s) with check (%s)',r.relation_name,predicate,predicate);
@@ -119,7 +120,10 @@ declare f jsonb; term jsonb; parts text[]:='{}'; alternatives text[]; expression
 begin
  if jsonb_typeof(filters)<>'array' or jsonb_array_length(filters)>32 then raise exception 'SCOPED_FILTER_DENIED'; end if;
  for f in select * from jsonb_array_elements(filters) loop
-  if f->>'op'='or' then
+  if f->>'op'='consent_cursor' then
+   if f-array['op','occurredAt','receiptId']<>'{}'::jsonb or coalesce(f->>'occurredAt','')!~'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$' or coalesce(f->>'receiptId','')!~'^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then raise exception 'SCOPED_CONSENT_CURSOR_DENIED'; end if;
+   expression:=format('(occurred_at,receipt_id)<(%L::timestamptz,%L::uuid)',f->>'occurredAt',f->>'receiptId');
+  elsif f->>'op'='or' then
    if jsonb_array_length(f->'terms')<>2 then raise exception 'SCOPED_OR_DENIED'; end if;
    alternatives:='{}';
    for term in select * from jsonb_array_elements(f->'terms') loop alternatives:=array_append(alternatives,qualification31.predicate(jsonb_build_array(term))); end loop;
@@ -144,8 +148,41 @@ revoke all on function qualification31.predicate(jsonb) from public;
 alter function qualification31.predicate(jsonb) owner to qualification31_owner;
 
 create function qualification31.assert_rpc_scope(b qualification31.bindings,n text,a jsonb) returns void language plpgsql security definer set search_path='' as $$
-declare tenant text; actor text; client text; entity text; tx text; contract text;
+declare tenant text; actor text; client text; entity text; tx text; contract text; expected_subject text; event jsonb; event_index integer:=0; action_event text; expected_event text;
 begin
+ -- Authenticated consent uses the existing immutable receipt and Trust Event RPC.
+ -- The restricted login may act only for its independently approved bound owner.
+ if n='persist_consent_change_v1' then
+  expected_subject:='user:'||encode(sha256(convert_to('consent-user-v1:'||b.owner_id::text,'UTF8')),'hex');
+  if jsonb_typeof(a->'p_receipt') is distinct from 'object'
+   or a->'p_receipt'->>'enterpriseId' is distinct from b.tenant_id::text
+   or a->'p_receipt'->>'userId' is distinct from b.owner_id::text
+   or a->'p_receipt'->'anonymousId' is distinct from 'null'::jsonb
+   or a->>'p_subject_key' is distinct from expected_subject
+   or jsonb_typeof(a->'p_trust_events') is distinct from 'array' then
+   raise exception 'SCOPED_CONSENT_OWNER_DENIED' using errcode='42501';
+  end if;
+  action_event:=case a->'p_receipt'->>'consentAction' when 'ACCEPT_ALL' then 'consent.accept_all' when 'REJECT_OPTIONAL' then 'consent.reject_optional' when 'SAVE_PREFERENCES' then 'consent.preferences.saved' when 'WITHDRAW' then 'consent.withdrawn' when 'POLICY_RECONSENT' then 'consent.policy.reconsent_required' else null end;
+  if action_event is null or jsonb_array_length(a->'p_trust_events')<>2 then raise exception 'SCOPED_CONSENT_EVENTS_DENIED' using errcode='42501'; end if;
+  for event in select value from jsonb_array_elements(a->'p_trust_events') loop
+   event_index:=event_index+1;
+   expected_event:=case when event_index=1 then action_event else 'consent.receipt.created' end;
+   if event->>'enterpriseId' is distinct from b.tenant_id::text
+    or event#>>'{subject,type}' is distinct from 'HUMAN' or event#>>'{subject,id}' is distinct from expected_subject
+    or event#>>'{actor,type}' is distinct from 'USER' or event#>>'{actor,id}' is distinct from expected_subject
+    or event->>'eventType' is distinct from expected_event
+    or event#>>'{provider,key}' is distinct from 'cyber_sentinels_consent'
+    or event#>>'{provider,eventId}' is distinct from a->'p_receipt'->>'receiptId'
+    or event#>>'{provider,transactionId}' is distinct from a->>'p_idempotency_key'
+    or event#>>'{normalizedFacts,receiptReference}' is distinct from 'consent-receipt:'||(a->'p_receipt'->>'receiptId')
+    or event#>'{normalizedFacts,categories}' is distinct from a->'p_receipt'->'categories'
+    or event#>>'{normalizedFacts,policyVersion}' is distinct from a->'p_receipt'->>'policyVersion'
+    or event->'evidenceReferences' is distinct from jsonb_build_array('consent-receipt:'||(a->'p_receipt'->>'receiptId')) then
+    raise exception 'SCOPED_CONSENT_EVENT_BINDING_DENIED' using errcode='42501';
+   end if;
+  end loop;
+  return;
+ end if;
  if n='public_api_readiness_v1' then if a<>'{}'::jsonb then raise exception 'SCOPED_READINESS_ARGUMENTS_DENIED'; end if; return; end if;
  tenant:=coalesce(a->>'p_tenant_id',a->>'p_enterprise_id',a->'p_transaction'->>'enterpriseId');
  if tenant is distinct from b.tenant_id::text then raise exception 'SCOPED_RPC_TENANT_REQUIRED' using errcode='42501'; end if;
@@ -215,7 +252,7 @@ begin
  if exists(select 1 from pg_catalog.pg_roles where rolname in ('qualification31_login','qualification31_owner') and (rolsuper or rolbypassrls or rolcreatedb or rolcreaterole or rolreplication)) or exists(select 1 from pg_catalog.pg_auth_members m join pg_catalog.pg_roles platform_admin on platform_admin.oid=m.member where m.member in(select oid from pg_catalog.pg_roles where rolname in('qualification31_login','qualification31_owner')) or m.roleid in(select oid from pg_catalog.pg_roles where rolname in('qualification31_login','qualification31_owner')) and (not m.admin_option or m.inherit_option or m.set_option or not (platform_admin.rolsuper or platform_admin.rolcreaterole and platform_admin.rolbypassrls))) or exists(select 1 from pg_catalog.pg_class where relnamespace='public'::regnamespace and relowner in(select oid from pg_catalog.pg_roles where rolname in('qualification31_login','qualification31_owner'))) then raise exception 'SCOPED_PRIVILEGE_DENIED' using errcode='42501'; end if;
  if exists(select 1 from qualification31.function_dependencies d left join pg_catalog.pg_proc p on p.oid=to_regprocedure(d.signature) where p.oid is null or d.definition_sha256 is distinct from encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') or d.owner_name is distinct from pg_get_userbyid(p.proowner)) then raise exception 'SCOPED_FUNCTION_DEPENDENCY_DRIFT' using errcode='42501'; end if;
  if exists(select 1 from qualification31.relation_dependencies d where d.expected_state is distinct from qualification31.relation_state(d.relation_name)) then raise exception 'SCOPED_RELATION_DEPENDENCY_DRIFT' using errcode='42501'; end if;
- if exists(select 1 from qualification31.relations r join pg_catalog.pg_class c on c.relname=r.relation_name and c.relnamespace='public'::regnamespace where r.scope_kind<>'global' and c.relkind in ('r','p') and (not c.relrowsecurity or not c.relforcerowsecurity or (select count(*) from pg_catalog.pg_policy p where p.polrelid=c.oid and p.polroles=array[(select oid from pg_catalog.pg_roles where rolname='qualification31_owner')] and p.polcmd='*' and p.polqual is not null and p.polwithcheck=p.polqual and pg_get_expr(p.polqual,p.polrelid)=format('(%I = (qualification31.bound()).%I)',r.scope_column,case when r.scope_kind='owner' then 'owner_id' else 'tenant_id' end) and (p.polname='qualification31_allow' and p.polpermissive or p.polname='qualification31_bound' and not p.polpermissive))<>2)) then raise exception 'SCOPED_POLICY_DEPENDENCY_DRIFT' using errcode='42501'; end if;
+ if exists(select 1 from qualification31.relations r join pg_catalog.pg_class c on c.relname=r.relation_name and c.relnamespace='public'::regnamespace where r.scope_kind<>'global' and c.relkind in ('r','p') and (not c.relrowsecurity or not c.relforcerowsecurity or (select count(*) from pg_catalog.pg_policy p where p.polrelid=c.oid and p.polroles=array[(select oid from pg_catalog.pg_roles where rolname='qualification31_owner')] and p.polcmd='*' and p.polqual is not null and p.polwithcheck=p.polqual and pg_get_expr(p.polqual,p.polrelid)=case when r.relation_name='consent_receipts' then format('((%I = (qualification31.bound()).tenant_id) AND (user_id = (qualification31.bound()).owner_id))',r.scope_column) else format('(%I = (qualification31.bound()).%I)',r.scope_column,case when r.scope_kind='owner' then 'owner_id' else 'tenant_id' end) end and (p.polname='qualification31_allow' and p.polpermissive or p.polname='qualification31_bound' and not p.polpermissive))<>2)) then raise exception 'SCOPED_POLICY_DEPENDENCY_DRIFT' using errcode='42501'; end if;
  -- Explicit catalog targets: provisioning can inspect these roles without
  -- impersonating their session identity. execute() separately binds session_user.
  foreach who in array array['qualification31_login'::name,'qualification31_owner'::name] loop
@@ -286,6 +323,7 @@ begin
  end if;
  if c-array['relation','action','columns','rows','filters','order','limit','single','returning','count','head','conflict']<>'{}'::jsonb then raise exception 'SCOPED_COMMAND_FIELDS_DENIED'; end if;
  select * into strict surface from qualification31.relations where relation_name=c->>'relation';
+ if surface.relation_name<>'consent_receipts' and exists(select 1 from jsonb_path_query(coalesce(c->'filters','[]'::jsonb),'$.**') f where f->>'op'='consent_cursor') then raise exception 'SCOPED_CONSENT_CURSOR_RELATION_DENIED'; end if;
  predicate:=qualification31.predicate(coalesce(c->'filters','[]'::jsonb));
  if surface.scope_kind<>'global' then predicate:=format('(%s) AND %I=%L',predicate,surface.scope_column,case when surface.scope_kind='owner' then b.owner_id else b.tenant_id end); end if;
  cols:=coalesce(c->>'columns','*');

@@ -39,7 +39,7 @@ try:
                     break
             time.sleep(.1)
         with (out / 'native-current-postgres.tap').open('w') as log:
-            result = subprocess.run(['node', '--import=tsx', '--test', '--test-concurrency=1', 'tests/native-current-dispatch-postgres.test.mjs', 'tests/scoped-application-postgres.test.mjs', 'tests/restricted-postgres-privileges-postgres.test.mjs', 'tests/incident-write-permissions-postgres.test.mjs'], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180, creationflags=flags)
+            result = subprocess.run(['node', '--experimental-test-module-mocks', '--import=tsx', '--test', '--test-concurrency=1', 'tests/native-current-dispatch-postgres.test.mjs', 'tests/scoped-application-postgres.test.mjs', 'tests/restricted-postgres-privileges-postgres.test.mjs', 'tests/incident-write-permissions-postgres.test.mjs'], cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180, creationflags=flags)
             receipt['exitCode'] = result.returncode
 finally:
     if server:

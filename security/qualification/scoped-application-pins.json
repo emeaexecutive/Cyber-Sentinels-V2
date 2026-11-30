@@ -51,6 +51,12 @@
       "owner_name": "postgres"
     },
     {
+      "function_name": "persist_consent_change_v1",
+      "signature": "public.persist_consent_change_v1(jsonb, text, text, text, jsonb, uuid)",
+      "definition_sha256": "c791af06d54bd422b241fa645ea88cea9787e94887a610c13619b79fc79c8d44",
+      "owner_name": "postgres"
+    },
+    {
       "function_name": "persist_operational_incident_v2",
       "signature": "public.persist_operational_incident_v2(uuid, uuid, uuid, uuid, text, jsonb)",
       "definition_sha256": "69157b010b26083c367ae631251228ae8831ea364151bacb3fa26b8765bf9932",
@@ -193,6 +199,11 @@
       "owner_name": "postgres"
     },
     {
+      "signature": "public.materialize_consent_receipt_evidence_v1()",
+      "definition_sha256": "5d47bc26a6c8a37fabd9c5d108a0ee0109cd9ea253299a5dbc75e6a174f2c80a",
+      "owner_name": "postgres"
+    },
+    {
       "signature": "public.native_dispatch_mutation_lock_v3()",
       "definition_sha256": "a65bc80bb31927f407ffe628af9617d5aecf41313f5394b83f1e89f2f561b3c7",
       "owner_name": "postgres"
@@ -210,6 +221,11 @@
     {
       "signature": "public.persist_canonical_trust_transaction_decision_v1(jsonb, jsonb)",
       "definition_sha256": "aa73612bd6815fbd5b7265345755d02381dfd1639653a6aad04b2b0b70205dca",
+      "owner_name": "postgres"
+    },
+    {
+      "signature": "public.persist_consent_change_v1(jsonb, text, text, text, jsonb, uuid)",
+      "definition_sha256": "c791af06d54bd422b241fa645ea88cea9787e94887a610c13619b79fc79c8d44",
       "owner_name": "postgres"
     },
     {
@@ -265,6 +281,11 @@
     {
       "signature": "public.prevent_canonical_trust_history_mutation()",
       "definition_sha256": "80778f22dc76d85d75fcaab9dc9a452b3d33aac6b4bfb30a31efde751f6f454c",
+      "owner_name": "postgres"
+    },
+    {
+      "signature": "public.prevent_consent_history_mutation()",
+      "definition_sha256": "e3a61223882b02517a91bdda411cfb9fb6c3fc997c774a03b09b21b181aa816f",
       "owner_name": "postgres"
     },
     {
@@ -1331,6 +1352,499 @@
             "name": "protect_canonical_decision_fields_v1",
             "enabled": "O",
             "definition": "CREATE TRIGGER protect_canonical_decision_fields_v1 BEFORE UPDATE ON canonical_trust_transactions FOR EACH ROW EXECUTE FUNCTION protect_canonical_decision_fields_v1()"
+          }
+        ]
+      }
+    },
+    {
+      "relation_name": "consent_audit_log",
+      "expected_state": {
+        "rls": true,
+        "kind": "r",
+        "name": "consent_audit_log",
+        "owner": "postgres",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "notNull": true
+          },
+          {
+            "name": "enterprise_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "receipt_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "action",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "actor_reference",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "correlation_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "metadata",
+            "type": "jsonb",
+            "default": "'{}'::jsonb",
+            "notNull": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "notNull": true
+          }
+        ],
+        "options": null,
+        "forceRls": false,
+        "policies": [
+          {
+            "name": "customer approval required",
+            "check": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "roles": [
+              "authenticated"
+            ],
+            "using": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "command": "*",
+            "permissive": false
+          }
+        ],
+        "triggers": [
+          {
+            "name": "consent_audit_append_only",
+            "enabled": "O",
+            "definition": "CREATE TRIGGER consent_audit_append_only BEFORE DELETE OR UPDATE ON consent_audit_log FOR EACH ROW EXECUTE FUNCTION prevent_consent_history_mutation()"
+          }
+        ]
+      }
+    },
+    {
+      "relation_name": "consent_events",
+      "expected_state": {
+        "rls": true,
+        "kind": "r",
+        "name": "consent_events",
+        "owner": "postgres",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "notNull": true
+          },
+          {
+            "name": "enterprise_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "receipt_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "subject_key",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "event_type",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "reason_code",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "metadata",
+            "type": "jsonb",
+            "default": "'{}'::jsonb",
+            "notNull": true
+          },
+          {
+            "name": "occurred_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "notNull": true
+          }
+        ],
+        "options": null,
+        "forceRls": false,
+        "policies": [
+          {
+            "name": "customer approval required",
+            "check": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "roles": [
+              "authenticated"
+            ],
+            "using": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "command": "*",
+            "permissive": false
+          },
+          {
+            "name": "users read own consent events",
+            "check": null,
+            "roles": [
+              "authenticated"
+            ],
+            "using": "(EXISTS ( SELECT 1\n   FROM consent_receipts r\n  WHERE ((r.receipt_id = consent_events.receipt_id) AND (r.user_id = auth.uid()) AND user_can_access_trust_workspace(r.enterprise_id))))",
+            "command": "r",
+            "permissive": true
+          }
+        ],
+        "triggers": [
+          {
+            "name": "consent_events_append_only",
+            "enabled": "O",
+            "definition": "CREATE TRIGGER consent_events_append_only BEFORE DELETE OR UPDATE ON consent_events FOR EACH ROW EXECUTE FUNCTION prevent_consent_history_mutation()"
+          }
+        ]
+      }
+    },
+    {
+      "relation_name": "consent_preferences",
+      "expected_state": {
+        "rls": true,
+        "kind": "r",
+        "name": "consent_preferences",
+        "owner": "postgres",
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "default": "gen_random_uuid()",
+            "notNull": true
+          },
+          {
+            "name": "enterprise_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "anonymous_id_hash",
+            "type": "text",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "subject_key",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "policy_version",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "region_profile",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "categories",
+            "type": "jsonb",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "current_receipt_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "notNull": true
+          }
+        ],
+        "options": null,
+        "forceRls": false,
+        "policies": [
+          {
+            "name": "customer approval required",
+            "check": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "roles": [
+              "authenticated"
+            ],
+            "using": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "command": "*",
+            "permissive": false
+          },
+          {
+            "name": "users read own consent preferences",
+            "check": null,
+            "roles": [
+              "authenticated"
+            ],
+            "using": "((user_id = auth.uid()) AND user_can_access_trust_workspace(enterprise_id))",
+            "command": "r",
+            "permissive": true
+          }
+        ],
+        "triggers": null
+      }
+    },
+    {
+      "relation_name": "consent_receipts",
+      "expected_state": {
+        "rls": true,
+        "kind": "r",
+        "name": "consent_receipts",
+        "owner": "postgres",
+        "columns": [
+          {
+            "name": "receipt_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "enterprise_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "anonymous_id_hash",
+            "type": "text",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "subject_key",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "policy_version",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "banner_version",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "preference_schema_version",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "region_profile",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "language",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "categories",
+            "type": "jsonb",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "purposes",
+            "type": "text[]",
+            "default": "'{}'::text[]",
+            "notNull": true
+          },
+          {
+            "name": "providers",
+            "type": "text[]",
+            "default": "'{}'::text[]",
+            "notNull": true
+          },
+          {
+            "name": "consent_action",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "occurred_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "received_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "user_agent_hash",
+            "type": "text",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "coarse_country",
+            "type": "text",
+            "default": null,
+            "notNull": false
+          },
+          {
+            "name": "receipt_hash",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "hash_algorithm",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "canonicalization",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "canonical_receipt",
+            "type": "jsonb",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "idempotency_key",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "request_hash",
+            "type": "text",
+            "default": null,
+            "notNull": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "default": "now()",
+            "notNull": true
+          },
+          {
+            "name": "evidence_object_id",
+            "type": "uuid",
+            "default": null,
+            "notNull": false
+          }
+        ],
+        "options": null,
+        "forceRls": true,
+        "policies": [
+          {
+            "name": "customer approval required",
+            "check": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "roles": [
+              "authenticated"
+            ],
+            "using": "( SELECT security_closure_user_approved() AS security_closure_user_approved)",
+            "command": "*",
+            "permissive": false
+          },
+          {
+            "name": "users read own consent receipts",
+            "check": null,
+            "roles": [
+              "authenticated"
+            ],
+            "using": "((user_id = auth.uid()) AND user_can_access_trust_workspace(enterprise_id))",
+            "command": "r",
+            "permissive": true
+          }
+        ],
+        "triggers": [
+          {
+            "name": "consent_receipts_append_only",
+            "enabled": "O",
+            "definition": "CREATE TRIGGER consent_receipts_append_only BEFORE DELETE OR UPDATE ON consent_receipts FOR EACH ROW EXECUTE FUNCTION prevent_consent_history_mutation()"
+          },
+          {
+            "name": "consent_receipts_evidence_v1",
+            "enabled": "O",
+            "definition": "CREATE TRIGGER consent_receipts_evidence_v1 BEFORE INSERT ON consent_receipts FOR EACH ROW EXECUTE FUNCTION materialize_consent_receipt_evidence_v1()"
           }
         ]
       }

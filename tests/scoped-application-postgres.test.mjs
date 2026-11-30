@@ -1,5 +1,10 @@
 // Actual PostgreSQL boundary tests. Fixtures are test schemas, never hosted acceptance.
-import test,{before,after} from 'node:test';
+import test,{before,after,mock} from 'node:test';
+import Module from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {normalizeConsentPersistResult} from '../src/lib/consent/persistence-result.ts';
+import {verifyConsentReceipt,signConsentReceipt} from '../src/lib/consent/receipt.ts';
 import assert from 'node:assert/strict';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -28,11 +33,27 @@ before(async()=>{
   const scopeColumn=scope==='null'?null:scope.slice(1,-1);
   const cols=new Map([['id','uuid'],['enterprise_id','uuid'],['tenant_id','uuid'],['workspace_id','uuid'],['user_id','uuid'],['created_by','uuid'],['client_id','uuid'],['entity_id','text'],['accountable_owner_id','text'],['operational_entity_id','text'],['challenge_id','uuid'],['transaction_id','uuid'],['actor_id','uuid'],['requested_client_id','uuid'],['contract_id','uuid'],['subject_id','text'],['status','text'],['revoked_at','timestamptz'],['name','text'],['role','text']]);
   if(scopeColumn)cols.set(scopeColumn,'uuid');
-  await db.query(`create table public.${name}(${[...cols].map(([column,type])=>`${column} ${type}`).join(',')})`);
+  if(!['consent_receipts','trust_event_chain_heads'].includes(name))await db.query(`create table public.${name}(${[...cols].map(([column,type])=>`${column} ${type}`).join(',')})`);
  }
  await db.query('alter table public.operational_entity_manifests add column manifest_id uuid; alter table public.operational_entity_native_credentials add column credential_id uuid,add column rotated_from_credential_id uuid,add column state text,add column updated_at timestamptz');
  await db.query('alter table public.operational_entity_native_challenges add column manifest_id uuid,add column credential_id uuid,add column consumed_at timestamptz');
  await db.query('alter table public.evidence_graph_nodes add column node_id uuid; alter table public.evidence_objects add column evidence_id uuid; alter table public.native_entity_identity_evidence add column revocation_reason text');
+ // The consent path exercises actual product table definitions and writers,
+ // not a substitute receipt algorithm or mocked database response.
+ await db.query('alter table public.trust_workspaces add primary key(id)');
+ await db.query('create function auth.uid() returns uuid language sql stable as $$select null::uuid$$; create function public.user_can_access_trust_workspace(uuid) returns boolean language sql stable as $$select false$$; create table public.trust_events(id uuid primary key,event_type text,actor_type text,actor_label text,event_source text,metadata jsonb,created_at timestamptz)');
+ const foundation=readFileSync('supabase/migrations/202607200001_canonical_trust_event_foundation.sql','utf8');
+ await db.query(foundation.slice(foundation.indexOf('alter table public.trust_events'),foundation.indexOf('create unique index')));
+ const tableDefinition=(sql,name)=>{const match=new RegExp('create table (?:if not exists )?public\\.'+name+' \\(').exec(sql);assert.ok(match,'Missing actual table '+name);const end=sql.indexOf('\n);',match.index);return sql.slice(match.index,end+3);};
+ for(const name of ['trust_event_envelopes','trust_event_chain_heads','trust_event_links','trust_event_audit'])await db.query(tableDefinition(foundation,name));
+ const consent=readFileSync('supabase/migrations/202607200002_enterprise_trust_consent_manager.sql','utf8');
+ for(const name of ['consent_receipts','consent_preferences','consent_events','consent_audit_log'])await db.query(tableDefinition(consent,name));
+ const receiptTrigger=consent.slice(consent.indexOf('create or replace function public.prevent_consent_history_mutation'),consent.indexOf('create or replace function public.persist_consent_change_v1'));
+ await db.query(receiptTrigger);
+ const persist=consent.slice(consent.indexOf('create or replace function public.persist_consent_change_v1'),consent.indexOf('create or replace function public.create_consent_policy_v1'));
+ await db.query(readFileSync('supabase/migrations/20260822124942_repair_production_consent_event_metadata.sql','utf8'));
+ await db.query(persist);
+ await db.query('revoke execute on all functions in schema public from public');
  await db.query(bundle);
  await db.query('insert into qualification31.bindings values($1,$2,$3,$4,clock_timestamp()+interval \'1 hour\')',['qualification31_login',tenant,owner,run]);
  await db.query("insert into public.account_access_approvals(user_id,status) values($1,'APPROVED')",[owner]);
@@ -47,6 +68,8 @@ before(async()=>{
  await db.query(readFileSync('supabase/migrations/20260829094528_harden_public_api_rate_limit_isolation.sql','utf8'));
  await db.query("update qualification31.rpcs set expected_signature=format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)),expected_owner=pg_get_userbyid(p.proowner),expected_definition_sha256=encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'),enabled=true from pg_proc p join pg_namespace n on n.oid=p.pronamespace where function_name=p.proname and n.nspname='public' and function_name='consume_public_api_rate_limit_v1'");
  await db.query('grant execute on function public.consume_public_api_rate_limit_v1(uuid,uuid,text,integer,integer) to qualification31_owner');
+ await db.query("update qualification31.rpcs set expected_signature=format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)),expected_owner=pg_get_userbyid(p.proowner),expected_definition_sha256=encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'),enabled=true from pg_proc p join pg_namespace n on n.oid=p.pronamespace where function_name=p.proname and n.nspname='public' and function_name='persist_consent_change_v1'");
+ await db.query('grant execute on function public.persist_consent_change_v1(jsonb,text,text,text,jsonb,uuid) to qualification31_owner');
  await db.query("insert into qualification31.function_dependencies select format('%I.%I(%s)',n.nspname,p.proname,oidvectortypes(p.proargtypes)),encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'),pg_get_userbyid(p.proowner) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='consume_public_api_rate_limit_v1'");
  await db.query("insert into qualification31.relation_dependencies values('operational_entities',qualification31.relation_state('operational_entities'))");
  // The actual non-superuser bootstrap administrator retains ADMIN-only control
@@ -59,6 +82,81 @@ before(async()=>{
  sourceClient=createScopedApplicationPort(invoke);
 });
 after(async()=>{await login?.end();await db?.end();await system?.end();if(admin){await admin.query(`drop database ${database} with (force)`);await admin.query('drop role if exists qualification31_login; drop role if exists qualification31_owner');await admin.query(`drop role ${bootstrapRole}`);for(const role of createdRoles)await admin.query(`drop role ${role}`);await admin.end();}});
+
+process.env.NODE_PATH=fileURLToPath(new URL('./fixtures',import.meta.url));Module._initPaths();
+let lastConsentArgs;
+mock.module(new URL('../src/lib/consent/repository.ts',import.meta.url).href,{namedExports:{consentRepository:()=>({
+ async chainHead(enterpriseId){const result=await sourceClient.from('trust_event_chain_heads').select('last_sequence,last_event_hash').eq('enterprise_id',enterpriseId).eq('partition_key','default').maybeSingle();return {sequence:Number(result.data?.last_sequence??0),eventHash:result.data?.last_event_hash??null};},
+ async persist(input){lastConsentArgs={p_receipt:input.receipt,p_subject_key:input.subjectKey,p_idempotency_key:input.idempotencyKey,p_request_hash:input.requestHash,p_trust_events:input.trustEvents,p_correlation_id:input.correlationId};const result=await sourceClient.rpc('persist_consent_change_v1',lastConsentArgs);return normalizeConsentPersistResult(result.data);}
+})}});
+const {persistConsentChoice}=await import('../src/lib/consent/service.ts');
+const consentSubject='user:'+createHash('sha256').update('consent-user-v1:'+owner).digest('hex');
+const consentContext={enterpriseId:tenant,userId:owner,anonymousToken:randomUUID(),anonymousIdHash:'a'.repeat(64),subjectKey:consentSubject,relatedSubjectKeys:[consentSubject],regionProfile:'GLOBAL_DEFAULT',coarseCountry:null,language:'en',userAgentHash:null};
+const consentInput=action=>({context:consentContext,action,choices:{essential:true,functional:true,analytics:false,ai_improvements:false,marketing:false},policyVersion:'2026-07-20.1',idempotencyKey:randomUUID(),correlationId:randomUUID(),source:'preferences'});
+
+test('authenticated owner consent persists real receipts, withdrawal, event chain and paginated history',async()=>{
+ const accepted=await persistConsentChoice(consentInput('SAVE_PREFERENCES'));
+ const withdrawn=await persistConsentChoice(consentInput('WITHDRAW'));
+ assert.notEqual(accepted.receiptReference,withdrawn.receiptReference);
+ const receipts=(await db.query('select canonical_receipt from public.consent_receipts order by occurred_at,receipt_id')).rows;
+ assert.equal(receipts.length,2);for(const r of receipts)assert.equal(verifyConsentReceipt(r.canonical_receipt),true);
+ assert.equal((await db.query('select categories->>\'functional\' as functional from public.consent_preferences')).rows[0].functional,'false');
+ assert.equal((await db.query('select count(*) from public.trust_events')).rows[0].count,'4');
+ assert.equal((await db.query('select count(*) from public.consent_audit_log')).rows[0].count,'2');
+ const first=await sourceClient.from('consent_receipts').select('receipt_id,occurred_at,consent_action').eq('enterprise_id',tenant).in('subject_key',[consentSubject]).order('occurred_at',{ascending:false}).order('receipt_id',{ascending:false}).limit(1);
+ const cursor=first.data[0],timestamp=new Date(cursor.occurred_at).toISOString();
+ const second=await sourceClient.from('consent_receipts').select('receipt_id').eq('enterprise_id',tenant).in('subject_key',[consentSubject]).order('occurred_at',{ascending:false}).order('receipt_id',{ascending:false}).limit(1).or(`occurred_at.lt.${timestamp},and(occurred_at.eq.${timestamp},receipt_id.lt.${cursor.receipt_id})`);
+ assert.equal(second.data.length,1);assert.notEqual(second.data[0].receipt_id,cursor.receipt_id);
+ await assert.rejects(login.query('select * from public.consent_receipts'),/permission denied/);
+ await assert.rejects(async()=>await sourceClient.from('consent_receipts').insert({enterprise_id:tenant,user_id:owner}),/SCOPED_OPERATION_DENIED/);
+});
+
+test('occupied foreign tenant and same-tenant other-owner receipts remain unreadable',async()=>{
+ const template=(await db.query('select * from public.consent_receipts order by receipt_id limit 1')).rows[0];
+ await db.query('insert into public.trust_workspaces(id,created_by) values($1,$2)',[other,owner]);
+ const differentOwner=randomUUID(),foreignSubject='user:'+createHash('sha256').update('consent-user-v1:'+differentOwner).digest('hex');
+ // Adversarial read fixtures are inserted by the isolated fixture administrator;
+ // they are never presented as authenticated onboarding or audited mutations.
+ for(const [enterpriseId,userId,subject] of [[other,owner,consentSubject],[tenant,differentOwner,foreignSubject]]){
+  const receipt=signConsentReceipt({...template.canonical_receipt,receiptId:randomUUID(),enterpriseId,userId});
+  const changes={receipt_id:receipt.receiptId,enterprise_id:enterpriseId,user_id:userId,subject_key:subject,canonical_receipt:receipt,receipt_hash:receipt.receiptHash,idempotency_key:randomUUID()};
+  await db.query('insert into public.consent_receipts select (jsonb_populate_record(null::public.consent_receipts,to_jsonb(r)||$1::jsonb)).* from public.consent_receipts r where receipt_id=$2',[changes,template.receipt_id]);
+ }
+ assert.equal((await db.query('select count(*) from public.consent_receipts')).rows[0].count,'4');
+ assert.equal((await sourceClient.from('consent_receipts').select('receipt_id')).data.length,2);
+ assert.deepEqual((await sourceClient.from('consent_receipts').select('receipt_id').eq('enterprise_id',other)).data,[]);
+ assert.deepEqual((await sourceClient.from('consent_receipts').select('receipt_id').in('subject_key',[foreignSubject])).data,[]);
+});
+
+test('consent persists no rows after current approval revocation or run expiry',async()=>{
+ const count=(await db.query('select count(*) from public.consent_receipts')).rows[0].count;
+ try{
+  await db.query("update public.account_access_approvals set status='PENDING' where user_id=$1",[owner]);
+  await assert.rejects(sourceClient.rpc('persist_consent_change_v1',lastConsentArgs),/SCOPED_CURRENT_OWNER_APPROVAL_REQUIRED/);
+ }finally{await db.query("update public.account_access_approvals set status='APPROVED' where user_id=$1",[owner]);}
+ try{
+  await db.query("update qualification31.bindings set expires_at=clock_timestamp()-interval '1 second'");
+  await assert.rejects(sourceClient.rpc('persist_consent_change_v1',lastConsentArgs),{code:'P0002'});
+ }finally{await db.query("update qualification31.bindings set expires_at=clock_timestamp()+interval '1 hour'");}
+ assert.equal((await db.query('select count(*) from public.consent_receipts')).rows[0].count,count);
+});
+
+test('consent owner, tenant and nested event bindings reject forged calls with zero writes',async()=>{
+ const before=(await db.query('select count(*) from public.consent_receipts')).rows[0].count;
+ for(const mutate of [a=>a.p_receipt.enterpriseId=other,a=>a.p_receipt.userId=randomUUID(),a=>{a.p_receipt.userId=null;a.p_receipt.anonymousId='b'.repeat(64);a.p_subject_key='anonymous:'+'b'.repeat(64);},a=>a.p_receipt.anonymousId='b'.repeat(64),a=>a.p_subject_key='anonymous:'+'a'.repeat(64),a=>a.p_trust_events[0].subject.id='user:forged',a=>a.p_trust_events[1].actor.id='user:forged',a=>a.p_trust_events[1].enterpriseId=other,a=>a.p_trust_events[0].normalizedFacts.receiptReference='consent-receipt:'+randomUUID()]){
+  const args=structuredClone(lastConsentArgs);mutate(args);await assert.rejects(sourceClient.rpc('persist_consent_change_v1',args),/SCOPED_CONSENT_(?:OWNER|EVENT_BINDING)_DENIED/);
+ }
+ assert.equal((await db.query('select count(*) from public.consent_receipts')).rows[0].count,before);
+ assert.deepEqual((await sourceClient.from('consent_receipts').select('receipt_id').eq('enterprise_id',other)).data,[]);
+});
+
+test('consent adds no policy-admin mutation and database cursor validation is independent of the client',async()=>{
+ await assert.rejects(sourceClient.rpc('create_consent_policy_v1',{}),/SCOPED_RPC_DENIED/);
+ const cursor={op:'consent_cursor',occurredAt:'2026-11-29T10:00:00.000Z',receiptId:randomUUID()};
+ await assert.rejects(invoke({relation:'operational_entities',action:'select',columns:'entity_id',filters:[{op:'or',terms:[cursor,{op:'eq',column:'entity_id',value:entity}]}]}),/SCOPED_CONSENT_CURSOR_RELATION_DENIED/);
+ await assert.rejects(invoke({relation:'consent_receipts',action:'select',columns:'receipt_id',filters:[{...cursor,occurredAt:"2026-11-29T10:00:00.000Z');select true;--"}]}),/SCOPED_CONSENT_CURSOR_DENIED/);
+});
+
 test('source port persists real rows only inside immutable synthetic tenant; direct SQL is denied',async()=>{
  const bootstrap=(await db.query('select current_user,rolsuper,rolcreaterole,rolbypassrls from pg_roles where rolname=current_user')).rows[0];
  assert.equal(bootstrap.current_user,bootstrapRole);assert.equal(bootstrap.rolsuper,false);assert.equal(bootstrap.rolcreaterole,true);assert.equal(bootstrap.rolbypassrls,true);
