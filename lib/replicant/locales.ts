@@ -1,4 +1,7 @@
 export const findingMessages: Record<string, { en: string; es: string }> = {
+  HISTORICAL_IDENTITY_UNAVAILABLE: { en: "No identity snapshot was recorded and verified by decision time.", es: "No consta una identidad registrada y verificada antes de la decisión." },
+  REPLAY_DECISION_LINK_INVALID: { en: "The Replay reference does not resolve to the verified decision.", es: "La referencia de Replay no corresponde a la decisión verificada." },
+  TRUST_MEMORY_LINK_INVALID: { en: "Trust Memory references are missing, unresolved or do not support this decision.", es: "Las referencias de Trust Memory faltan, no se pueden resolver o no respaldan esta decisión." },
   AMBIGUOUS_EVIDENCE_IDENTITIES: { en: "Evidence identifiers are duplicated.", es: "Hay identificadores de evidencia duplicados." },
   EVIDENCE_DIGEST_MISMATCH: { en: "The evidence content does not match its digest.", es: "El contenido de la evidencia no coincide con su resumen criptográfico." },
   EVIDENCE_ORIGIN_NOT_VERIFIED: { en: "The evidence signature could not be verified using an independent trust anchor.", es: "No se pudo verificar la firma de la evidencia mediante una clave de confianza independiente." },
