@@ -77,6 +77,7 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
     if (!i.signatureValid) add("EVIDENCE_ORIGIN_NOT_VERIFIED", [i.evidenceRef]);
   }
   const trusted = b.evidence.filter((_, n) => integrity[n].digestValid && integrity[n].signatureValid);
+  const unsupportedLinks = new Set<string>();
   for (const e of trusted) if (["OUTCOME", "REPLAY", "TRUST_MEMORY"].includes(e.kind) && e.payload.transactionId !== b.transactionId) add("EVIDENCE_CONTEXT_CONTRADICTION", [e.id]);
   const select = (kind: EvidenceRecord["kind"]) => trusted.filter(e => e.kind === kind);
   const decisions = select("DECISION"), policies = select("POLICY");
@@ -92,6 +93,20 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
       || !v.action || typeof v.action !== "object" || Array.isArray(v.action) || hashCanonical(v.action as Record<string, unknown>) !== hashCanonical(b.action)
       || !p || v.policyId !== p.payload.id || v.policyVersion !== p.payload.version) add("DECISION_CONTEXT_CONTRADICTION", [d.id, ...(p ? [p.id] : [])]);
     else recordedDecision = v.decision;
+  }
+  const trustedById = new Map(trusted.map(e => [e.id, e]));
+  for (const e of select("REPLAY")) {
+    const target = id(e.payload.decisionRef) ? trustedById.get(e.payload.decisionRef) : undefined;
+    if (!target || target.kind !== "DECISION" || target.id !== d?.id || Date.parse(e.occurredAt) < Date.parse(target.occurredAt)) {
+      unsupportedLinks.add(e.id); add("REPLAY_DECISION_LINK_INVALID", [e.id, ...(target ? [target.id] : [])]);
+    }
+  }
+  for (const e of select("TRUST_MEMORY")) {
+    const refs = e.payload.evidenceRefs;
+    if (!strings(refs) || !refs.length || !d || !refs.includes(d.id)
+      || refs.some(ref => !trustedById.has(ref) || trustedById.get(ref)!.kind === "TRUST_MEMORY" || Date.parse(trustedById.get(ref)!.occurredAt) > Date.parse(e.occurredAt))) {
+      unsupportedLinks.add(e.id); add("TRUST_MEMORY_LINK_INVALID", [e.id]);
+    }
   }
   const at = Date.parse(b.decidedAt);
   if (p && (Date.parse(String(p.payload.validFrom)) > at || Date.parse(String(p.payload.validUntil)) <= at || Date.parse(p.occurredAt) > at)) add("HISTORICAL_POLICY_UNAVAILABLE", [p.id]);
@@ -109,6 +124,7 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
     if (!identity || !id(identity.payload.ownerId) || !time(identity.payload.verifiedAt) || !time(identity.payload.expiresAt)
       || !(identity.payload.revokedAt == null || time(identity.payload.revokedAt))) add("MISSING_OR_CONTRADICTORY_IDENTITY", identityRefs);
     else {
+      if (Date.parse(identity.occurredAt) > at || Date.parse(identity.payload.verifiedAt) > at) add("HISTORICAL_IDENTITY_UNAVAILABLE", identityRefs);
       identityActive = Date.parse(identity.payload.verifiedAt) <= at && Date.parse(identity.occurredAt) <= at
         && Date.parse(identity.payload.expiresAt) > at && (identity.payload.revokedAt == null || Date.parse(identity.payload.revokedAt) > at);
       if (!identityActive) add("IDENTITY_NOT_VALID_AT_DECISION", identityRefs);
@@ -145,7 +161,7 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
   const incomplete = findings.some(f => !["IDENTITY_NOT_VALID_AT_DECISION", "AUTHORITY_NOT_VALID_AT_DECISION"].includes(f.code));
   const result = { version: "replicant-report-v1" as const, tenantId: b.tenantId, transactionId: b.transactionId, decidedAt: b.decidedAt,
     status: incomplete ? "INCONCLUSIVE" as const : "VERIFIED" as const, recordedDecision, reconstructedDecision, findings, integrity,
-    conclusionEvidenceRefs: trusted.map(e => e.id).sort(), policyEvidenceRefs: policies.map(e => e.id), decisionEvidenceRefs: decisions.map(e => e.id),
+    conclusionEvidenceRefs: trusted.filter(e => !unsupportedLinks.has(e.id)).map(e => e.id).sort(), policyEvidenceRefs: policies.map(e => e.id), decisionEvidenceRefs: decisions.map(e => e.id),
     timeline: b.evidence.map(e => ({ evidenceRef: e.id, kind: e.kind, occurredAt: e.occurredAt })).sort((a, z) => Date.parse(a.occurredAt) - Date.parse(z.occurredAt) || a.evidenceRef.localeCompare(z.evidenceRef)),
     agents, execution: { status: observed.length ? "SIGNED_DESTINATION_OBSERVATION" as const : "NOT_ESTABLISHED" as const, evidenceRefs: observed.map(e => e.id), observations: observed.map(e => ({ evidenceRef: e.id, status: String(e.payload.status) })) }, readOnly: true as const, executable: false as const };
   return { ...result, reportDigest: hashCanonical(result) };

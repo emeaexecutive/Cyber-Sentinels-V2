@@ -110,3 +110,32 @@ test("live canonical readers do not invent absent historical cryptographic evide
   assert.equal(projection.status, "INCONCLUSIVE"); assert.equal(projection.executable, false);
   assert.equal(projection.findings[0].evidenceRefs.length, 2);
 });
+test("review regression: post-decision identity cannot manufacture a verified historical denial", () => {
+  for (const scenario of ["authorized", "revoked"]) {
+    const f = syntheticInvestigation(scenario), identity = f.bundle.evidence.find(e => e.kind === "IDENTITY");
+    identity.occurredAt = "2026-12-02T00:00:00.000Z"; resign(identity, f);
+    const report = reconstructDecision(f.bundle, f.context);
+    assert.equal(report.status, "INCONCLUSIVE"); assert.ok(report.findings.some(e => e.code === "HISTORICAL_IDENTITY_UNAVAILABLE"));
+    assert.equal(simulateHistoricalPolicy(f.bundle, policy, f.context).decision, "INCONCLUSIVE");
+  }
+});
+test("review regression: Replay and Trust Memory links must resolve to verified evidence of the correct kind", () => {
+  for (const target of ["nonexistent", "identity:agent-alpha", "outcome-demo"]) {
+    const f = syntheticInvestigation(), replay = f.bundle.evidence.find(e => e.kind === "REPLAY");
+    replay.payload.decisionRef = target; resign(replay, f);
+    assert.ok(reconstructDecision(f.bundle, f.context).findings.some(e => e.code === "REPLAY_DECISION_LINK_INVALID"));
+    assert.ok(!reconstructDecision(f.bundle, f.context).conclusionEvidenceRefs.includes(replay.id));
+  }
+  for (const references of [[], ["nonexistent"], ["outcome-demo"], ["decision-demo", "memory-demo"]]) {
+    const f = syntheticInvestigation(), memory = f.bundle.evidence.find(e => e.kind === "TRUST_MEMORY");
+    memory.payload.evidenceRefs = references; resign(memory, f);
+    assert.equal(reconstructDecision(f.bundle, f.context).status, "INCONCLUSIVE");
+    assert.ok(!reconstructDecision(f.bundle, f.context).conclusionEvidenceRefs.includes(memory.id));
+  }
+  const f = syntheticInvestigation(), outcome = f.bundle.evidence.find(e => e.kind === "OUTCOME");
+  outcome.digest = "0".repeat(64);
+  assert.ok(reconstructDecision(f.bundle, f.context).findings.some(e => e.code === "TRUST_MEMORY_LINK_INVALID"));
+  const g = syntheticInvestigation(), replay = g.bundle.evidence.find(e => e.kind === "REPLAY");
+  replay.occurredAt = "2026-11-29T00:00:00.000Z"; resign(replay, g);
+  assert.equal(reconstructDecision(g.bundle, g.context).status, "INCONCLUSIVE");
+});
