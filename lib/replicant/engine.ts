@@ -1,0 +1,164 @@
+import type { KeyObject } from "node:crypto";
+import { evaluateAuthorityGraph, type AuthorityGrant } from "../core/authority-graph.ts";
+import { hashCanonical, hashesEqual, sha256Hex } from "../../src/lib/trust-core/hash.ts";
+import { verifyAuthorityReceipt } from "../trust-receipts/authority-signature.ts";
+import type { EvidenceRecord, HistoricalPolicy, HistoricalSimulation, InvestigationBundle, InvestigationReport, Verdict } from "./types.ts";
+
+export class InvestigationError extends Error {
+  constructor(readonly code: string, readonly status: number) { super(code); }
+}
+function fail(): never { throw new InvestigationError("INVALID_INVESTIGATION_BUNDLE", 400); }
+const id = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_.:/-]{1,240}$/.test(v);
+const time = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === v;
+const strings = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 64 && v.every(id) && new Set(v).size === v.length;
+const verdict = (v: unknown): v is Verdict => ["ALLOW", "REVIEW", "DENY"].includes(String(v));
+const kinds = ["IDENTITY", "AUTHORITY", "POLICY", "DECISION", "OUTCOME", "REPLAY", "TRUST_MEMORY"];
+function boundedJson(v: unknown, depth = 0, budget = { left: 20000 }): void {
+  if (--budget.left < 0 || depth > 16) fail();
+  if (v === null || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v)) return;
+  if (typeof v === "string") { if (v.length > 8192) fail(); return; }
+  if (!v || typeof v !== "object" || !(Array.isArray(v) ? Object.getPrototypeOf(v) === Array.prototype : [Object.prototype, null].includes(Object.getPrototypeOf(v)))) fail();
+  if (Object.values(Object.getOwnPropertyDescriptors(v)).some(d => d.get || d.set)) fail();
+  for (const [key, value] of Object.entries(v)) {
+    if (["__proto__", "prototype", "constructor"].includes(key)) fail();
+    boundedJson(value, depth + 1, budget);
+  }
+}
+export function parseInvestigationBundle(input: unknown): InvestigationBundle {
+  boundedJson(input);
+  if (Buffer.byteLength(JSON.stringify(input)) > 1_000_000) fail();
+  const b = input as InvestigationBundle;
+  if (!b || typeof b !== "object" || Object.keys(b).some(k => !["version", "tenantId", "transactionId", "decidedAt", "actorIds", "action", "evidence"].includes(k))) fail();
+  if (!b || b.version !== "replicant-bundle-v1" || !id(b.tenantId) || !id(b.transactionId) || !time(b.decidedAt)
+    || !strings(b.actorIds) || !b.actorIds.length || b.actorIds.length > 32 || !b.action
+    || ![b.action.workflowId, b.action.action, b.action.purpose, b.action.resource].every(id)
+    || !Array.isArray(b.evidence) || b.evidence.length > 128) fail();
+  if (Object.keys(b.action).some(k => !["workflowId", "action", "purpose", "resource"].includes(k))) fail();
+  for (const e of b.evidence) if (!e || !id(e.id) || !id(e.tenantId) || !time(e.occurredAt)
+    || !kinds.includes(e.kind) || !e.payload || Array.isArray(e.payload) || typeof e.payload !== "object"
+    || typeof e.digest !== "string" || !/^[a-f0-9]{64}$/.test(e.digest)) fail();
+  for (const e of b.evidence) if (Object.keys(e).some(k => !["id", "tenantId", "kind", "occurredAt", "payload", "digest", "signature"].includes(k))) fail();
+  return structuredClone(b);
+}
+export type InvestigationContext = { tenantId: string; operatorId: string; canInvestigate: boolean; trustedKeys: ReadonlyMap<string, KeyObject>; trustedDestinationKeyIds?: ReadonlySet<string> };
+export function evidenceContent(e: Pick<EvidenceRecord, "id" | "tenantId" | "kind" | "occurredAt" | "payload">) {
+  return { id: e.id, tenantId: e.tenantId, kind: e.kind, occurredAt: e.occurredAt, payload: e.payload };
+}
+function policy(p: Record<string, unknown>): p is Record<string, unknown> & HistoricalPolicy {
+  return id(p.id) && id(p.version) && time(p.validFrom) && time(p.validUntil)
+    && strings(p.allowedActions) && strings(p.reviewActions) && strings(p.deniedActions);
+}
+function policyVerdict(action: string, p: Pick<HistoricalPolicy, "allowedActions" | "reviewActions" | "deniedActions">): Verdict {
+  if (p.deniedActions.includes(action)) return "DENY";
+  if (p.reviewActions.includes(action)) return "REVIEW";
+  return p.allowedActions.includes(action) ? "ALLOW" : "DENY";
+}
+function authority(value: Record<string, unknown>): value is Record<string, unknown> & AuthorityGrant {
+  return [value.id, value.tenantId, value.grantorId, value.granteeId].every(id)
+    && ["organization", "human", "ai_agent", "machine_identity"].includes(String(value.grantorType))
+    && ["organization", "human", "ai_agent", "machine_identity"].includes(String(value.granteeType))
+    && strings(value.scope) && time(value.issuedAt) && (value.expiresAt == null || time(value.expiresAt))
+    && (value.revokedAt == null || time(value.revokedAt)) && (value.parentGrantId == null || id(value.parentGrantId))
+    && Number.isInteger(value.maxDelegationDepth) && Number(value.maxDelegationDepth) >= 0 && Number(value.maxDelegationDepth) <= 32;
+}
+
+/** Pure verification: no database, network, model, execution adapter or write port. */
+export function reconstructDecision(input: unknown, context: InvestigationContext): InvestigationReport {
+  if (!context.canInvestigate || !id(context.operatorId)) throw new InvestigationError("INVESTIGATION_FORBIDDEN", 403);
+  const b = parseInvestigationBundle(input);
+  if (b.tenantId !== context.tenantId || b.evidence.some(e => e.tenantId !== context.tenantId)) throw new InvestigationError("INVESTIGATION_NOT_FOUND", 404);
+  const findings: InvestigationReport["findings"] = [];
+  const add = (code: string, refs: string[] = []) => findings.push({ code, evidenceRefs: [...new Set(refs)].sort() });
+  const integrity = b.evidence.map(e => ({ evidenceRef: e.id, digestValid: hashesEqual(hashCanonical(evidenceContent(e)), e.digest),
+    signatureValid: Boolean(e.signature && verifyAuthorityReceipt(evidenceContent(e), e.signature, { tenantId: b.tenantId, receiptId: e.id, trustedKeys: context.trustedKeys })) }));
+  if (new Set(b.evidence.map(e => e.id)).size !== b.evidence.length) add("AMBIGUOUS_EVIDENCE_IDENTITIES", b.evidence.map(e => e.id));
+  for (const i of integrity) {
+    if (!i.digestValid) add("EVIDENCE_DIGEST_MISMATCH", [i.evidenceRef]);
+    if (!i.signatureValid) add("EVIDENCE_ORIGIN_NOT_VERIFIED", [i.evidenceRef]);
+  }
+  const trusted = b.evidence.filter((_, n) => integrity[n].digestValid && integrity[n].signatureValid);
+  for (const e of trusted) if (["OUTCOME", "REPLAY", "TRUST_MEMORY"].includes(e.kind) && e.payload.transactionId !== b.transactionId) add("EVIDENCE_CONTEXT_CONTRADICTION", [e.id]);
+  const select = (kind: EvidenceRecord["kind"]) => trusted.filter(e => e.kind === kind);
+  const decisions = select("DECISION"), policies = select("POLICY");
+  const d = decisions.length === 1 ? decisions[0] : null;
+  const p = policies.length === 1 && policy(policies[0].payload) ? policies[0] : null;
+  if (!d) add("MISSING_OR_CONTRADICTORY_DECISION", decisions.map(e => e.id));
+  if (!p) add("MISSING_OR_CONTRADICTORY_POLICY", policies.map(e => e.id));
+  let recordedDecision: Verdict | null = null;
+  if (d) {
+    const v = d.payload;
+    if (v.transactionId !== b.transactionId || v.decidedAt !== b.decidedAt || !verdict(v.decision)
+      || !strings(v.actorIds) || JSON.stringify([...v.actorIds].sort()) !== JSON.stringify([...b.actorIds].sort())
+      || !v.action || typeof v.action !== "object" || Array.isArray(v.action) || hashCanonical(v.action as Record<string, unknown>) !== hashCanonical(b.action)
+      || !p || v.policyId !== p.payload.id || v.policyVersion !== p.payload.version) add("DECISION_CONTEXT_CONTRADICTION", [d.id, ...(p ? [p.id] : [])]);
+    else recordedDecision = v.decision;
+  }
+  const at = Date.parse(b.decidedAt);
+  if (p && (Date.parse(String(p.payload.validFrom)) > at || Date.parse(String(p.payload.validUntil)) <= at || Date.parse(p.occurredAt) > at)) add("HISTORICAL_POLICY_UNAVAILABLE", [p.id]);
+  const grants = select("AUTHORITY");
+  for (const g of grants) if (!authority(g.payload) || g.payload.tenantId !== b.tenantId || Date.parse(g.occurredAt) > at) add("AUTHORITY_RECORD_INVALID", [g.id]);
+  const validGrants = grants.filter(g => authority(g.payload) && g.payload.tenantId === b.tenantId).map(g => g.payload as unknown as AuthorityGrant);
+  const grantIds = new Set(validGrants.map(g => g.id));
+  if (grantIds.size !== validGrants.length) add("AMBIGUOUS_AUTHORITY_IDENTITIES", grants.map(g => g.id));
+  for (const g of validGrants) if (g.parentGrantId && !grantIds.has(g.parentGrantId)) add("MISSING_PARENT_AUTHORITY", grants.filter(e => e.payload.id === g.id).map(e => e.id));
+  const agents = b.actorIds.map(actorId => {
+    const identities = select("IDENTITY").filter(e => e.payload.subjectId === actorId);
+    const identity = identities.length === 1 ? identities[0] : null;
+    const identityRefs = identities.map(e => e.id);
+    let identityActive = false;
+    if (!identity || !id(identity.payload.ownerId) || !time(identity.payload.verifiedAt) || !time(identity.payload.expiresAt)
+      || !(identity.payload.revokedAt == null || time(identity.payload.revokedAt))) add("MISSING_OR_CONTRADICTORY_IDENTITY", identityRefs);
+    else {
+      identityActive = Date.parse(identity.payload.verifiedAt) <= at && Date.parse(identity.occurredAt) <= at
+        && Date.parse(identity.payload.expiresAt) > at && (identity.payload.revokedAt == null || Date.parse(identity.payload.revokedAt) > at);
+      if (!identityActive) add("IDENTITY_NOT_VALID_AT_DECISION", identityRefs);
+    }
+    let graph;
+    try { graph = evaluateAuthorityGraph({ tenantId: b.tenantId, subjectId: actorId, workflowId: b.action.workflowId,
+      action: b.action.action, purpose: b.action.purpose, resource: b.action.resource, evaluatedAt: b.decidedAt,
+      policyVersion: p ? String(p.payload.version) : undefined, grants: validGrants }); }
+    catch { add("AUTHORITY_RECORD_INVALID", grants.map(e => e.id)); }
+    const authorityRefs = grants.map(e => e.id);
+    if (!validGrants.some(g => g.granteeId === actorId)) add("MISSING_AUTHORITY", authorityRefs);
+    if (graph?.valid && identity && identity.payload.ownerId !== graph.accountableHumanId) {
+      identityActive = false; add("IDENTITY_OWNER_AUTHORITY_CONTRADICTION", [...identityRefs, ...authorityRefs]);
+    }
+    if (!graph?.valid) add("AUTHORITY_NOT_VALID_AT_DECISION", authorityRefs);
+    return { id: actorId, identityEvidence: identityRefs, authorityEvidence: authorityRefs,
+      validAtDecision: identityActive && graph?.valid === true, chain: (graph?.chain ?? []).map(g => ({ id: g.id, tenantId: g.tenantId,
+        grantorId: g.grantorId, grantorType: g.grantorType, granteeId: g.granteeId, granteeType: g.granteeType,
+        scope: g.scope, maxDelegationDepth: g.maxDelegationDepth, issuedAt: g.issuedAt, expiresAt: g.expiresAt ?? null,
+        revokedAt: g.revokedAt ?? null, parentGrantId: g.parentGrantId ?? null })) };
+  });
+  const outcomes = select("OUTCOME");
+  const keyDigest = (keyId: string) => { const key = context.trustedKeys.get(keyId); return key ? sha256Hex(key.export({ type: "spki", format: "der" })) : null; };
+  const authoritySigners = new Set(trusted.filter(e => ["IDENTITY", "AUTHORITY", "POLICY", "DECISION"].includes(e.kind)).map(e => keyDigest(e.signature!.keyId)));
+  const observed = outcomes.filter(e => e.payload.transactionId === b.transactionId && e.payload.sourceClass === "DESTINATION_OBSERVER"
+    && ["SUCCEEDED", "PREVENTED"].includes(String(e.payload.status)) && Date.parse(e.occurredAt) >= at
+    && context.trustedDestinationKeyIds?.has(e.signature!.keyId) && !authoritySigners.has(keyDigest(e.signature!.keyId)));
+  if (!observed.length) add("DESTINATION_OUTCOME_NOT_ESTABLISHED", outcomes.map(e => e.id));
+  if (new Set(observed.map(e => e.payload.status)).size > 1) add("CONTRADICTORY_DESTINATION_OUTCOMES", observed.map(e => e.id));
+  if (recordedDecision && recordedDecision !== "ALLOW" && observed.some(e => e.payload.status === "SUCCEEDED")) add("EXECUTION_CONTRADICTS_RECORDED_RESTRICTION", [d!.id, ...observed.map(e => e.id)]);
+  const reconstructedDecision = p ? (agents.every(a => a.validAtDecision) ? policyVerdict(b.action.action, p.payload as unknown as HistoricalPolicy) : "DENY") : null;
+  if (recordedDecision && reconstructedDecision && recordedDecision !== reconstructedDecision) add("RECORDED_DECISION_CONTRADICTS_VERIFIED_FACTS", [d!.id, p!.id, ...agents.flatMap(a => [...a.identityEvidence, ...a.authorityEvidence])]);
+  // Invalid historical authority/identity is a supported denial, not missing evidence.
+  const incomplete = findings.some(f => !["IDENTITY_NOT_VALID_AT_DECISION", "AUTHORITY_NOT_VALID_AT_DECISION"].includes(f.code));
+  const result = { version: "replicant-report-v1" as const, tenantId: b.tenantId, transactionId: b.transactionId, decidedAt: b.decidedAt,
+    status: incomplete ? "INCONCLUSIVE" as const : "VERIFIED" as const, recordedDecision, reconstructedDecision, findings, integrity,
+    conclusionEvidenceRefs: trusted.map(e => e.id).sort(), policyEvidenceRefs: policies.map(e => e.id), decisionEvidenceRefs: decisions.map(e => e.id),
+    timeline: b.evidence.map(e => ({ evidenceRef: e.id, kind: e.kind, occurredAt: e.occurredAt })).sort((a, z) => Date.parse(a.occurredAt) - Date.parse(z.occurredAt) || a.evidenceRef.localeCompare(z.evidenceRef)),
+    agents, execution: { status: observed.length ? "SIGNED_DESTINATION_OBSERVATION" as const : "NOT_ESTABLISHED" as const, evidenceRefs: observed.map(e => e.id), observations: observed.map(e => ({ evidenceRef: e.id, status: String(e.payload.status) })) }, readOnly: true as const, executable: false as const };
+  return { ...result, reportDigest: hashCanonical(result) };
+}
+
+/** A counterfactual policy evaluation never changes historical evidence or authority. */
+export function simulateHistoricalPolicy(input: unknown, candidate: unknown, context: InvestigationContext): HistoricalSimulation {
+  boundedJson(candidate);
+  const p = candidate as HistoricalSimulation["policy"];
+  if (!p || !strings(p.allowedActions) || !strings(p.reviewActions) || !strings(p.deniedActions)
+    || Object.keys(p).some(k => !["allowedActions", "reviewActions", "deniedActions"].includes(k))) fail();
+  const b = parseInvestigationBundle(input), report = reconstructDecision(b, context);
+  return { hypothetical: true, executable: false, authorityRestored: false, originalReportDigest: report.reportDigest,
+    decision: report.status !== "VERIFIED" ? "INCONCLUSIVE" : report.agents.every(a => a.validAtDecision) ? policyVerdict(b.action.action, p) : "DENY",
+    policy: structuredClone(p), evidenceRefs: report.integrity.filter(i => i.digestValid && i.signatureValid).map(i => i.evidenceRef) };
+}

@@ -61,6 +61,8 @@ const publishedSpanishPages: Readonly<Partial<Record<CanonicalPublicPath, `/es${
   "/about/mission": "/es/about/mission",
 };
 const localizedNonCanonicalPages = {
+  "/replicant": "/es/replicant",
+  "/demo/replicant": "/es/demo/replicant",
   "/login": "/es/login",
   "/privacy/preferences": "/es/privacy/preferences",
   "/privacy/consent-history": "/es/privacy/consent-history",
