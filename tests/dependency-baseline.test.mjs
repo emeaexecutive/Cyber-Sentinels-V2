@@ -143,6 +143,9 @@ test("the CSS toolchain remains coordinated with Tailwind and production PostCSS
 });
 
 test("GitHub workflows use immutable action pins and least-privilege triggers", () => {
+  const codeqlPins = [...read(".github/workflows/codeql.yml").matchAll(/uses:\s*github\/codeql-action\/(?:init|autobuild|analyze)@([0-9a-f]{40})/g)].map((match) => match[1]);
+  assert.equal(codeqlPins.length, 3, "all three CodeQL stages must be pinned");
+  assert.equal(new Set(codeqlPins).size, 1, "CodeQL stages must use the same release configuration version");
   const workflows = [
     read(".github/workflows/production-verify.yml"),
     read(".github/workflows/secret-scan.yml"),
