@@ -14,18 +14,19 @@ before(async () => {
         import React, { useEffect, useState } from "react";
         import { createRoot } from "react-dom/client";
         import LoginPage from "./app/login/page";
+        import SpanishLoginPage from "./app/es/login/page";
         import { TurnstileField } from "./components/turnstile-field";
         function WidgetFixture() {
           const [visible, setVisible] = useState(true);
           useEffect(() => { window.__unmountWidget = () => setVisible(false); }, []);
-          return visible ? <TurnstileField siteKey="fixture-public-key"
+          return visible ? <TurnstileField siteKey="fixture-public-key" action="login"
             onTokenChange={(value) => window.__events.push({ type: "token", value })}
             onErrorChange={(value) => window.__events.push({ type: "error", value })} /> : <p>Widget removed</p>;
         }
         createRoot(document.getElementById("root")).render(
           window.__protected
             ? <main data-protected-fixture><h1>Authenticated fixture workspace</h1></main>
-            : location.pathname === "/widget" ? <WidgetFixture /> : <LoginPage />
+            : location.pathname === "/widget" ? <WidgetFixture /> : window.__spanish ? <SpanishLoginPage /> : <LoginPage />
         );
       `,
       resolveDir: process.cwd(), loader: "tsx",
@@ -33,7 +34,7 @@ before(async () => {
     bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic",
     define: {
       "process.env.NODE_ENV": '"production"',
-      "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": '"fixture-public-key"',
+      "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": 'window.__siteKey',
       "process.env.NEXT_PUBLIC_ENABLE_DEV_AUTH": '"false"',
     },
     plugins: [{ name: "turnstile-fixture-boundaries", setup(builder) {
@@ -47,17 +48,7 @@ before(async () => {
             ? 'const router = { push: () => { throw new Error("Unexpected navigation"); } }; export const useRouter = () => router;'
             : `export const createClient = () => ({ auth: {
                 getUser: async () => ({ data: { user: null }, error: null }),
-                signInWithPassword: async (input) => {
-                  window.__authCalls++;
-                  if (window.__authSuccess) {
-                    const response = await fetch("/__fixture/sign-in", {
-                      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
-                    });
-                    if (!response.ok) throw new Error("Mock authentication failed");
-                    return { data: { user: { id: "fixture-user" } }, error: null };
-                  }
-                  return { data: { user: null }, error: new Error("Invalid login credentials") };
-                },
+                setSession: async () => ({ error: null }),
               } });`,
       }));
     } }],
@@ -124,6 +115,7 @@ async function withFixture(options, run) {
     }
     res.setHeader("Content-Type", "text/html");
     res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script>
+      window.__siteKey=${JSON.stringify(options.missingSiteKey ? "" : "fixture-public-key")};window.__spanish=${Boolean(options.spanish)};
       window.__delayApi=${Boolean(options.delayApi)};
       window.__authSuccess=${Boolean(options.authSuccess)};window.__protected=${protectedPage && authenticated};
       window.__widgets=[];window.__resets=[];window.__removes=[];window.__events=[];window.__authCalls=0;
@@ -140,10 +132,22 @@ async function withFixture(options, run) {
     if (url.href === "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit") {
       return route.fulfill({ contentType: "application/javascript", body: providerScript });
     }
-    if (url.origin === origin && ["/api/auth/turnstile", "/api/auth/password-reset/request"].includes(url.pathname)) {
-      requests.push(route.request().postDataJSON());
+    if (url.origin === origin && ["/api/auth/submit", "/api/auth/password-reset/request"].includes(url.pathname)) {
+      const input = route.request().postDataJSON();
+      requests.push(input);
+      if (url.pathname === "/api/auth/submit") assert.equal(input.operation, "password");
       sequence.push("mock-verification");
       if (verification.transportFailure) return route.abort("failed");
+      if (url.pathname === "/api/auth/submit" && verification.status === 200) {
+        await page.evaluate(() => window.__authCalls++);
+        authenticationRequests.push({ email: input.email, password: input.password });
+        sequence.push("mock-authentication");
+        if (options.authSuccess) {
+          await context.addCookies([{name:"fixture_authenticated", value:"1", url:origin, httpOnly:true, sameSite:"Lax"}]);
+          return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({error:null,data:{session:{access_token:"fixture-access",refresh_token:"fixture-refresh"}}})});
+        }
+        return route.fulfill({status:400,contentType:"application/json",body:JSON.stringify({error:{code:"invalid_credentials",message:"Invalid credentials"}})});
+      }
       return route.fulfill({ status: verification.status, contentType: "application/json", body: JSON.stringify(verification.body) });
     }
     if (url.origin === origin) return route.continue();
@@ -153,7 +157,9 @@ async function withFixture(options, run) {
   try {
     if (options.clock) await page.clock.install();
     await page.goto(`${origin}${options.path ?? "/login"}`);
-    if (options.delayApi) {
+    if (options.missingSiteKey) {
+      await page.getByRole("alert").waitFor();
+    } else if (options.delayApi) {
       await page.locator('[data-turnstile-script-loaded="true"]').waitFor({ state: "attached" });
     } else {
       await page.waitForFunction(() => window.__widgets.length === 1);
@@ -203,7 +209,7 @@ for (const width of [1440, 390]) {
       assert.equal(new URL(page.url()).pathname, "/operational-entities");
       assert.equal(await page.evaluate(() => window.__loginDocumentMarker), undefined, "authentication must load a new document");
       assert.equal(await page.evaluate(() => window.innerWidth), width);
-      assert.deepEqual(requests, [{ turnstileToken: "fixture-success-token" }]);
+      assert.deepEqual(requests, [{ operation: "password", email: "fixture@example.test", password: "fixture-password", turnstileToken: "fixture-success-token" }]);
       assert.deepEqual(authenticationRequests, [{ email: "fixture@example.test", password: "fixture-password" }]);
       assert.deepEqual(protectedRequests, [{ authenticated: true, destination: "document" }]);
       assert.deepEqual(sequence, ["mock-verification", "mock-authentication", "replay:login", "protected-document"]);
@@ -251,7 +257,7 @@ test("verification transport failure discards the submitted token until a fresh 
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeDisabled();
     assert.deepEqual(await page.evaluate(() => window.__resets), ["fixture-widget-1"]);
     assert.equal(await page.locator('input[name="cf-turnstile-response"]').inputValue(), "");
-    assert.deepEqual(requests, [{ turnstileToken: "fixture-possibly-consumed-token" }]);
+    assert.deepEqual(requests, [{ operation: "password", email: "fixture@example.test", password: "fixture-password", turnstileToken: "fixture-possibly-consumed-token" }]);
     assert.equal(await page.evaluate(() => window.__authCalls), 0);
     setVerification({ status: 200, body: { ok: true } });
     await issueToken(page, "fixture-replacement-token");
@@ -342,3 +348,27 @@ test("callbacks retained by a removed widget cannot publish tokens or errors", a
     assert.deepEqual(await page.evaluate(() => window.__removes), ["fixture-widget-1"]);
   });
 });
+
+for (const spanish of [false, true]) {
+  test(`CAPTCHA rejection stays a localized security failure (${spanish ? 'es' : 'en'})`, async () => {
+    await withFixture({ spanish }, async ({ page, requests, setVerification }) => {
+      setVerification({ status: 400, body: { error: { code: 'captcha_failed', message: 'untrusted provider detail' } } });
+      await page.getByLabel(spanish ? 'Correo electr\u00f3nico' : 'Email', { exact: true }).fill('fixture@example.test');
+      await page.getByPlaceholder(spanish ? 'Contrase\u00f1a' : 'Password', { exact: true }).fill('fixture-password');
+      await issueToken(page);
+      await page.getByRole('button', { name: spanish ? 'Iniciar sesi\u00f3n' : 'Sign in', exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText(spanish ? 'No se pudo completar la comprobaci\u00f3n de seguridad. Int\u00e9ntalo de nuevo.' : "We couldn't complete the security check. Please try again.");
+      assert.equal(requests.length, 1);
+      await expect(page.getByRole('button', { name: spanish ? 'Iniciar sesi\u00f3n' : 'Sign in', exact: true })).toBeDisabled();
+      await issueToken(page, 'replacement-token');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+  });
+  test(`required missing CAPTCHA key disables submission (${spanish ? 'es' : 'en'})`, async () => {
+    await withFixture({ missingSiteKey: true, spanish }, async ({ page, requests }) => {
+      await expect(page.getByRole('button', { name: spanish ? 'Iniciar sesi\u00f3n' : 'Sign in', exact: true })).toBeDisabled();
+      assert.equal(await page.locator('.cf-turnstile').count(), 0);
+      assert.deepEqual(requests, []);
+    });
+  });
+}

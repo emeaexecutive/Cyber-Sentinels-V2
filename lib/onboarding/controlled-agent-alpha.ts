@@ -102,7 +102,7 @@ export async function ensureControlledAgentAlpha(input: {
       {
         displayReference: "Agent Alpha",
         entityId,
-        accountableOwnerId: "owner:alice",
+        accountableOwnerId: input.user.id,
         organizationReference: `workspace:${enterpriseId}`,
         environmentReference: "preview-alpha-runtime",
         workflowReference: "controlled-repositories",
@@ -127,7 +127,7 @@ export async function ensureControlledAgentAlpha(input: {
       {
         displayReference: "Agent Beta",
         entityId: betaEntityId,
-        accountableOwnerId: "owner:bob",
+        accountableOwnerId: input.user.id,
         organizationReference: `workspace:${enterpriseId}`,
         environmentReference: "preview-beta-runtime",
         workflowReference: "controlled-repository-a",
