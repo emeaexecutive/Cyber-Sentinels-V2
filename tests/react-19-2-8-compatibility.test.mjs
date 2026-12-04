@@ -18,14 +18,14 @@ test("React runtime and type packages remain coordinated at the reviewed version
   const manifest = readJson("package.json");
   const lock = readJson("package-lock.json");
 
-  assert.equal(manifest.dependencies.react, "19.2.8");
-  assert.equal(manifest.dependencies["react-dom"], "19.2.8");
-  assert.equal(manifest.devDependencies["@types/react"], "19.2.18");
-  assert.equal(manifest.devDependencies["@types/react-dom"], "19.2.4");
-  assert.equal(lock.packages["node_modules/react"].version, "19.2.8");
-  assert.equal(lock.packages["node_modules/react-dom"].version, "19.2.8");
-  assert.equal(lock.packages["node_modules/@types/react"].version, "19.2.18");
-  assert.equal(lock.packages["node_modules/@types/react-dom"].version, "19.2.4");
+  assert.equal(manifest.dependencies.react, "19.3.1");
+  assert.equal(manifest.dependencies["react-dom"], "19.3.1");
+  assert.equal(manifest.devDependencies["@types/react"], "19.3.0");
+  assert.equal(manifest.devDependencies["@types/react-dom"], "19.3.0");
+  assert.equal(lock.packages["node_modules/react"].version, "19.3.1");
+  assert.equal(lock.packages["node_modules/react-dom"].version, "19.3.1");
+  assert.equal(lock.packages["node_modules/@types/react"].version, "19.3.0");
+  assert.equal(lock.packages["node_modules/@types/react-dom"].version, "19.3.0");
   assert.match(lock.packages["node_modules/next"].peerDependencies.react, /\^19\.0\.0/);
   assert.match(lock.packages["node_modules/next"].peerDependencies["react-dom"], /\^19\.0\.0/);
 });

@@ -58,18 +58,18 @@ test("React, React DOM, and their types remain one compatible runtime", () => {
   const lock = readJson("package-lock.json");
   const runtimeVersions = new Set();
 
-  assert.equal(manifest.dependencies.react, "19.2.8");
-  assert.equal(manifest.dependencies["react-dom"], "19.2.8");
-  assert.equal(manifest.devDependencies["@types/react"], "19.2.18");
-  assert.equal(manifest.devDependencies["@types/react-dom"], "19.2.4");
+  assert.equal(manifest.dependencies.react, "19.3.1");
+  assert.equal(manifest.dependencies["react-dom"], "19.3.1");
+  assert.equal(manifest.devDependencies["@types/react"], "19.3.0");
+  assert.equal(manifest.devDependencies["@types/react-dom"], "19.3.0");
 
   for (const [packagePath, metadata] of Object.entries(lock.packages)) {
     if (/(?:^|node_modules\/)react$/.test(packagePath)) runtimeVersions.add(metadata.version);
   }
-  assert.deepEqual([...runtimeVersions], ["19.2.8"]);
-  assert.equal(lock.packages["node_modules/react-dom"].version, "19.2.8");
-  assert.equal(lock.packages["node_modules/@types/react"].version, "19.2.18");
-  assert.equal(lock.packages["node_modules/@types/react-dom"].version, "19.2.4");
+  assert.deepEqual([...runtimeVersions], ["19.3.1"]);
+  assert.equal(lock.packages["node_modules/react-dom"].version, "19.3.1");
+  assert.equal(lock.packages["node_modules/@types/react"].version, "19.3.0");
+  assert.equal(lock.packages["node_modules/@types/react-dom"].version, "19.3.0");
   assert.match(lock.packages["node_modules/next"].peerDependencies.react, /\^19\.0\.0/);
   assert.match(lock.packages["node_modules/next"].peerDependencies["react-dom"], /\^19\.0\.0/);
 });
@@ -131,8 +131,8 @@ test("the CSS toolchain remains coordinated with Tailwind and production PostCSS
   const tailwind = read("tailwind.config.ts");
   const enterpriseAccess = read("app/enterprise-access/page.tsx");
 
-  assert.equal(lock.packages["node_modules/postcss"].version, "8.5.25");
-  assert.equal(lock.packages["node_modules/autoprefixer"].version, "10.5.4");
+  assert.equal(lock.packages["node_modules/postcss"].version, "8.5.31");
+  assert.equal(lock.packages["node_modules/autoprefixer"].version, "10.6.1");
   assert.equal(lock.packages["node_modules/tailwindcss"].version, "3.4.19");
   assert.match(postcss, /tailwindcss:\s*\{\}/);
   assert.match(postcss, /autoprefixer:\s*\{\}/);
