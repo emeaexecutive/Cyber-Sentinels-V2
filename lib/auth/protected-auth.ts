@@ -1,5 +1,5 @@
 import { scopedApplicationBinding } from "../qualification/scoped-application-client";
-import { getApprovedAuthOrigin, isApprovedSameOriginRequest, validateNewPassword } from "./password-recovery";
+import { getApprovedAuthOrigin, getAuthErrorCode, getAuthErrorStatus, isApprovedSameOriginRequest, validateNewPassword } from "./password-recovery";
 import { checkRequestRateLimit, getClientIp, getExpectedTurnstileHostname, getTurnstileTokenFromJson, verifyTurnstileToken } from "../bot-protection";
 import { authChallengeActions, type ProtectedAuthOperation } from "./login-experience";
 import { readBoundedText } from "../qualification/bounded-body";
@@ -8,14 +8,15 @@ export { authChallengeActions } from "./login-experience";
 export type { ProtectedAuthOperation } from "./login-experience";
 
 type Input = { operation: ProtectedAuthOperation; email: string; password: string; redirectTo: string; captchaToken?: string };
-type Result = { error: { code?: string; message: string } | null; data?: { session?: unknown } };
+type Result = { error: { code?: string; message: string; status?: number } | null; data?: { session?: unknown } };
 const maxAuthRequestBytes = 16 * 1024;
 
 // Production executes after local Siteverify; strictly scoped qualification sends
 // the unconsumed token to normal public Supabase Auth for authoritative verification.
 export function createProtectedAuthHandler(execute: (input: Input) => Promise<Result>) {
   return async function POST(request: Request) {
-    const reply = (body: unknown, status: number) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+    const correlationId = crypto.randomUUID();
+    const reply = (body: Record<string, unknown>, status: number) => Response.json({ ...body, correlationId }, { status, headers: { "cache-control": "no-store", "x-correlation-id": correlationId } });
     const origin = getApprovedAuthOrigin(request.url);
     if (!origin || !isApprovedSameOriginRequest(request)) return reply({ error: { message: "Request could not be verified." } }, 403);
     const limited = checkRequestRateLimit(request, "/api/auth/submit", 12, 60_000);
@@ -49,9 +50,12 @@ export function createProtectedAuthHandler(execute: (input: Input) => Promise<Re
     }
     let publicCaptcha = false;
     try { publicCaptcha = Boolean(scopedApplicationBinding(process.env)); }
-    catch { return reply({ error: { message: "Authentication configuration is unavailable." } }, 503); }
+    catch (error) {
+      const reason = error instanceof Error && ["SCOPED_APPLICATION_REQUIRED", "SCOPED_APPLICATION_BINDING_DENIED", "SCOPED_APPLICATION_DATABASE_DENIED"].includes(error.message) ? error.message : "AUTH_CONFIGURATION_UNAVAILABLE";
+      console.info("Protected auth request completed.", { correlationId, operation, stage: "configuration", status: 503, reason });
+      return reply({ error: { code: "auth_configuration_unavailable", message: "Authentication configuration is unavailable." } }, 503);
+    }
     const token = getTurnstileTokenFromJson(body);
-    const correlationId = crypto.randomUUID();
     if (publicCaptcha) {
       // Supabase Auth owns verification in the isolated public-key flow. Do not
       // consume this one-use token locally or claim hostname/action verification.
@@ -63,9 +67,11 @@ export function createProtectedAuthHandler(execute: (input: Input) => Promise<Re
     }
     try {
       const result = await execute({ operation, email, password, redirectTo: new URL("/auth/callback", origin).toString(), ...(publicCaptcha ? { captchaToken: token } : {}) });
+      console.info("Protected auth request completed.", { correlationId, operation, stage: publicCaptcha ? "native_captcha_auth" : "auth", status: result.error ? 400 : 200, providerCode: result.error ? getAuthErrorCode(result.error) : null, providerStatus: result.error ? getAuthErrorStatus(result.error) : null });
       if (result.error) return reply({ error: { code: result.error.code, message: "Authentication could not be completed. Check your details or try again later." } }, 400);
       return reply({ error: null, data: { session: result.data?.session ?? null } }, 200);
     } catch {
+      console.info("Protected auth request completed.", { correlationId, operation, stage: publicCaptcha ? "native_captcha_auth" : "auth", status: 503, reason: "AUTH_TRANSPORT_UNAVAILABLE" });
       return reply({ error: { message: "Authentication is temporarily unavailable." } }, 503);
     }
   };

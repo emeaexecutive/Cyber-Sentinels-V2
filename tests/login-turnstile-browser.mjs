@@ -14,6 +14,7 @@ before(async () => {
         import React, { useEffect, useState } from "react";
         import { createRoot } from "react-dom/client";
         import LoginPage from "./app/login/page";
+        import SpanishLoginPage from "./app/es/login/page";
         import { TurnstileField } from "./components/turnstile-field";
         function WidgetFixture() {
           const [visible, setVisible] = useState(true);
@@ -25,7 +26,7 @@ before(async () => {
         createRoot(document.getElementById("root")).render(
           window.__protected
             ? <main data-protected-fixture><h1>Authenticated fixture workspace</h1></main>
-            : location.pathname === "/widget" ? <WidgetFixture /> : <LoginPage />
+            : location.pathname === "/widget" ? <WidgetFixture /> : window.__spanish ? <SpanishLoginPage /> : <LoginPage />
         );
       `,
       resolveDir: process.cwd(), loader: "tsx",
@@ -33,7 +34,7 @@ before(async () => {
     bundle: true, write: false, platform: "browser", format: "iife", jsx: "automatic",
     define: {
       "process.env.NODE_ENV": '"production"',
-      "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": '"fixture-public-key"',
+      "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": 'window.__siteKey',
       "process.env.NEXT_PUBLIC_ENABLE_DEV_AUTH": '"false"',
     },
     plugins: [{ name: "turnstile-fixture-boundaries", setup(builder) {
@@ -114,6 +115,7 @@ async function withFixture(options, run) {
     }
     res.setHeader("Content-Type", "text/html");
     res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script>
+      window.__siteKey=${JSON.stringify(options.missingSiteKey ? "" : "fixture-public-key")};window.__spanish=${Boolean(options.spanish)};
       window.__delayApi=${Boolean(options.delayApi)};
       window.__authSuccess=${Boolean(options.authSuccess)};window.__protected=${protectedPage && authenticated};
       window.__widgets=[];window.__resets=[];window.__removes=[];window.__events=[];window.__authCalls=0;
@@ -155,7 +157,9 @@ async function withFixture(options, run) {
   try {
     if (options.clock) await page.clock.install();
     await page.goto(`${origin}${options.path ?? "/login"}`);
-    if (options.delayApi) {
+    if (options.missingSiteKey) {
+      await page.getByRole("alert").waitFor();
+    } else if (options.delayApi) {
       await page.locator('[data-turnstile-script-loaded="true"]').waitFor({ state: "attached" });
     } else {
       await page.waitForFunction(() => window.__widgets.length === 1);
@@ -344,3 +348,27 @@ test("callbacks retained by a removed widget cannot publish tokens or errors", a
     assert.deepEqual(await page.evaluate(() => window.__removes), ["fixture-widget-1"]);
   });
 });
+
+for (const spanish of [false, true]) {
+  test(`CAPTCHA rejection stays a localized security failure (${spanish ? 'es' : 'en'})`, async () => {
+    await withFixture({ spanish }, async ({ page, requests, setVerification }) => {
+      setVerification({ status: 400, body: { error: { code: 'captcha_failed', message: 'untrusted provider detail' } } });
+      await page.getByLabel(spanish ? 'Correo electr\u00f3nico' : 'Email', { exact: true }).fill('fixture@example.test');
+      await page.getByPlaceholder(spanish ? 'Contrase\u00f1a' : 'Password', { exact: true }).fill('fixture-password');
+      await issueToken(page);
+      await page.getByRole('button', { name: spanish ? 'Iniciar sesi\u00f3n' : 'Sign in', exact: true }).click();
+      await expect(page.getByRole('alert')).toHaveText(spanish ? 'No se pudo completar la comprobaci\u00f3n de seguridad. Int\u00e9ntalo de nuevo.' : "We couldn't complete the security check. Please try again.");
+      assert.equal(requests.length, 1);
+      await expect(page.getByRole('button', { name: spanish ? 'Iniciar sesi\u00f3n' : 'Sign in', exact: true })).toBeDisabled();
+      await issueToken(page, 'replacement-token');
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+  });
+  test(`required missing CAPTCHA key disables submission (${spanish ? 'es' : 'en'})`, async () => {
+    await withFixture({ missingSiteKey: true, spanish }, async ({ page, requests }) => {
+      await expect(page.getByRole('button', { name: spanish ? 'Iniciar sesi\u00f3n' : 'Sign in', exact: true })).toBeDisabled();
+      assert.equal(await page.locator('.cf-turnstile').count(), 0);
+      assert.deepEqual(requests, []);
+    });
+  });
+}

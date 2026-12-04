@@ -287,7 +287,7 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
 
   function showAuthFailure(error: unknown, fallback: string) {
     const code = (error as { code?: string } | null)?.code;
-    if (code && ["invalid_token", "missing_token", "action_mismatch", "hostname_mismatch", "provider_error", "provider_unavailable", "turnstile_not_configured", "turnstile_configuration_invalid", "security_transport_error"].includes(code)) {
+    if (code && ["captcha_failed", "invalid_token", "missing_token", "action_mismatch", "hostname_mismatch", "provider_error", "provider_unavailable", "turnstile_not_configured", "turnstile_configuration_invalid", "security_transport_error"].includes(code)) {
       showSecurityFailure(); return;
     }
     const failure = classifyAuthFailure(error, fallback);
@@ -746,7 +746,7 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
   }
 
   const actionDisabled = loadingAction !== null;
-  const securityPending = Boolean(turnstileSiteKey && !turnstileToken);
+  const securityPending = (shouldRequireTurnstile() && !turnstileSiteKey) || Boolean(turnstileSiteKey && !turnstileToken);
   const submitDisabled = actionDisabled || securityPending;
   const messageIsError = [
     "AUTHENTICATION_FAILED",

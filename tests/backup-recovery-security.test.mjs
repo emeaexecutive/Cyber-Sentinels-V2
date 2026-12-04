@@ -24,10 +24,37 @@ test("capture coordinator rejects password-bearing configuration and requires sa
   assert.match(coordinator, /process\.argv\[2\]==='--stdin'\?await readStdin\(\)/);
   assert.doesNotMatch(coordinator, /capture-config\.private\.json/);
 });
-const { captureRecoveryPoint } = await import("../tools/release/backup-recovery-point.mjs");
+const { captureRecoveryPoint,recoveryTlsOptions } = await import("../tools/release/backup-recovery-point.mjs");
 const sha = "a".repeat(40);
 const inventory = { provider: "vercel", environment: "production", deploymentId: "dpl_abc123", releaseSha: sha, capturedAt: "2026-10-11T00:00:00Z", configuration: [{ name: "SUPABASE_URL", configured: true, scope: "server" }] };
 const base = { projectRef: "kecgtsfibkypjuaxqbjx", directory: ".", database: { host: "127.0.0.1" }, applicationReleaseSha: sha, deploymentConfigurationInventory: inventory };
+
+test('capture and dump verify the same official CA and exact Production hostname',()=>{
+  for(const database of [
+    {host:'db.kecgtsfibkypjuaxqbjx.supabase.co',user:'backup_reader'},
+    {host:'aws-0-eu-west-3.pooler.supabase.com',port:5432,user:'backup_reader.kecgtsfibkypjuaxqbjx'},
+  ]){
+    const tls=recoveryTlsOptions(database);
+    assert.equal(tls.ssl.rejectUnauthorized,true);
+    assert.equal(tls.ssl.servername,database.host);
+    assert.match(tls.ssl.ca,/BEGIN CERTIFICATE/);
+    assert.equal(tls.dumpEnvironment.PGSSLMODE,'verify-full');
+    assert.ok(tls.dumpEnvironment.PGSSLROOTCERT.endsWith('supabase-prod-ca-2021.crt'));
+  }
+});
+
+test('capture TLS rejects disabled verification, hostname substitution, foreign projects and wrong roots',async(t)=>{
+  const database={host:'aws-0-eu-west-3.pooler.supabase.com',port:5432,user:'backup_reader.kecgtsfibkypjuaxqbjx'};
+  for(const change of [
+    {ssl:false},{ssl:{rejectUnauthorized:false}},{ssl:{checkServerIdentity:()=>undefined}},
+    {ssl:{servername:'different.example'}},{ssl:{ca:'unreviewed CA'}},
+    {host:'unrelated.example'},{user:'backup_reader.agpyhygpfmppjkxwcpac'},{port:6543},
+  ])assert.throws(()=>recoveryTlsOptions({...database,...change}));
+  const directory=await mkdtemp(join(tmpdir(),'cs-backup-ca-'));
+  t.after(()=>rm(directory,{recursive:true}));
+  const invalid=join(directory,'wrong-ca.crt');await writeFile(invalid,'not a certificate');
+  assert.throws(()=>recoveryTlsOptions(database,invalid));
+});
 
 test("capture preflight fails closed before any database connection", async () => {
   const cases = [

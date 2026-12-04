@@ -1,9 +1,24 @@
 // Read-only source connection. Exported snapshot remains open until every DB artifact completes.
-import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {spawn} from 'node:child_process';
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL,fileURLToPath} from 'node:url';import {spawn} from 'node:child_process';import {X509Certificate} from 'node:crypto';
 import pg from 'pg';import {backupStorage,fileDigest,sha256} from './recovery-storage.mjs';
 import {storageReadCredential} from './storage-backup-credentials.mjs';
 const quote=name=>'"'+name.replaceAll('"','""')+'"';
 const save=(dir,name,value)=>fs.writeFileSync(path.join(dir,name),JSON.stringify(value,null,2)+'\n',{mode:0o600});
+// Public Supabase root obtained from the official dashboard's certificate URL.
+// Keep libpq and node-postgres on the same CA and hostname-verification policy.
+const rootFingerprint='807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa';
+export function recoveryTlsOptions(database,rootFile=fileURLToPath(new URL('./supabase-prod-ca-2021.crt',import.meta.url))){
+  if(!database||database.ssl===false||database.ssl?.rejectUnauthorized===false||database.ssl?.checkServerIdentity||database.ssl?.servername&&database.ssl.servername!==database.host)throw new Error('Recovery capture requires verified TLS and its actual hostname');
+  const project='kecgtsfibkypjuaxqbjx';
+  const direct=database.host==='db.'+project+'.supabase.co'&&/^[a-z_][a-z0-9_]{0,62}$/.test(database.user??'');
+  const pooler=/^[a-z0-9-]+\.pooler\.supabase\.com$/.test(database.host??'')&&new RegExp('^[a-z_][a-z0-9_]{0,62}\\.'+project+'$').test(database.user??'');
+  if(!(direct||pooler)||(database.port??5432)!==5432)throw new Error('Exact Production direct or session-pooler target required');
+  const root=fs.realpathSync(rootFile),ca=fs.readFileSync(root,'utf8');
+  const certificate=new X509Certificate(ca);
+  if(certificate.fingerprint256.replaceAll(':','').toLowerCase()!==rootFingerprint)throw new Error('Official Supabase recovery CA fingerprint mismatch');
+  if(database.ssl?.ca&&database.ssl.ca!==ca)throw new Error('Recovery database and dump CA must match');
+  return {ssl:{ca,rejectUnauthorized:true,servername:database.host},dumpEnvironment:{PGSSLMODE:'verify-full',PGSSLROOTCERT:root}};
+}
 function deploymentInventory(value,releaseSha){
   const allowed=new Set(['provider','environment','deploymentId','releaseSha','capturedAt','configuration']);
   if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!allowed.has(key)))throw new Error('Sanitized deployment inventory schema is invalid');
@@ -18,11 +33,12 @@ export async function captureRecoveryPoint(config) {
   const deployment=deploymentInventory(config.deploymentConfigurationInventory,releaseSha);
   const dir=fs.realpathSync(config.directory);
   if(fs.existsSync(path.join(dir,'production.dump'))||fs.existsSync(path.join(dir,'recovery-point.json')))throw new Error('Recovery point must be fresh');
-  const client=new pg.Client({...config.database,password:process.env.PGPASSWORD??config.database.password,application_name:'cybersentinels-readonly-recovery-backup'});
+  const tls=recoveryTlsOptions(config.database,config.sslRootCertPath);
+  const client=new pg.Client({...config.database,ssl:tls.ssl,password:process.env.PGPASSWORD??config.database.password,application_name:'cybersentinels-readonly-recovery-backup'});
   const manifest={format:'cs-recovery-point-v2',projectRef:config.projectRef,applicationReleaseSha:releaseSha,deploymentConfigurationInventory:'deployment-configuration-inventory.json',startedAt:new Date().toISOString(),archiveCreated:false,archiveReadable:false,checksumVerified:false,supplementalSnapshotComplete:false,storagePayloadsVerified:false,storagePointInTimeConsistent:false,isolatedRestoreValidated:false,status:'BLOCKED',commands:[],artifacts:[],limitations:[]};
   save(dir,'deployment-configuration-inventory.json',deployment);
   async function dump(args,tag){
-    const env={...process.env,PGHOST:config.database.host,PGPORT:String(config.database.port??5432),PGUSER:config.database.user,PGDATABASE:config.database.database,PGPASSWORD:process.env.PGPASSWORD??config.database.password,PGSSLMODE:config.database.ssl?'require':'disable',PGOPTIONS:'-c default_transaction_read_only=on'};
+    const env={...process.env,PGHOST:config.database.host,PGPORT:String(config.database.port??5432),PGUSER:config.database.user,PGDATABASE:config.database.database,PGPASSWORD:process.env.PGPASSWORD??config.database.password,...tls.dumpEnvironment,PGOPTIONS:'-c default_transaction_read_only=on'};
     const exe=path.join(config.postgresBin??'',tag==='readability'?(process.platform==='win32'?'pg_restore.exe':'pg_restore'):(process.platform==='win32'?'pg_dump.exe':'pg_dump'));
     manifest.commands.push({executable:path.basename(exe),args});
     const result=await new Promise((resolve,reject)=>{const child=spawn(exe,args,{env,windowsHide:true,stdio:['ignore','pipe','pipe']});let out='',err='';child.stdout.on('data',x=>out+=x);child.stderr.on('data',x=>err+=x);child.on('error',()=>reject(new Error('PostgreSQL backup executable unavailable')));child.on('close',code=>resolve({code,out,err}));});
@@ -58,7 +74,7 @@ export async function captureRecoveryPoint(config) {
       if(config.storage.quiescenceProof){
         const proofText=fs.readFileSync(config.storage.quiescenceProof,'utf8'),proof=JSON.parse(proofText);
         if(proof.projectRef!==config.projectRef||!proof.operator||!proof.changeReference||!Number.isFinite(Date.parse(proof.startsAt))||!Number.isFinite(Date.parse(proof.endsAt))||Date.parse(proof.startsAt)>Date.parse(manifest.startedAt)||Date.parse(proof.endsAt)<Date.now())throw new Error('Storage quiescence proof does not cover capture interval');
-        const current=new pg.Client({...config.database,password:process.env.PGPASSWORD??config.database.password});await current.connect();
+        const current=new pg.Client({...config.database,ssl:tls.ssl,password:process.env.PGPASSWORD??config.database.password});await current.connect();
         try{await current.query('BEGIN READ ONLY');const now=(await current.query('SELECT row_to_json(o) AS row FROM storage.objects o ORDER BY bucket_id,name')).rows.map(x=>x.row);const bucketNow=(await current.query('SELECT row_to_json(b) AS row FROM storage.buckets b ORDER BY id')).rows.map(x=>x.row);if(JSON.stringify(now)!==JSON.stringify(storage.objects)||JSON.stringify(bucketNow)!==JSON.stringify(storage.buckets))throw new Error('Storage metadata/version changed during capture');await current.query('ROLLBACK');}finally{await current.end();}
         save(dir,'storage-quiescence-proof.json',proof);manifest.storagePointInTimeConsistent=true;manifest.storageQuiescenceProofSha256=sha256(proofText);
       }else manifest.limitations.push('Storage point-in-time consistency unproven: no externally enforced write-quiescence proof supplied');

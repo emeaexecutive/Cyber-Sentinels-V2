@@ -40,6 +40,27 @@ test('strict scoped client uses public key and normal SSR cookies without invoki
  }finally{restore();}
 });
 
+test('scoped Auth failures expose correlated safe diagnostics without credentials or provider messages',async()=>{
+ const restore=setEnv(), oldInfo=console.info, oldFetch=globalThis.fetch, logs=[];
+ console.info=(...args)=>logs.push(args);
+ try{
+  globalThis.fetch=async()=>assert.fail('native CAPTCHA token must not be redeemed locally');
+  const request=()=>new Request(env.CYBER_SENTINELS_PUBLIC_ORIGIN+'/api/auth/submit',{method:'POST',headers:{origin:env.CYBER_SENTINELS_PUBLIC_ORIGIN,'content-type':'application/json','x-vercel-forwarded-for':'198.51.100.199'},body:JSON.stringify({operation:'signup',email:'private-email@example.test',password:'private-password-123!',turnstileToken:'private-unconsumed-token'})});
+  const rejected=await createProtectedAuthHandler(async()=>({error:{code:'captcha_failed',status:422,message:'private provider details'}}))(request());
+  const body=await rejected.json();
+  assert.equal(rejected.status,400);assert.equal(body.error.code,'captcha_failed');
+  assert.match(body.correlationId,/^[0-9a-f-]{36}$/);assert.equal(rejected.headers.get('x-correlation-id'),body.correlationId);
+  assert.ok(logs.some(([,entry])=>entry.correlationId===body.correlationId&&entry.stage==='native_captcha_auth'&&entry.providerCode==='captcha_failed'&&entry.providerStatus===422));
+  const unavailable=await createProtectedAuthHandler(async()=>{throw new Error('private transport details');})(request());
+  assert.equal(unavailable.status,503);assert.ok((await unavailable.json()).correlationId);
+  process.env.QUALIFICATION_OWNER_ID='invalid';
+  const misconfigured=await createProtectedAuthHandler(async()=>assert.fail('must not execute'))(request());
+  assert.equal(misconfigured.status,503);assert.equal((await misconfigured.json()).error.code,'auth_configuration_unavailable');
+  assert.ok(logs.some(([,entry])=>entry.stage==='configuration'&&entry.reason==='SCOPED_APPLICATION_BINDING_DENIED'));
+  const output=JSON.stringify({logs,body});for(const value of ['private-email','private-password','private-unconsumed-token','private provider details','private transport details'])assert.ok(!output.includes(value));
+ }finally{restore();console.info=oldInfo;globalThis.fetch=oldFetch;}
+});
+
 
 test('scoped password recovery forwards one-use CAPTCHA to actual public Auth call without local verification',async()=>{
  const restore=setEnv();try{
