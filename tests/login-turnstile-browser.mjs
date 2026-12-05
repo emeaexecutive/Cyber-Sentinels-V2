@@ -233,9 +233,12 @@ test("a fresh challenge clears the previous security banner and enables login", 
 });
 
 test("login displays controlled actionable messages for mapped widget failures", async () => {
-  await withFixture({}, async ({ page }) => {
+  await withFixture({}, async ({ page, requests }) => {
     for (const [code, message] of [
-      ["110100", "The security check is not configured correctly. Please contact support."],
+      ["110100", "The security check's public site key is invalid. Cloudflare 110100. Please contact support."],
+      ["110110", "The security check's public site key was not found. Cloudflare 110110. Please contact support."],
+      ["400020", "The security check's public site key is invalid. Cloudflare 400020. Please contact support."],
+      ["400070", "The security check's public site key is disabled. Cloudflare 400070. Please contact support."],
       ["110200", "The security check is not authorised for this site. Please contact support."],
       ["200500", "The security check could not connect. Check blockers or your network, then reload."],
       ["untrusted-provider-detail", "Security check failed. Please refresh the page and try again."],
@@ -243,6 +246,8 @@ test("login displays controlled actionable messages for mapped widget failures",
       await page.evaluate((value) => window.__widgets[0]["error-callback"](value), code);
       await expect(page.getByRole("alert")).toHaveText(message);
       await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeDisabled();
+      assert.deepEqual(requests, [], "widget initialization failure must not submit authentication");
+      assert.equal(await page.evaluate(() => window.__authCalls), 0);
     }
   });
 });
