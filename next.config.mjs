@@ -1,4 +1,7 @@
 import { fileURLToPath } from "node:url";
+import { assertAcceptanceTurnstilePublicKey } from "./config/acceptance-turnstile.mjs";
+
+assertAcceptanceTurnstilePublicKey();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
