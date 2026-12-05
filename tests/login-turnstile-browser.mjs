@@ -115,7 +115,7 @@ async function withFixture(options, run) {
     }
     res.setHeader("Content-Type", "text/html");
     res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script>
-      window.__siteKey=${JSON.stringify(options.missingSiteKey ? "" : "fixture-public-key")};window.__spanish=${Boolean(options.spanish)};
+      window.__siteKey=${JSON.stringify(options.missingSiteKey ? "" : options.siteKey ?? "fixture-public-key")};window.__spanish=${Boolean(options.spanish)};
       window.__delayApi=${Boolean(options.delayApi)};
       window.__authSuccess=${Boolean(options.authSuccess)};window.__protected=${protectedPage && authenticated};
       window.__widgets=[];window.__resets=[];window.__removes=[];window.__events=[];window.__authCalls=0;
@@ -250,6 +250,26 @@ test("login displays controlled actionable messages for mapped widget failures",
       assert.equal(await page.evaluate(() => window.__authCalls), 0);
     }
   });
+});
+
+test("login forwards exact public site-key bytes and initialization options without character repair or whitespace rewriting", async () => {
+  for (const siteKey of ["0x4SYNTHETICIlO0publicKey", " 0x4SYNTHETICIlO0publicKey\r\n"]) {
+    await withFixture({ siteKey }, async ({ page, requests }) => {
+      const observed = await page.evaluate(() => {
+        const options = window.__widgets[0];
+        return { sitekey: options.sitekey, bytes: Array.from(new TextEncoder().encode(options.sitekey)),
+          action: options.action, appearance: options.appearance, responseField: options["response-field"],
+          script: document.querySelector('script[src*="challenges.cloudflare.com"]').src };
+      });
+      assert.equal(observed.sitekey, siteKey);
+      assert.deepEqual(observed.bytes, Array.from(Buffer.from(siteKey, "utf8")));
+      assert.equal(observed.action, "login");
+      assert.equal(observed.appearance, "interaction-only");
+      assert.equal(observed.responseField, false);
+      assert.equal(observed.script, "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit");
+      assert.deepEqual(requests, []);
+    });
+  }
 });
 
 test("verification transport failure discards the submitted token until a fresh challenge succeeds", async () => {
