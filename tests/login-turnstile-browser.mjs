@@ -135,8 +135,9 @@ async function withFixture(options, run) {
     if (url.origin === origin && ["/api/auth/submit", "/api/auth/password-reset/request"].includes(url.pathname)) {
       const input = route.request().postDataJSON();
       requests.push(input);
-      if (url.pathname === "/api/auth/submit") assert.equal(input.operation, "password");
+      if (url.pathname === "/api/auth/submit") assert.equal(input.operation, options.operation ?? "password");
       sequence.push("mock-verification");
+      if (options.authDelayMs) await new Promise(resolve => setTimeout(resolve, options.authDelayMs));
       if (verification.transportFailure) return route.abort("failed");
       if (url.pathname === "/api/auth/submit" && verification.status === 200) {
         await page.evaluate(() => window.__authCalls++);
@@ -170,6 +171,7 @@ async function withFixture(options, run) {
     assert.equal(context.pages().length, 1, "authentication must not open another tab");
     assert.deepEqual(errors, []);
   } finally {
+    await context.unrouteAll({ behavior: "wait" });
     await context.close();
     await new Promise((resolve) => { server.close(resolve); server.closeAllConnections(); });
   }
@@ -286,7 +288,7 @@ test("verification transport failure discards the submitted token until a fresh 
     assert.equal(await page.evaluate(() => window.__authCalls), 0);
     setVerification({ status: 200, body: { ok: true } });
     await issueToken(page, "fixture-replacement-token");
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText("Check your email if you requested a message");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("alert")).toHaveText("Email or password is incorrect.");
     assert.deepEqual(requests.map(({ turnstileToken }) => turnstileToken), ["fixture-possibly-consumed-token", "fixture-replacement-token"]);
@@ -397,3 +399,52 @@ for (const spanish of [false, true]) {
     });
   });
 }
+
+// The production incident returned after ~11s; the old 8s race hid that result.
+test("protected auth remains pending beyond eight seconds and submits its CAPTCHA only once", async () => {
+  await withFixture({ authDelayMs: 9500 }, async ({ page, requests, setVerification }) => {
+    setVerification({ status: 200, body: { ok: true } });
+    await fillLogin(page);
+    await issueToken(page);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await new Promise(resolve => setTimeout(resolve, 8500));
+    await expect(page.getByRole("button", { name: "Signing in...", exact: true })).toBeDisabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText("Email or password is incorrect.");
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].turnstileToken, "fixture-fresh-token");
+  });
+});
+
+for (const spanish of [false, true]) {
+ test(`uncertain signup response stays safe and requires a fresh challenge (${spanish ? 'es' : 'en'})`, async () => {
+  await withFixture({ spanish, operation: "signup" }, async ({page,requests,setVerification}) => {
+   await page.getByRole('button',{name:spanish?'Crear cuenta':'Create account',exact:true}).click();
+   setVerification({status:503,body:{error:{code:'auth_outcome_unknown',message:'private SMTP failure'}}});
+   await page.getByLabel(spanish?'Correo electr\u00f3nico de trabajo':'Work email',{exact:true}).fill('fixture@example.test');
+   await page.getByPlaceholder(spanish?'Contrase\u00f1a':'Password',{exact:true}).fill('Fixture-Password-123!');
+   await page.getByPlaceholder(spanish?'Confirmar contrase\u00f1a':'Confirm password',{exact:true}).fill('Fixture-Password-123!');
+   await issueToken(page);
+   await page.getByRole('button',{name:spanish?'Crear cuenta':'Create account',exact:true}).click();
+   await expect(page.getByRole('alert')).toContainText(spanish?'Revisa tu correo':'Check your email');
+   await expect(page.getByRole('alert')).not.toContainText('SMTP');
+   await expect(page.getByRole('button',{name:spanish?'Crear cuenta':'Create account',exact:true})).toBeDisabled();
+   assert.equal(requests.length,1);
+   await issueToken(page,'new-challenge');
+   await expect(page.getByRole('alert')).toContainText(spanish?'Revisa tu correo':'Check your email');
+   assert.equal(requests.length,1);
+  });
+ });
+}
+
+test('protected request aborts at its bound without replaying the submitted token',async()=>{
+ await withFixture({authDelayMs:21000},async({page,requests,setVerification})=>{
+  setVerification({status:200,body:{ok:true}});
+  await fillLogin(page);await issueToken(page);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('alert')).toContainText('Check your email if you requested a message',{timeout:23000});
+  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeDisabled();
+  assert.equal(requests.length,1);
+  assert.equal(await page.locator('input[name="cf-turnstile-response"]').inputValue(),'');
+ });
+});
