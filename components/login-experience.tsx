@@ -95,8 +95,8 @@ const loginCopy = {
     accountExists: "An account already exists for this email. Sign in or reset your password.",
   },
   es: {
-    outcomeUnknown: "No pudimos confirmar el resultado. Revisa tu correo si solicitaste un mensaje y espera antes de volver a intentarlo. Necesitar·s una nueva comprobaciÛn de seguridad.",
-    serviceUnavailable: "La autenticaciÛn no est· disponible temporalmente. IntÈntalo m·s tarde.",
+    outcomeUnknown: "No pudimos confirmar el resultado. Revisa tu correo si solicitaste un mensaje y espera antes de volver a intentarlo. Necesitar√°s una nueva comprobaci√≥n de seguridad.",
+    serviceUnavailable: "La autenticaci√≥n no est√° disponible temporalmente. Int√©ntalo m√°s tarde.",
     connectionFailure: "No pudimos conectar. Int√©ntalo de nuevo en breve.",
     securityFailure: "No se pudo completar la comprobaci√≥n de seguridad. Int√©ntalo de nuevo.",
     sessionExpired: "La sesi√≥n ha caducado por seguridad. Inicia sesi√≥n de nuevo.",
