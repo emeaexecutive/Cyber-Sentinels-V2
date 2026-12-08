@@ -35,3 +35,24 @@ The generated matrix records the exact implementation SHA, tracked-source dirtin
 - Remote CI has not been run: no push, PR update, hosted publication or Production change is part of this local authorization.
 - PR144 core and PR145 REPLICANT remain separate. Their code is composed only on the local evaluation branch for integration testing.
 - Hosted acceptance is NOT RUN and Production remains NO-GO pending mandatory release gates. This report does not close unrelated Execution 25 SMTP/authentication gates or unprovided Execution 26 sections.
+
+## Actual final execution
+
+Implementation SHA: `319ea7e97dce0ab6b0775eabe728f4517376e7ef`, with clean tracked source at execution. The later evidence commit contains reports only.
+
+- Integrated real PostgreSQL: **33/33 PASS**, 52.096 seconds.
+- Existing affected authority/Treasury/REPLICANT regressions: **102/102 PASS**.
+- REPLICANT SDK HTTP and console: **3/3 PASS**.
+- Full TypeScript check, changed-application ESLint and `git diff --check`: **PASS**.
+- All **33 preserved public signed proofs** independently reconstructed in a fresh process with matching report digests.
+- Focal logical requests: **15 with one effect, 18 with zero effects, no duplicates**. The untrusted-response scenario first commits one authorised setup payment, then proves zero effects for its unauthorised follow-up.
+- REPLICANT: **28 VERIFIED**, **5 expected INCONCLUSIVE** for tampered, missing, contradictory, wrong-request or forged-authority evidence.
+- Parent/intermediate revocation, cancellation and parent expiry before commit: **zero effects**; later revocation preserves the legitimate earlier commitment.
+
+Machine-readable results: `docs/qualification/execution26-15b/results.json`.
+Matrix: `artifacts/execution26/agent-evaluation-matrix.json`.
+Signed synthetic proofs and public verification keys: `artifacts/execution26/proofs/`.
+Independent reproduction: `node --import=tsx artifacts/execution26/verify-proofs.mjs`.
+TAP output: `artifacts/execution26/integrated-agent-evaluation.tap`, `focused-regressions.tap`, `replicant-surface.tap`.
+
+Remote CI and protected hosted acceptance remain **NOT RUN**. Production remains **NO-GO**. The temporary task-owned PostgreSQL cluster was stopped after verification; existing clusters were not changed.
