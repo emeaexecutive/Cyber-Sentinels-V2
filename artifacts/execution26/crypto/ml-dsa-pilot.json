@@ -1,0 +1,73 @@
+{
+  "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "environment": "ISOLATED_LOCAL_NODE24_NATIVE_OPENSSL_PILOT_NOT_HOSTED",
+  "node": "v24.23.0",
+  "openssl": "3.5.9",
+  "fipsModeValidated": false,
+  "productionQualified": false,
+  "results": [
+    {
+      "algorithm": "ed25519",
+      "keygenMs": 6.73739999999998,
+      "signatureBytes": 64,
+      "publicKeyDerBytes": 44,
+      "receiptJsonBytes": 478,
+      "signLatency": {
+        "samples": 200,
+        "p50Ms": 0.12239999999997053,
+        "p95Ms": 0.9344999999999573,
+        "p99Ms": 5.653300000000058,
+        "throughputPerSecond": 2684.2286801781606
+      },
+      "verifyLatency": {
+        "samples": 200,
+        "p50Ms": 0.373299999999972,
+        "p95Ms": 1.2998000000000047,
+        "p99Ms": 2.4580000000000837,
+        "throughputPerSecond": 1960.615162613427
+      }
+    },
+    {
+      "algorithm": "ml-dsa-65",
+      "keygenMs": 0.9199999999999591,
+      "signatureBytes": 3309,
+      "publicKeyDerBytes": 1974,
+      "receiptJsonBytes": 4808,
+      "signLatency": {
+        "samples": 200,
+        "p50Ms": 3.3899000000000115,
+        "p95Ms": 13.611099999999851,
+        "p99Ms": 19.616200000000163,
+        "throughputPerSecond": 188.90889434079958
+      },
+      "verifyLatency": {
+        "samples": 200,
+        "p50Ms": 0.6828000000000429,
+        "p95Ms": 11.891100000000279,
+        "p99Ms": 16.42980000000034,
+        "throughputPerSecond": 372.4198519891795
+      }
+    }
+  ],
+  "storageProjection": {
+    "receiptCount": 1000000,
+    "additionalJsonBytes": 4330000000,
+    "assumption": "One independent ML-DSA-65 signature in place of one Ed25519 signature; excludes database indexes, replication and backups"
+  },
+  "hybridReceiptJsonBytes": 4970,
+  "hybridPolicy": "REQUIRE_BOTH_Ed25519_AND_ML-DSA-65",
+  "checks": {
+    "hybridBoth": true,
+    "missingSignatureRejected": true,
+    "algorithmConfusionRejected": true,
+    "tamperedSignatureRejected": true,
+    "unknownKeyRejected": true,
+    "historicalEd25519ExplicitPolicy": true,
+    "downgradedPolicyRejected": true,
+    "payloadTamperRejected": true,
+    "hybridCannotMasqueradeAsV1": true
+  },
+  "applicationSdkCompatibility": "NOT_SUPPORTED_BY_EXISTING_V1_RECEIPT_SCHEMA; PILOT_ONLY",
+  "rollback": "Discard pilot output and runtime; application v1 signer and immutable historical receipts unchanged",
+  "privateKeysPersisted": false
+}

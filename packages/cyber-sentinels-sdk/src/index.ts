@@ -527,6 +527,10 @@ function positiveHeaderNumber(value: string | null) {
 }
 
 export class CyberSentinels {
+  readonly replicant: {
+    investigate: (bundle: Record<string, unknown>, simulation?: Record<string, unknown>, options?: RequestOptions) => Promise<Record<string, unknown>>;
+    transaction: (id: string, options?: RequestOptions) => Promise<Record<string, unknown>>;
+  };
   readonly agents: {
     register: (input: RegisterAgentInput, options?: RequestOptions) => Promise<RegisteredAgent>;
     create: (input: RegisterAgentInput, options?: RequestOptions) => Promise<RegisteredAgent>;
@@ -647,6 +651,10 @@ export class CyberSentinels {
     const getTransaction = (id: string, requestOptions?: RequestOptions) => this.#request<Transaction>("GET", `/api/v1/trust/transactions/${encodeURIComponent(id)}`, undefined, requestOptions);
     const getReplay = (id: string, requestOptions?: RequestOptions) => this.#request<Replay>("GET", `/api/v1/trust/transactions/${encodeURIComponent(id)}/replay`, undefined, requestOptions);
     const getReceipt = (id: string, requestOptions?: RequestOptions) => this.#request<Receipt>("GET", `/api/v1/trust/transactions/${encodeURIComponent(id)}/receipt`, undefined, requestOptions);
+    this.replicant = {
+      investigate: (bundle, simulation, requestOptions) => this.#request("POST", "/api/v1/replicant/investigations", { bundle, ...(simulation ? { simulation } : {}) }, requestOptions),
+      transaction: (id, requestOptions) => this.#request("GET", `/api/v1/replicant/transactions/${encodeURIComponent(id)}`, undefined, requestOptions),
+    };
     this.decisions = { create: requestDecision };
     this.transactions = { get: getTransaction, replay: getReplay, receipt: getReceipt };
     this.trust = {

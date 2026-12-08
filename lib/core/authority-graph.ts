@@ -30,6 +30,8 @@ export type AuthorityGrant = {
   issuedAt: string;
   expiresAt?: string | null;
   revokedAt?: string | null;
+  financialLimit?: number | null;
+  executionLimit?: number | null;
   evidenceRefs?: string[];
 };
 
@@ -124,6 +126,18 @@ function validateChain(chain: AuthorityGrant[], request: AuthorityGraphRequest, 
   add("active grants", chain.every((grant) => activeAt(grant, evaluatedAt)), "Expired, revoked, future-dated or malformed grants fail closed.");
   add("chain linkage", chain.every((grant, index) => index === 0 || (grant.grantorId === chain[index - 1].granteeId && grant.grantorType === chain[index - 1].granteeType && grant.parentGrantId === chain[index - 1].id)), "Every delegated grant must continue from its parent grantee identity and principal type.");
   add("scope inheritance", chain.every((grant, index) => index === 0 || subset(grant.scope, chain[index - 1].scope)), "A child grant cannot exceed its parent scope.");
+  add("temporal attenuation", chain.every((grant, index) => {
+    if (index === 0) return true;
+    const parent = chain[index - 1];
+    return Date.parse(grant.issuedAt) >= Date.parse(parent.issuedAt)
+      && (!parent.expiresAt || Boolean(grant.expiresAt && Date.parse(grant.expiresAt) <= Date.parse(parent.expiresAt)));
+  }), "Child authority cannot start before, or expire after, its parent authority.");
+  add("numeric limit attenuation", chain.every((grant, index) => (["financialLimit", "executionLimit"] as const).every(field => {
+    const value = grant[field];
+    if (value != null && (!Number.isSafeInteger(value) || value < 0)) return false;
+    const maximum = index ? chain[index - 1][field] : null;
+    return maximum == null || value != null && value <= maximum;
+  })), "Delegation cannot enlarge or discard a finite financial or execution limit.");
   add("maximum delegation depth", chain.every((grant, index) => chain.length - index - 1 <= Math.max(0, grant.maxDelegationDepth)), "Every ancestor's delegation-depth ceiling is enforced.");
 
   const permissionInheritance = chain.every((grant, index) => {

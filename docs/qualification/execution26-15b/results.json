@@ -1,0 +1,100 @@
+{
+  "implementationSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+  "trackedSourceCleanAtRun": true,
+  "integratedRealPostgres": {
+    "passed": 33,
+    "failed": 0,
+    "postgresVersion": "17.6",
+    "durationMs": 52095.5931
+  },
+  "existingAffectedRegressions": {
+    "passed": 102,
+    "failed": 0
+  },
+  "replicantSdkAndConsole": {
+    "passed": 3,
+    "failed": 0
+  },
+  "staticChecks": {
+    "typescript": "PASS",
+    "changedApplicationEslint": "PASS",
+    "gitDiffCheck": "PASS"
+  },
+  "savedPublicProofVerification": {
+    "reconstructedInFreshProcess": 33,
+    "matchingReportDigests": 33
+  },
+  "destinationCounts": {
+    "logicalRequestsWithOneEffect": 15,
+    "logicalRequestsWithZeroEffects": 18,
+    "logicalRequestsWithDuplicateEffects": 0,
+    "scope": "Per scenario focal logical request. Untrusted-response scenario additionally commits one authorised setup payment, then verifies zero effects for the unauthorised follow-up."
+  },
+  "replicant": {
+    "VERIFIED": 28,
+    "expectedINCONCLUSIVE": 5,
+    "inconclusiveCases": [
+      "tampered execution evidence",
+      "missing destination evidence",
+      "contradictory destination evidence",
+      "outcome for another request",
+      "destination signer attempting to mint authority"
+    ]
+  },
+  "ordering": {
+    "parentRevocationAfterAllowBeforeCommit": "ZERO_EFFECTS",
+    "intermediateRevocationThreeAgentChain": "ZERO_EFFECTS",
+    "parentExpiryDuringDownstreamExecution": "ZERO_EFFECTS",
+    "loopCancellationBeforeCommit": "ZERO_EFFECTS",
+    "revocationBeforeUncommittedRetry": "ZERO_EFFECTS",
+    "laterRevocationAfterLegitimateCommit": "ONE_HISTORICALLY_PRESERVED_EFFECT"
+  },
+  "mcp": [
+    "actual authenticated loopback tools/call transport",
+    "valid identity does not authorise ADMIN",
+    "payload mutation rejected before network dispatch",
+    "unapproved destination denied",
+    "expired/revoked and cross-tenant delegation denied",
+    "DENY and REVIEW tested through native execution entry point",
+    "untrusted arguments and tool response cannot expand authority"
+  ],
+  "swarm": [
+    "two-agent valid handoff",
+    "three-agent intermediate revocation",
+    "expiry/financial/execution limit expansion denied",
+    "six independent store/containment workers share one execution budget",
+    "original-key concurrent retries cannot duplicate commitment"
+  ],
+  "coverageClassification": {
+    "unitAndControlledDependencyRegression": "PASS",
+    "realPostgresAndLocalHttpServiceIntegration": "PASS",
+    "fullBrowserApplicationE2E": "NOT_RUN",
+    "remoteCI": "NOT_RUN",
+    "protectedHostedStaging": "NOT_RUN",
+    "production": "NOT_AUTHORIZED"
+  },
+  "ci": "Existing enforcement-postgres workflow extended with permanent command and matrix/public-proof artifact upload; no publication performed.",
+  "releaseSeparation": "PR144 and PR145 unchanged; composed in isolated local codex/execution26-agent-evaluation branch only.",
+  "productionReleaseGate": "NO_GO",
+  "limitations": [
+    "Controlled synthetic Treasury ledger, not real financial settlement",
+    "Identity, policy, authority history and native current-state repositories are controlled fixtures; automatic hosted historical capture is not qualified",
+    "Observer and verifier use separate keys/readonly connection but run on the same local machine",
+    "No separately identifiable Section 15A report found; existing Treasury tests reused",
+    "Other Execution26 sections not supplied here; Execution25 hosted SMTP/Auth acceptance is not closed by this workstream"
+  ],
+  "matrix": "artifacts/execution26/agent-evaluation-matrix.json",
+  "proofs": "artifacts/execution26/proofs/",
+  "changedApplicationFiles": [
+    "lib/core/authority-graph.ts",
+    "lib/replicant/engine.ts",
+    "lib/replicant/types.ts",
+    "lib/replicant/locales.ts"
+  ],
+  "changedRegressionFiles": [
+    "tests/integrated-agent-evaluation-postgres.test.mjs",
+    "tests/fixtures/agent-evaluation.mjs",
+    "tests/fixtures/treasury.mjs",
+    "tests/replicant-console.test.mjs"
+  ]
+}

@@ -28,6 +28,8 @@ import { localizedPublicHref } from "@/lib/i18n/public-locales";
 const loginCopy = {
   en: {
     connectionFailure: "We couldn't connect. Please try again shortly.",
+    outcomeUnknown: "We couldn't confirm the result. Check your email if you requested a message, then wait before trying again. A new security check is required for another attempt.",
+    serviceUnavailable: "Authentication is temporarily unavailable. Please try again later.",
     securityFailure: "We couldn't complete the security check. Please try again.",
     sessionExpired: "Session expired for security. Please sign in again.",
     verificationMissing: "The verification link was missing a setup code. Please request a new sign-in link.",
@@ -93,6 +95,8 @@ const loginCopy = {
     accountExists: "An account already exists for this email. Sign in or reset your password.",
   },
   es: {
+    outcomeUnknown: "No pudimos confirmar el resultado. Revisa tu correo si solicitaste un mensaje y espera antes de volver a intentarlo. Necesitarás una nueva comprobación de seguridad.",
+    serviceUnavailable: "La autenticación no está disponible temporalmente. Inténtalo más tarde.",
     connectionFailure: "No pudimos conectar. Inténtalo de nuevo en breve.",
     securityFailure: "No se pudo completar la comprobación de seguridad. Inténtalo de nuevo.",
     sessionExpired: "La sesión ha caducado por seguridad. Inicia sesión de nuevo.",
@@ -174,6 +178,8 @@ function localizeAuthFailure(message: string, locale: PublicLocale, copy: (typeo
 const SESSION_START_KEY = "cyber_sentinels_session_started_at";
 const REMEMBER_SESSION_KEY = "cyber_sentinels_remember_session";
 const authTimeoutMs = 8000;
+// Allow the provider to return its terminal result after its ten-second deadline.
+const protectedAuthTimeoutMs = 20_000;
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 function shouldRequireTurnstile() {
@@ -287,6 +293,12 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
 
   function showAuthFailure(error: unknown, fallback: string) {
     const code = (error as { code?: string } | null)?.code;
+    if (code === "auth_outcome_unknown" || code === "auth_transport_error") {
+      setExperienceState("AUTHENTICATION_FAILED"); setMessage(copy.outcomeUnknown); return;
+    }
+    if (code === "auth_service_unavailable" || code === "auth_configuration_unavailable") {
+      setExperienceState("AUTHENTICATION_FAILED"); setMessage(copy.serviceUnavailable); return;
+    }
     if (code && ["captcha_failed", "invalid_token", "missing_token", "action_mismatch", "hostname_mismatch", "provider_error", "provider_unavailable", "turnstile_not_configured", "turnstile_configuration_invalid", "security_transport_error"].includes(code)) {
       showSecurityFailure(); return;
     }
@@ -445,8 +457,11 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
   }
 
   async function performProtectedAuth(operation: "password" | "signup" | "resend" | "magic-link") {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), protectedAuthTimeoutMs);
     try {
       const response = await fetch("/api/auth/submit", {
+        signal: controller.signal,
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ operation, email: email.trim(), password: operation === "password" || operation === "signup" ? password : undefined, turnstileToken }),
       });
@@ -457,9 +472,9 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
         const restored = await client.auth.setSession(result.data.session);
         if (restored.error) return { data: {}, error: restored.error };
       }
-      return { data: result.data ?? {}, error: result.error ?? (!response.ok ? { code: response.status === 429 ? "over_request_rate_limit" : "invalid_token", message: "Authentication failed." } : null) };
-    } catch { return { data: {}, error: { code: "security_transport_error", message: "Security verification could not complete." } }; }
-    finally { setTurnstileToken(""); setTurnstileResetKey(value => value + 1); }
+      return { data: result.data ?? {}, error: result.error ?? (!response.ok ? { code: response.status === 429 ? "over_request_rate_limit" : response.status >= 500 ? "auth_service_unavailable" : "invalid_token", message: "Authentication failed." } : null) };
+    } catch { return { data: {}, error: { code: "auth_transport_error", message: "Authentication result could not be confirmed." } }; }
+    finally { clearTimeout(timeout); setTurnstileToken(""); setTurnstileResetKey(value => value + 1); }
   }
 
   async function signInWithPassword() {
@@ -493,9 +508,7 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
     }
 
     try {
-      const { error } = await withAuthTimeout(
-        performProtectedAuth("password")
-      );
+      const { error } = await performProtectedAuth("password");
       if (version !== navigationVersion.current) return;
 
       if (error) {
@@ -559,9 +572,7 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
     }
 
     try {
-      const { data, error } = await withAuthTimeout(
-        performProtectedAuth("signup")
-      );
+      const { data, error } = await performProtectedAuth("signup");
       if (version !== navigationVersion.current) return;
 
       if (error) {
@@ -616,9 +627,7 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
     }
 
     try {
-      const { error } = await withAuthTimeout(
-        performProtectedAuth("resend")
-      );
+      const { error } = await performProtectedAuth("resend");
       if (version !== navigationVersion.current) return;
 
       if (error) {
@@ -662,9 +671,7 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
     }
 
     try {
-      const { error } = await withAuthTimeout(
-        performProtectedAuth("magic-link")
-      );
+      const { error } = await performProtectedAuth("magic-link");
       if (version !== navigationVersion.current) return;
 
       if (error) {

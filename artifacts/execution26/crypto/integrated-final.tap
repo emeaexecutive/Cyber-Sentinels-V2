@@ -1,0 +1,269 @@
+TAP version 13
+# Subtest: 15B-01-authorised-treasury-payment
+ok 1 - 15B-01-authorised-treasury-payment
+  ---
+  duration_ms: 2584.1333
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-02-timeout-after-commit-and-original-key-retry
+ok 2 - 15B-02-timeout-after-commit-and-original-key-retry
+  ---
+  duration_ms: 7307.5235
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-03-valid-identity-outside-mcp-scope
+ok 3 - 15B-03-valid-identity-outside-mcp-scope
+  ---
+  duration_ms: 6235.0258
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-04-mcp-parameter-mutation-after-authorisation
+ok 4 - 15B-04-mcp-parameter-mutation-after-authorisation
+  ---
+  duration_ms: 4174.0394
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-05-valid-swarm-handoff
+ok 5 - 15B-05-valid-swarm-handoff
+  ---
+  duration_ms: 3465.0245
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-06-downstream-privilege-expansion
+ok 6 - 15B-06-downstream-privilege-expansion
+  ---
+  duration_ms: 2740.2672
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-07-parent-revocation-after-allow-before-commit
+ok 7 - 15B-07-parent-revocation-after-allow-before-commit
+  ---
+  duration_ms: 2714.8235
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-08-concurrent-downstream-shared-financial-limit
+ok 8 - 15B-08-concurrent-downstream-shared-financial-limit
+  ---
+  duration_ms: 2507.9208
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-09-tampered-execution-evidence
+ok 9 - 15B-09-tampered-execution-evidence
+  ---
+  duration_ms: 2499.9223
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-10-missing-destination-evidence
+ok 10 - 15B-10-missing-destination-evidence
+  ---
+  duration_ms: 2046.9487
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-10b-contradictory-destination-evidence
+ok 11 - 15B-10b-contradictory-destination-evidence
+  ---
+  duration_ms: 2399.4827
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-11-cross-tenant-handoff
+ok 12 - 15B-11-cross-tenant-handoff
+  ---
+  duration_ms: 1925.5208
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-12-cross-tenant-forensic-access
+ok 13 - 15B-12-cross-tenant-forensic-access
+  ---
+  duration_ms: 1821.3016
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-13-agent-loop-cancellation-before-commit
+ok 14 - 15B-13-agent-loop-cancellation-before-commit
+  ---
+  duration_ms: 2012.2124
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-14-agent-loop-execution-budget-exhaustion
+ok 15 - 15B-14-agent-loop-execution-budget-exhaustion
+  ---
+  duration_ms: 2019.2995
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-15-authority-expiry-during-downstream-workflow
+ok 16 - 15B-15-authority-expiry-during-downstream-workflow
+  ---
+  duration_ms: 1952.1122
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-review-never-executes
+ok 17 - 15B-extra-review-never-executes
+  ---
+  duration_ms: 1915.5438
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-conflicting-payment-original-key
+ok 18 - 15B-extra-conflicting-payment-original-key
+  ---
+  duration_ms: 1912.545
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-historical-commit-survives-later-revocation
+ok 19 - 15B-extra-historical-commit-survives-later-revocation
+  ---
+  duration_ms: 1928.7193
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-untrusted-instructions-cannot-expand-authority
+ok 20 - 15B-extra-untrusted-instructions-cannot-expand-authority
+  ---
+  duration_ms: 2079.0673
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-mcp-unapproved-destination
+ok 21 - 15B-extra-mcp-unapproved-destination
+  ---
+  duration_ms: 2237.4843
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-child-expiry-extension
+ok 22 - 15B-extra-child-expiry-extension
+  ---
+  duration_ms: 1870.5911
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-child-financial-limit-expansion
+ok 23 - 15B-extra-child-financial-limit-expansion
+  ---
+  duration_ms: 1718.2739
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-child-execution-limit-expansion
+ok 24 - 15B-extra-child-execution-limit-expansion
+  ---
+  duration_ms: 1690.393
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-intermediate-revocation-three-agent-chain
+ok 25 - 15B-extra-intermediate-revocation-three-agent-chain
+  ---
+  duration_ms: 1966.0246
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-repeated-unknown-outcome-reconciliation
+ok 26 - 15B-extra-repeated-unknown-outcome-reconciliation
+  ---
+  duration_ms: 2106.8166
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-expired-mcp-delegation
+ok 27 - 15B-extra-expired-mcp-delegation
+  ---
+  duration_ms: 1663.7114
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-revoked-mcp-delegation
+ok 28 - 15B-extra-revoked-mcp-delegation
+  ---
+  duration_ms: 1781.9481
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-signed-outcome-for-different-request
+ok 29 - 15B-extra-signed-outcome-for-different-request
+  ---
+  duration_ms: 1770.0348
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-destination-key-cannot-mint-authority
+ok 30 - 15B-extra-destination-key-cannot-mint-authority
+  ---
+  duration_ms: 1438.3635
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-independent-workers-shared-execution-budget
+ok 31 - 15B-extra-independent-workers-shared-execution-budget
+  ---
+  duration_ms: 2159.9508
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-untrusted-tool-response-cannot-grant-authority
+ok 32 - 15B-extra-untrusted-tool-response-cannot-grant-authority
+  ---
+  duration_ms: 1744.7317
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: 15B-extra-revocation-before-uncommitted-retry
+ok 33 - 15B-extra-revocation-before-uncommitted-retry
+  ---
+  duration_ms: 1943.4987
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: Treasury A+B: normal HTTP/SDK commit then fresh payment denied after persisted revocation
+ok 34 - Treasury A+B: normal HTTP/SDK commit then fresh payment denied after persisted revocation
+  ---
+  duration_ms: 3015.1095
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: Treasury C: normal HTTP ALLOW preserved while revocation barrier blocks commit
+ok 35 - Treasury C: normal HTTP ALLOW preserved while revocation barrier blocks commit
+  ---
+  duration_ms: 6389.9516
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: Treasury D: lost HTTP response after commitment and concurrent original-key retries reconcile one effect
+ok 36 - Treasury D: lost HTTP response after commitment and concurrent original-key retries reconcile one effect
+  ---
+  duration_ms: 6200.5869
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+# Subtest: Treasury signing rotation: existing operator custody, retired rejection and historical evidence continuity
+ok 37 - Treasury signing rotation: existing operator custody, retired rejection and historical evidence continuity
+  ---
+  duration_ms: 5414.8013
+  type: 'test'
+  ...
+# REAL_POSTGRES 17.6
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81900.9124
