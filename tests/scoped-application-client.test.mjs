@@ -52,3 +52,10 @@ test('consent keyset cursor permits only its fixed timestamp and UUID shape',asy
  assert.throws(()=>client.from('api_keys').or(`occurred_at.lt.${at},and(occurred_at.eq.${at},receipt_id.lt.${id})`));
  assert.equal(calls.length,1);
 });
+
+test('Back Office returns type assertion preserves bounded command and executes once',async()=>{
+ const calls=[];const rows=[{id:'one'}];const client=createScopedApplicationPort(async command=>{calls.push(command);return {data:rows,error:null};});
+ const query=client.from('waitlist').select('*',{count:'exact'}).order('created_at',{ascending:false}).limit(8).returns();
+ assert.equal((await query).data,rows);await query;assert.equal(calls.length,1);assert.equal(calls[0].limit,8);
+ assert.equal(calls[0].relation,'waitlist');assert.equal(calls[0].columns,'*');assert.throws(()=>client.from('waitlist').limit(1000));
+});

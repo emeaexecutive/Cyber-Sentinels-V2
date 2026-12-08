@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { stagingAdminApproval } from "@/lib/qualification/staging-admin-approval";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminPageAccess } from "@/lib/auth/isAdmin";
@@ -60,16 +61,18 @@ export default async function AccessApprovalsPage() {
   const admin = await requireAdminPageAccess(authClient, { path: "/admin/access-approvals" });
   if (!admin) redirect("/back-office?denied=1");
 
-  const adminClient = createServiceRoleClient();
-  const { data, error } = await adminClient
+  const scoped = process.env.QUALIFICATION_SCOPED_APPLICATION === "true";
+  const scopedResult = scoped ? await stagingAdminApproval<ApprovalRow[]>("read") : null;
+  const adminClient = scoped ? null : createServiceRoleClient();
+  const { data, error } = scopedResult ?? await adminClient!
     .from("account_access_approvals")
     .select("user_id,email,organization,status,requested_at,approved_at,approved_by,denied_at,denied_by,rejected_at,rejected_by,suspended_at,suspended_by,revoked_at,revoked_by,last_login_attempt,last_successful_login,reason")
     .order("requested_at", { ascending: false })
     .limit(200)
     .returns<ApprovalRow[]>();
   const approvalUserIds = (data ?? []).map((approval) => approval.user_id);
-  const eventResult = approvalUserIds.length
-    ? await adminClient.from("account_access_approval_events")
+  const eventResult = scopedResult ? { data: (scopedResult.events ?? []) as ApprovalEventRow[], error: scopedResult.error } : approvalUserIds.length
+    ? await adminClient!.from("account_access_approval_events")
       .select("id,user_id,event_type,actor_user_id,reason,metadata,created_at")
       .in("user_id", approvalUserIds)
       .order("created_at", { ascending: false })

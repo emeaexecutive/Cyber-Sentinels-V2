@@ -1,4 +1,5 @@
 import "server-only";
+import { stagingAdminApproval } from "@/lib/qualification/staging-admin-approval";
 import { requireAdminPageAccess } from "@/lib/auth/isAdmin";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
@@ -18,6 +19,11 @@ export async function updateAccountApproval(formData: FormData) {
   if (!reason || reason.length > 1000) throw new Error("An approval reason of 1–1000 characters is required.");
   if (status === "APPROVED" && userId === admin.id) {
     throw new Error("Platform administrators cannot approve their own account.");
+  }
+  if (process.env.QUALIFICATION_SCOPED_APPLICATION === "true") {
+    const result = await stagingAdminApproval("transition", {userId, status, reason});
+    if (result.error) throw new Error("Could not update account access approval.");
+    return;
   }
   const { error } = await createServiceRoleClient().rpc("set_account_access_status", {
     p_user_id: userId, p_status: status, p_actor_user_id: admin.id, p_reason: reason,

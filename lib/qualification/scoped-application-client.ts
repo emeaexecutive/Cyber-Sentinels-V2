@@ -73,6 +73,8 @@ class ScopedQuery implements PromiseLike<ScopedResult> {
   order(column: string, options: { ascending?: boolean } = {}) { this.mutable(); this.command.order!.push({ column: checkedIdentifier(column), ascending: options.ascending !== false }); if (this.command.order!.length > 8) throw new Error("SCOPED_ORDER_DENIED"); return this; }
   limit(limit: number) { this.mutable(); if (!Number.isInteger(limit) || limit < 1 || limit > 501) throw new Error("SCOPED_LIMIT_DENIED"); this.command.limit = limit; return this; }
   single() { this.mutable(); this.command.single = "required"; return this; }
+  // PostgREST returns<T>() is a type assertion, never a new database command.
+  returns<T>() { return this as unknown as PromiseLike<Omit<ScopedResult, "data"> & { data: T }>; }
   maybeSingle() { this.mutable(); this.command.single = "optional"; return this; }
   then<TResult1 = ScopedResult, TResult2 = never>(onfulfilled?: ((value: ScopedResult) => TResult1 | PromiseLike<TResult1>) | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null): Promise<TResult1 | TResult2> {
     this.pending ??= this.transport(structuredClone(this.command)); return this.pending.then(onfulfilled, onrejected);
