@@ -24,3 +24,11 @@ The existing PostgreSQL workflow runs lifecycle/CIPHER units, Treasury rotation,
 Final exact-SHA result files will be preserved under `artifacts/execution26/crypto/` and summarized in `results.json`. A later evidence-only commit does not change the tested source.
 
 Production remains NO-GO while SMTP delivery, normal customer onboarding, 31 authenticated hosted operations, SDK acceptance, fresh recovery and required human review remain unresolved. Research does not replace these gates.
+
+## Final local result
+
+Implementation SHA: `682a980832617c5526c4676e16f9ed26771b0db9`. **37/37 real-PostgreSQL integrated tests**, **196/196 affected regressions**, **1/1 guarded MCP workload** and static checks passed. All **39 saved public proofs** independently reproduced matching report digests; retired/compromised historical policy was reverified without private keys. The local controlled MCP workload committed **52 effects**. Full commands, counts, metrics, provenance, scope and limitations are in `results.json`.
+
+Earlier fixture/runtime-flag failures were corrected; their local attempt logs remain under `tmp/execution26-initial-attempts`. Generated evidence changes are excluded from the clean-source assertion; application and test files exactly match the implementation commit. The previous qualification remains available in Git at evidence commit `2256a27c`.
+
+The Source/Node release watch, hosted P0 blockers and PR separation remain in `master-ledger.json`. No publication, deployment, provider change, Production key rotation or real-money movement occurred.

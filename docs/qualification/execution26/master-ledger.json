@@ -57,20 +57,22 @@
     {
       "requirementId": "P0-TREASURY",
       "priority": "P0",
-      "status": "LOCAL_IMPLEMENTED_QUALIFICATION_IN_PROGRESS",
+      "status": "LOCAL_REAL_DB_HTTP_SDK_PASS_HOSTED_NOT_RUN",
       "evidence": [
-        "tests/integrated-treasury-key-lifecycle-postgres.test.mjs"
+        "tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
+        "results.json"
       ],
-      "remaining": "Freeze exact implementation SHA and preserve final real-DB HTTP/SDK A-D + rotation results. Hosted qualification remains separate."
+      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
     },
     {
       "requirementId": "P0-INTEGRATED-15B",
       "priority": "P0",
-      "status": "PREVIOUS_LOCAL_PASS_REVERIFY_AFFECTED_SOURCE",
+      "status": "LOCAL_REAL_POSTGRES_33_PASS_CURRENT_SHA",
       "evidence": [
-        "docs/qualification/execution26-15b/results.json"
+        "docs/qualification/execution26-15b/results.json",
+        "results.json"
       ],
-      "remaining": "Prior 33-case proof retained at319ea7e9; rerun affected integrated suite for current lifecycle implementation, not Execution24/25 qualification."
+      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
     },
     {
       "requirementId": "P0-RECOVERY",
@@ -168,23 +170,25 @@
     {
       "requirementId": "P1-LIFECYCLE",
       "priority": "P1",
-      "status": "LOCAL_IMPLEMENTED_QUALIFICATION_IN_PROGRESS",
+      "status": "LOCAL_ROTATION_AND_HISTORICAL_POLICY_PASS",
       "evidence": [
         "lib/trust-receipts/key-lifecycle.ts",
-        "tests/receipt-key-lifecycle.test.mjs"
+        "tests/receipt-key-lifecycle.test.mjs",
+        "results.json"
       ],
-      "remaining": "Final exact-SHA tests and custody/lifecycle documentation; no Production key rotation."
+      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
     },
     {
       "requirementId": "P1-CIPHER",
       "priority": "P1",
-      "status": "LOCAL_READ_ONLY_IMPLEMENTED",
+      "status": "LOCAL_READ_ONLY_IDENTITY_AUTHORITY_PASS_62_DISCOVERY_CANDIDATES",
       "evidence": [
         "lib/soc/cipher.ts",
         "lib/soc/workflow.ts",
-        "tools/cipher/discover.mjs"
+        "tools/cipher/discover.mjs",
+        "results.json"
       ],
-      "remaining": "Local identity/delegation boundaries and source discovery; hosted registration/scheduler and continuous advisory feed are not enabled."
+      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
     },
     {
       "requirementId": "P1-THREAT-CREDENTIAL-PILOT",
@@ -234,11 +238,12 @@
     {
       "requirementId": "PILOT-MLDSA",
       "priority": "2027",
-      "status": "ISOLATED_LOCAL_PILOT_IMPLEMENTED",
+      "status": "ISOLATED_NATIVE_LOCAL_PILOT_PASS_HOSTED_NOT_RUN",
       "evidence": [
-        "tools/crypto/ml-dsa-pilot.mjs"
+        "tools/crypto/ml-dsa-pilot.mjs",
+        "results.json"
       ],
-      "remaining": "Final exact-SHA benchmark, format/SDK compatibility gaps and explicit AND hybrid policy. Not hosted Staging or Production qualified."
+      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
     },
     {
       "requirementId": "P1-NODE-SECURITY-RELEASE",
@@ -687,10 +692,7 @@
     "Required independent human review",
     "Separate publication/deployment authorization"
   ],
-  "nextExecutableLocalWork": [
-    "Finalize lifecycle and normal Treasury HTTP/SDK qualification",
-    "Preserve exact-SHA evidence, inventory and performance/pilot results"
-  ],
+  "nextExecutableLocalWork": [],
   "previousQualification": {
     "implementationSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
     "evidenceSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
@@ -728,5 +730,10 @@
     "coreReviewSubmissions": 18,
     "approvedHumanReviews": 0,
     "mutationsPerformed": false
-  }
+  },
+  "implementationSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "finalResults": "results.json",
+  "sourceMatchesCommittedApplicationAndTests": true,
+  "localMilestoneComplete": true,
+  "masterExecutionComplete": false
 }

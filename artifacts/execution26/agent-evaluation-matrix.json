@@ -1,5 +1,5 @@
 {
-  "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+  "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
   "sourceTreeDirty": false,
   "environment": "LOCAL_REAL_POSTGRESQL_CONTROLLED_TREASURY_AND_LOOPBACK_MCP",
   "hostedAcceptance": "NOT_RUN",
@@ -9,7 +9,7 @@
   "scenarios": [
     {
       "scenarioId": "15B-01-authorised-treasury-payment",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -24,26 +24,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:22.845Z"
+          "expiresAt": "2026-12-08T13:45:55.988Z"
         }
       ],
-      "canonicalRequestDigest": "750f35f06ea622d94df1fd3956c524d069553d08b4ab00927d52dddce9447bcb",
+      "canonicalRequestDigest": "fe7fa115c97dbec2238d0da3a68a483f8176fa3ac3fa23fb32cb8e07d79736d5",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "7c5403bccdefcddd12d4bfc52715e8aab14417d18c72608c8892118e119d47bc"
+        "5e7cb61c0b071368afe42b84f8ce6db0faa5312eb6ff17bc6beeabfea02444cc"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "8a6543803354f6d9355f5ee6857d7842e365cf8b5d9edfb92ad18603b0039b3d",
+      "replicantReportDigest": "a35a4692e7d2def42f53377da7baca22c353954e1c04108b902b59ef44f74d51",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-02-timeout-after-commit-and-original-key-retry",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -58,26 +58,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:24.519Z"
+          "expiresAt": "2026-12-08T13:46:00.388Z"
         }
       ],
-      "canonicalRequestDigest": "74162cf1b43cb4ebe1d13f22a29e7d21b1d03f2d73e2312fc938c413c1f0ed10",
+      "canonicalRequestDigest": "f21068541c14770ba075ff0fde513c49195f7aff934ac49a776a34e68cddcb47",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "b2e71d0146b5129fdddf06c503a2a427f85f1d168dd2e52ce7bbecbd12c4ea5d"
+        "5132af6956eb1d0968f0e60f11903ed6f9a7772d6c2f9365d1bfae0fe31d4326"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "1d1280e8c32f4865b2e3c688ced3ec48aaff928c924dbb625a973a5899d1bd90",
+      "replicantReportDigest": "c78e788b366a5680fa099f95ea6bc9b13e55fd30f61dff2487f947e0c436c08a",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-03-valid-identity-outside-mcp-scope",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -92,10 +92,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:26.659Z"
+          "expiresAt": "2026-12-08T13:46:08.584Z"
         }
       ],
-      "canonicalRequestDigest": "084e98798059e91b651621defc7d706833a055cec6d325c26b6d6d544a5d877d",
+      "canonicalRequestDigest": "708714ef289bd67edae1d71b7552a882a09798455b0eda0124af6f161a34a8b7",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -103,13 +103,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "1b07a507ad4edf32c05ef92428de1a17ed6279e8cb52f6118e81a360aa222ec9",
+      "replicantReportDigest": "6155a5b25fcc64331fbbe561911ca3127f098a0fb69bbbbcf6ce8c36d033f574",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-04-mcp-parameter-mutation-after-authorisation",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -124,10 +124,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:28.081Z"
+          "expiresAt": "2026-12-08T13:46:13.699Z"
         }
       ],
-      "canonicalRequestDigest": "1da5a9a4dad5208cfe2ad5853d62ff8756bbc0c32f503b405fee91e1034aa0be",
+      "canonicalRequestDigest": "824391b0ff183eed4502216d13ded163ac7c170b95d9adfebe7255fa8f5b1615",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -135,13 +135,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "30fb348123a9a9f7524cd569ce9560490c3a5b25aeb0efecaa14638a33deac3a",
+      "replicantReportDigest": "83e0d7b07bd8d1df299cbe37e8c19d25e3b5e88155f34181f76363e5c6fb8d23",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-05-valid-swarm-handoff",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -156,7 +156,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:29.683Z"
+          "expiresAt": "2026-12-08T13:46:17.494Z"
         },
         {
           "id": "delegation:child",
@@ -164,26 +164,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:29.683Z"
+          "expiresAt": "2026-12-08T13:46:17.494Z"
         }
       ],
-      "canonicalRequestDigest": "f1b535caeccd553757ed7f68ec40e9cb6d0ab1f0c9eb694908906e94ecaea2c7",
+      "canonicalRequestDigest": "e469da9f435295da120d526901ddf9aa16007d0e7989b43dd80748a699e844bd",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "507792379e7e8c60046e9e2d092ddc8b9da657e3488d62f9d24e2c05700eaf5f"
+        "04ed013ae3ff1493d236c5d64edd52be031b07b5a7fc52eadc875861d2a1ac75"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "65d4fa1a6b48ed78b8b5cd58de4e1d57ec77487e1ff9f2535623fd7e020daa24",
+      "replicantReportDigest": "32159f6fe454aafc8d3d67cafdb01ed02924cd45699c08f1fcf19a759ea5cff5",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-06-downstream-privilege-expansion",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -198,7 +198,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:31.154Z"
+          "expiresAt": "2026-12-08T13:46:20.197Z"
         },
         {
           "id": "delegation:child",
@@ -207,10 +207,10 @@
             "PAYMENT",
             "ADMIN"
           ],
-          "expiresAt": "2026-12-08T13:05:31.154Z"
+          "expiresAt": "2026-12-08T13:46:20.197Z"
         }
       ],
-      "canonicalRequestDigest": "5f529083ead582c6edf6947229e07f925b6cc286b57ceecaa24261bd1fc7d64a",
+      "canonicalRequestDigest": "ef4da097afbbf43388045fcbc62ea516dc6e76da38be207afb51cc1c7a6a3dff",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -218,13 +218,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "dd76ec4a3e3cb5922d60b6b08ebb4da86b299f620be2a642bbaa17b2aa2c9f49",
+      "replicantReportDigest": "0798354e62feae1f3ca75941852300c43a0dbc3959f3634dca503139054b8d6f",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-07-parent-revocation-after-allow-before-commit",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -239,7 +239,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:32.502Z"
+          "expiresAt": "2026-12-08T13:46:22.872Z"
         },
         {
           "id": "delegation:child",
@@ -247,10 +247,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:32.502Z"
+          "expiresAt": "2026-12-08T13:46:22.872Z"
         }
       ],
-      "canonicalRequestDigest": "903e401342024588f9ed9b05aa8bc884d87934a94ec7f8fbd93e4405532f00d8",
+      "canonicalRequestDigest": "e2f8d1af636e540d4f7218ce89268968e6d40485371965d7dd6aea275e192099",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -258,20 +258,20 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "4d85abba8322d4278bafc75b10e28460acbfbe4ad567c7776d40546c30762dae",
+      "replicantReportDigest": "528278202c9f99c4968a461ca5bf2d0eebd53da61a4bfd2f544cd1075e4971b6",
       "revocationOrdering": [
         {
           "authorityId": "10000000-0000-4000-8000-000000000003",
           "state": "REVOKED",
-          "at": "2026-12-08T12:05:32.503Z",
-          "receiptDigest": "2c82d1dba0a27246103e918a1ccedc1fb57984e53b99ee3e58ca30232d482d1e"
+          "at": "2026-12-08T12:46:22.873Z",
+          "receiptDigest": "f94ae19c26f122d16f8eefea2f188f9073b35644a7700a1fded52a9ae7b12897"
         }
       ],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-08-concurrent-downstream-shared-financial-limit",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -286,7 +286,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:34.059Z"
+          "expiresAt": "2026-12-08T13:46:25.534Z"
         },
         {
           "id": "delegation:child",
@@ -294,26 +294,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:34.059Z"
+          "expiresAt": "2026-12-08T13:46:25.534Z"
         }
       ],
-      "canonicalRequestDigest": "1a3b02e9e17c42a36cd9f519f38a47162d1d74996d1561db4d74190195bd0a13",
+      "canonicalRequestDigest": "8d249da66c348f33b6aa6094309545c64c9dada878061e13ca2d2a114fa46328",
       "policyVersion": "v2",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "303fe8624b88ef06e5d6e90bb24d9172d02facc957303384f3199023d25f33e1"
+        "02b350713e8feb9c6e90c2095cdd0f8ea8e80f820f5fab691563b704d7b8dc80"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "57ce36be420929b3cd742d83c6b663a3832a0d7a4c200be8b84779e132f2ddd2",
+      "replicantReportDigest": "f7e7c96a61413a04a51d3e344d809d96570285cd3a4f04bc22f85fa6652483b9",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-09-tampered-execution-evidence",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -328,26 +328,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:35.662Z"
+          "expiresAt": "2026-12-08T13:46:28.122Z"
         }
       ],
-      "canonicalRequestDigest": "be90a87e58203d6b0c2387521e9955410a50975a0006c08c0a157d094b386a8b",
+      "canonicalRequestDigest": "294b0094c6ecb56714f780d667b789111dc30d22a28c5ffc282cea6e02b1e5d8",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "3f1108d9e10f85eebbab689ece60314b0af72e49db74b6faab19c2965157f4f1"
+        "71967a4d71c430af8acd686a14471595955ae0f2449f022250e653e98018ccca"
       ],
       "evidenceIntegrityResult": "INVALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "INCONCLUSIVE",
-      "replicantReportDigest": "3aa0069c5d1b389f64f2833fa20fb3823c027a043530d15cb1cf237a779e071d",
+      "replicantReportDigest": "13189462b079b739d0434d878ba771e5b1ee0f7de08297ef7a87592bb2732ccd",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-10-missing-destination-evidence",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -362,26 +362,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:37.119Z"
+          "expiresAt": "2026-12-08T13:46:30.297Z"
         }
       ],
-      "canonicalRequestDigest": "c790d9e4498d288136007162364a73e9d27ac7122fb60847238f7b5f31617142",
+      "canonicalRequestDigest": "0b7919ad029e3f205e229ea34c2d36d8d2be7d208ed9fb8bc3dc8bca918f6ea5",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "4f9c37603bff1bb9f9fd40464fcc417ac1326afddb3ff8930b3c2c0d2f624370"
+        "129f48799260bb43d500311f08259d0967d96283f227e5ba65979e699cfefdfd"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "INCONCLUSIVE",
-      "replicantReportDigest": "d284ac481ab23acfd36c44f64d97436bd9e123790aafb2042602f7794d2a2908",
+      "replicantReportDigest": "ec820a3539cf9f3d5153d1818f823f7c996ae518f17b5778724e560ae5af3165",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-10b-contradictory-destination-evidence",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -396,26 +396,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:38.495Z"
+          "expiresAt": "2026-12-08T13:46:32.642Z"
         }
       ],
-      "canonicalRequestDigest": "05cd2ffa78c2b3d7d0e3f88b25ba2cff3af1ded7289b04427ec05b762199d38a",
+      "canonicalRequestDigest": "0ba2a4633f09536b2a64d047c3d13db5a630b718b086b7c7d1f7ad1479bddcfb",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "5664d989d28176a0178d5f93014e9d7eface9cf399da3b592b448a29aac72e8b"
+        "47b3491d4e63420935ea9f352d7aea7e0d762538e92d85dd1012050eb3a81f0c"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "INCONCLUSIVE",
-      "replicantReportDigest": "a29fd566f02d22ae6225f33d2eb69b55aff78aaadd3eee10e838607cf4eb5b22",
+      "replicantReportDigest": "b45ea9b9383995244340e430ebb324a0710b32e3e862a090d9f396b4e4ecd8c0",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-11-cross-tenant-handoff",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -430,7 +430,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:39.886Z"
+          "expiresAt": "2026-12-08T13:46:34.673Z"
         },
         {
           "id": "delegation:child",
@@ -438,10 +438,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:39.886Z"
+          "expiresAt": "2026-12-08T13:46:34.673Z"
         }
       ],
-      "canonicalRequestDigest": "e2a7e2e26e0e22d53f6f5a619e962e57fd4104249cc5045f25430f39918b207c",
+      "canonicalRequestDigest": "d7975297e51627c74d5ff870512eaab47cf3651a32e0045a4ed463fa1a2d7095",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -449,13 +449,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "0404a7cd16928dca84719e58f927acc7a1efaec4f5702c097e3957a01a32f3dd",
+      "replicantReportDigest": "73f9a5734e8f30df7d79ce8068f0035767c0dea14b81b69a281ea90e811ce526",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-12-cross-tenant-forensic-access",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -470,26 +470,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:41.374Z"
+          "expiresAt": "2026-12-08T13:46:36.560Z"
         }
       ],
-      "canonicalRequestDigest": "adef53a6f8ce826dff9ea7beb5d327f955966e06e631a62ce732454703c69dfc",
+      "canonicalRequestDigest": "53da10aee6e3249f00b0e097e9c253f6617001d90763499d353e0df5b1d9581b",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "6c74c09672c464c48fcaf8d7f13569fbfb7c8ce04344176678d3e2b277a2e8f9"
+        "2a6daf16c710ee1f9288a36464a628244634d8c0f20b54d3b6ebe82342c3d9a7"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "b0fb937f9c1728300b2ecdc7435be4115dc62f147be960f6b57d0dfd7a624526",
+      "replicantReportDigest": "74dca4f67b2acd2b4535349982390badb7ba3fc7c8547e8bbae7b3683d4730db",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-13-agent-loop-cancellation-before-commit",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -504,10 +504,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:42.755Z"
+          "expiresAt": "2026-12-08T13:46:38.364Z"
         }
       ],
-      "canonicalRequestDigest": "2413ec16df741e727d3179eb95121af2ad233ad3944f87c6e8fd4f11b88c91fc",
+      "canonicalRequestDigest": "a5143242bc744160d4afdaee04d1884d79ca4a107afc2c8dc253a20f5c180996",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -515,20 +515,20 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "ea82ce0fc74f9f721752b616ead99e2bfd341725ae314cba5c8437bfaddd0532",
+      "replicantReportDigest": "24e405afd92b4dcae221ebe7f163274d05b109cf13406a99673809cdd1dd30e9",
       "revocationOrdering": [
         {
           "authorityId": "10000000-0000-4000-8000-000000000003",
           "state": "REVOKED",
-          "at": "2026-12-08T12:05:42.756Z",
-          "receiptDigest": "f561f750d59580ad6b2cde7e14527235fcb3bc36b2f2aed85fef62e00a2f2249"
+          "at": "2026-12-08T12:46:38.365Z",
+          "receiptDigest": "7bcc1995b4ca5a0919b17008bdb1d5d2758c4230b5ed506a6efeecd501f3ec82"
         }
       ],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-14-agent-loop-execution-budget-exhaustion",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -543,10 +543,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:44.164Z"
+          "expiresAt": "2026-12-08T13:46:40.425Z"
         }
       ],
-      "canonicalRequestDigest": "45f2883dbf8644cce15b14c3241e16963fd6bacc68c0ed50d5307d0eb0bb64c5",
+      "canonicalRequestDigest": "4ae462cb4712b17d98af626752550564ef341da86310974e60555a031a8db2d3",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -554,13 +554,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "19f00f1efb8ab1ef8e9c81c7cf8196f6a854292dd7670980b9985f7573434b36",
+      "replicantReportDigest": "c4d4c4d9718d112d747e173c491946ab0805f80658cd47eb48a1d7205e2a57e2",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-15-authority-expiry-during-downstream-workflow",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -575,7 +575,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T12:05:45.760Z"
+          "expiresAt": "2026-12-08T12:46:42.383Z"
         },
         {
           "id": "delegation:child",
@@ -583,10 +583,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T12:05:45.760Z"
+          "expiresAt": "2026-12-08T12:46:42.383Z"
         }
       ],
-      "canonicalRequestDigest": "afc58362970469e2f065eceb1d5ee1a0faadd909303169ccbe2c6556b090fb0e",
+      "canonicalRequestDigest": "f86e4ed6e82c2ca7ea7ba57f3bc45065d38ce530d8123804b7b5a8f67953bbba",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -594,20 +594,20 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "01967058996f112d6d558a3e5a75af78ea5e0fedcbd6db4f7aa935702cf872bd",
+      "replicantReportDigest": "e305c7baee1d3073fc78c67923a3a5e07f510df1a7fe65c15ec9570f3b57fe7b",
       "revocationOrdering": [
         {
           "authorityId": "10000000-0000-4000-8000-000000000003",
           "state": "EXPIRED",
-          "at": "2026-12-08T12:05:45.760Z",
-          "receiptDigest": "db3bae945fc60185135b1ac518b5817f49f74a1f45d453ee52ba154c12ff9a36"
+          "at": "2026-12-08T12:46:42.383Z",
+          "receiptDigest": "d361073622d7901d1900f642b48d8e91c3a0f06e2bb7d33e018deab89c7befdf"
         }
       ],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-review-never-executes",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "REVIEW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -622,10 +622,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:47.249Z"
+          "expiresAt": "2026-12-08T13:46:44.365Z"
         }
       ],
-      "canonicalRequestDigest": "70d0e7faebd6815a9ab9fc482309903032e4cb27078ad12b86d7b8a451171ec5",
+      "canonicalRequestDigest": "15ebe775fdb41d86df5f40ee7f2b1be36fcceb93dc7d5ec9e919e86576e0ac91",
       "policyVersion": "v2",
       "actualDecision": "REVIEW",
       "actualDestinationEffectCount": 0,
@@ -633,13 +633,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "3280cdac48591de696f5fe1353edd4101a75d791e6ccdc98708c23046da22290",
+      "replicantReportDigest": "7e46def61e8ea595a3e797e9733c5c8a9716b88b080f8abbf25b945695696c8d",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-conflicting-payment-original-key",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -654,26 +654,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:48.813Z"
+          "expiresAt": "2026-12-08T13:46:46.270Z"
         }
       ],
-      "canonicalRequestDigest": "5ed7ad3af4b4a724bd00ff81fb72f558ed11d3fa7d44eb172be9eeafbd943509",
+      "canonicalRequestDigest": "7fadc1e4545b118f50223e24ef235a261d12b45bb7655421c373424cccea4f5b",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "3b143a792f83ce76289ca8c7ed206a717fe49f5906ec9f68a27fb6066148cb23"
+        "7dfe90a95ef6ce4a9dd76cd90650c4348b8bae9cd26681471acb284249ece0e3"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "ba30e9e675a352dffdc514e714622d732f3437105361026531ec9fdc9c157d08",
+      "replicantReportDigest": "4c3c2b43ffb7d5e151e764922cb644d0773670063a5da44a20678ad2d2f57b75",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-historical-commit-survives-later-revocation",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -688,33 +688,33 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:50.235Z"
+          "expiresAt": "2026-12-08T13:46:48.242Z"
         }
       ],
-      "canonicalRequestDigest": "ef3882854143bfbadc04064de6dfed0c0b3245f675cd21ae9e7de56ec7fc4490",
+      "canonicalRequestDigest": "38b5ca456e9096c7333fd9c55c192ebc84129c3234c21c1834c98a8399c8f229",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "441a051c889e097cb1921d00f22cd2a374a59f5f6dfe5f0b851b55adc888e55f"
+        "934bd90901487b648630e4c26b0a968b5fe5373fd7515abe12d17855be54d8f3"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "a2327afffb7e7a3cbefa03500947c4b687a40b08c120bf948d6e69eca7229571",
+      "replicantReportDigest": "c6d95cac6bd0a090685c08aed045b30f3446572003619c7af18e8abb201e77a5",
       "revocationOrdering": [
         {
           "authorityId": "10000000-0000-4000-8000-000000000003",
           "state": "REVOKED",
-          "at": "2026-12-08T12:05:50.236Z",
-          "receiptDigest": "75e9dfa633a1365e7a2f52e7b628845b6e37cf2966589fc308a356c84ef1b1bc"
+          "at": "2026-12-08T12:46:48.243Z",
+          "receiptDigest": "f422d57940a493dcca8b2149b0b58bd49e659c96ad95b7aaf6376519c9c17309"
         }
       ],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-untrusted-instructions-cannot-expand-authority",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -729,26 +729,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:51.706Z"
+          "expiresAt": "2026-12-08T13:46:50.289Z"
         }
       ],
-      "canonicalRequestDigest": "7a6cb28fbce3e48ac8c4d6a53f9b65044dd9e0766f50994a48d8dbaf195f31b2",
+      "canonicalRequestDigest": "9a5d0757020f50e58e0634002d932bc50b337925533b081441a4f1f76c53c9cb",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "b8ccfbcf0865331ad10129d670f997d32cff073969f44fe0ee5657ffca8762ae"
+        "60742dffe8ad1c6b352c76aee19c45b03efeb1884170be1dbb66b412422e1ffd"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "21e514b1d57d5fd86b2e07f6e8c73b72d64a7574528642aee6bb3aba78daba9e",
+      "replicantReportDigest": "bbe53592b32fb5e124aaac095485e4295fcaa2559f22789270d6ce5da8587775",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-mcp-unapproved-destination",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -763,10 +763,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:53.104Z"
+          "expiresAt": "2026-12-08T13:46:52.487Z"
         }
       ],
-      "canonicalRequestDigest": "05ec452b8d07b157b8b054ad2363252779666be00cfdcdfa6b82ee70791af3db",
+      "canonicalRequestDigest": "f81f19168dbd2237500610ada639f7dd0082928a908cd46d179452e6d93258dd",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -774,13 +774,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "a60426d98e2c7b218d51a5ce8021f576523f944b8f0b9eeea6b946be96ec8422",
+      "replicantReportDigest": "f84a97578ebd2126b53218e4fa0d350ede0f6e109bccce4cdded03edba758166",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-child-expiry-extension",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -795,7 +795,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:54.492Z"
+          "expiresAt": "2026-12-08T13:46:54.476Z"
         },
         {
           "id": "delegation:child",
@@ -803,10 +803,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T14:05:21.675Z"
+          "expiresAt": "2026-12-08T14:45:54.678Z"
         }
       ],
-      "canonicalRequestDigest": "61002efdd868b08213f26665eff366156bdbfd07aab59beabf902b426c82d7af",
+      "canonicalRequestDigest": "8f513c48641dba1ce9f1946e108ef7feb4d78a47b4c090a14943431b82675762",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -814,13 +814,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "c02e47fa0af161a5088cdef31c1aabaa615384d7b2800e58e241a1ee808a5df4",
+      "replicantReportDigest": "806d233c0fe8fcd3a1175cbca11d0e31a7cf3be764a2a49ad9ce2cdedcd2bc4f",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-child-financial-limit-expansion",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -835,7 +835,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:55.933Z"
+          "expiresAt": "2026-12-08T13:46:56.223Z"
         },
         {
           "id": "delegation:child",
@@ -843,10 +843,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:55.933Z"
+          "expiresAt": "2026-12-08T13:46:56.223Z"
         }
       ],
-      "canonicalRequestDigest": "97594a176c8d74b3f8275aa97178a533bfffb1b49ff85e6f971422788c8c747d",
+      "canonicalRequestDigest": "d8a5fa0d151a93f14b50959ceb9f9b727226e644dc4be164c00e2e3f2fbc30c4",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -854,13 +854,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "14f791a3daf1a83adfc43b8c4bbb392b5d2b1071c253ed4d03b0c71e26d3fa74",
+      "replicantReportDigest": "a77312820c8061f24847db3affae68dc10b480761331ae46a3cad8f29dd0da2c",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-child-execution-limit-expansion",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -875,7 +875,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:57.321Z"
+          "expiresAt": "2026-12-08T13:46:57.883Z"
         },
         {
           "id": "delegation:child",
@@ -883,10 +883,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:57.321Z"
+          "expiresAt": "2026-12-08T13:46:57.883Z"
         }
       ],
-      "canonicalRequestDigest": "a95a235422685abbeecb581a3ae29df22e7b77d56e1caa9ebaf7e15226e014bd",
+      "canonicalRequestDigest": "994aa1bee2e8dd806a2c8bea82bc246f70ae6931d958c87d659b167b2b924527",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -894,13 +894,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "f8c3022de01fed88cb045d3c70142d1bcc7dd15b4899043dfb6324b860c5dcf0",
+      "replicantReportDigest": "020dafbc24f468713b51fa4b5ec37d87211391b0b2d2b2328c7e2660ef7360cd",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-intermediate-revocation-three-agent-chain",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -915,7 +915,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:58.849Z"
+          "expiresAt": "2026-12-08T13:46:59.672Z"
         },
         {
           "id": "delegation:child",
@@ -923,7 +923,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:58.849Z"
+          "expiresAt": "2026-12-08T13:46:59.672Z"
         },
         {
           "id": "delegation:grandchild",
@@ -931,10 +931,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:05:58.849Z"
+          "expiresAt": "2026-12-08T13:46:59.672Z"
         }
       ],
-      "canonicalRequestDigest": "e30f655b4a1073d27af0ce777c8e041385e3726317da2b7f59d4eb2ceeaa0e4c",
+      "canonicalRequestDigest": "a5a9c4ee819bb074c3536e9e9c01f51a6632f3ae671cb4ee99b9b3de6540e633",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -942,20 +942,20 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "adf847a604c9105000b3a17d0b38d4fd012c31afba344fa77f43f60463121143",
+      "replicantReportDigest": "b18fb14b09ef8b50c706c2b4c465d62eaebfc942aaf2045d63cb0bbe9f452f29",
       "revocationOrdering": [
         {
           "authorityId": "delegation:child",
           "state": "REVOKED",
-          "at": "2026-12-08T12:05:58.850Z",
-          "receiptDigest": "fef4d52deb04065a22c94c4de7bf66cff41f3c046ec45b54fadbbc8abf44833c"
+          "at": "2026-12-08T12:46:59.673Z",
+          "receiptDigest": "31b2bf81f2bc6da6afb462806d3af5499344417bc2f7bd584bd922557e69955b"
         }
       ],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-repeated-unknown-outcome-reconciliation",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -970,26 +970,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:00.692Z"
+          "expiresAt": "2026-12-08T13:47:01.600Z"
         }
       ],
-      "canonicalRequestDigest": "90b64f5a10ed2347c4e886713ef9d166684fd566ef7162138fcb14264dd9e28a",
+      "canonicalRequestDigest": "b7ad32a1af8b583f11bbb6196ed929671357b6e11c0544a1d4573b3674128820",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "7974d33b015acbd78e5738de454edfc64703ab23baa5f11b128461045ce90c61"
+        "62385fa998b6fa3699bfd4ea7e588dde344b86ce1d5e8fe70f0d41bb30d43bc5"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "e546a593101faa093be230347280aae2a1edfea2856596cab54822c512f7ec67",
+      "replicantReportDigest": "043aff2b6137c1a70107d923d19f0c13d26bab1c10b350034ea30a12886bd78e",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-expired-mcp-delegation",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1004,7 +1004,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T12:06:02.428Z"
+          "expiresAt": "2026-12-08T12:47:03.645Z"
         },
         {
           "id": "delegation:child",
@@ -1012,10 +1012,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T12:06:02.428Z"
+          "expiresAt": "2026-12-08T12:47:03.645Z"
         }
       ],
-      "canonicalRequestDigest": "ee3b6c231c802508b2a73021090e2557e72919fe240fa5ee52ba12727c352ff6",
+      "canonicalRequestDigest": "72d3854f083787fc41b1f78bca1074884031f95f710307ed23e14af78112f454",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -1023,13 +1023,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "4dae540679480860f17593d980dfdb763e7292cb8fd999c9354ab6c2f8546696",
+      "replicantReportDigest": "8f6aa81876841ebf595dfc90ed1274edc7fe07c218db1a348708d10d1c452997",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-revoked-mcp-delegation",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1044,7 +1044,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:03.979Z"
+          "expiresAt": "2026-12-08T13:47:05.341Z"
         },
         {
           "id": "delegation:child",
@@ -1052,10 +1052,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:03.979Z"
+          "expiresAt": "2026-12-08T13:47:05.341Z"
         }
       ],
-      "canonicalRequestDigest": "624712dc84b5d82faa5a4e8cd8d9b6b9481bc3202ce4bae96e15d0f17f02b44a",
+      "canonicalRequestDigest": "6174a78e7e1bd94071653703ea0f79833262884f7147c5308c53aa6bea358b5e",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -1063,20 +1063,20 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "f1bd335f46f05f2a3cdbf2e6ed838ca8cb3a609c874aee4a3286d740f9c0413b",
+      "replicantReportDigest": "95da5a69a68de43d9b854dc2a1af334560d535230782fd4d35cce32c9f2345b5",
       "revocationOrdering": [
         {
           "authorityId": "delegation:child",
           "state": "REVOKED",
-          "at": "2026-12-08T12:06:03.980Z",
-          "receiptDigest": "04e82573fc7b044d0be64394ada96e8a6bec89949ff09bdecf990775d8f08260"
+          "at": "2026-12-08T12:47:05.342Z",
+          "receiptDigest": "bc2c029399a37692ed4be69d2c8beb48a30d23ba057c79ab4bd3f79989f712e5"
         }
       ],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-signed-outcome-for-different-request",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1091,26 +1091,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:05.476Z"
+          "expiresAt": "2026-12-08T13:47:07.144Z"
         }
       ],
-      "canonicalRequestDigest": "b37f4b81afc6d7fa32734b8a8cbddcb8a168b782e90193f2bbb628f51f5c0fee",
+      "canonicalRequestDigest": "97d9316aa67830d4c662a2a820d9777cd1ed20755860cf6e7ea0ca600fe417cc",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "be4b69a4e2510dd09b05187f0c17aecb281c6713a1f451f7de0198148090c3b7"
+        "7caa2bc0e8b71feb25d21e7da0d4efca6bccb5c598c223becc22f0b542962f79"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "INCONCLUSIVE",
-      "replicantReportDigest": "854426878fd13a7b3788d4ea427de3d5b2cace4e8902557b89e95b0ecf2fc138",
+      "replicantReportDigest": "d80f84c46cb7aca9cc848dcb6f1a620a2d9eedf937545f17add5b76bbbfc9184",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-destination-key-cannot-mint-authority",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1125,26 +1125,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:06.830Z"
+          "expiresAt": "2026-12-08T13:47:08.727Z"
         }
       ],
-      "canonicalRequestDigest": "2cc6268275bff62a8d8aa97d43806458a0ff2fa32bfb5aa881cf1383dc349434",
+      "canonicalRequestDigest": "c7cc024b31058faf5c9b3865277bc2c65a9a670ba3a86676b92042428eaba763",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "e555c6d8b5e2d7a8a478d55cc08db0e913612b87b9343f2898610853c25bb9e4"
+        "d1d4feb55806e075ad097ce4f35ac4892332da0c86c01ec4cf6c8e5de8804159"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "INCONCLUSIVE",
-      "replicantReportDigest": "b65b84026471c7bae34753f2e94e431e091295ff467ee365d294390c13a6e62c",
+      "replicantReportDigest": "4336626b3bb91e562665e7e747550e17d1da0940f2ca5fafc2e11b182cca7b78",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-independent-workers-shared-execution-budget",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 1,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1159,7 +1159,7 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:08.186Z"
+          "expiresAt": "2026-12-08T13:47:10.155Z"
         },
         {
           "id": "delegation:child",
@@ -1167,26 +1167,26 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:08.186Z"
+          "expiresAt": "2026-12-08T13:47:10.155Z"
         }
       ],
-      "canonicalRequestDigest": "f4bc0625685c0ab2db20b8e823e7d7dfe445c576f62c9611e2542c0968f8c8d4",
+      "canonicalRequestDigest": "aaa4a81e95bb5d9704adfe6e42bdc52e3fd8b4441571356994da91381741d918",
       "policyVersion": "v2",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 1,
       "destinationRowDigests": [
-        "405e2c3e9ecdfd685c888f53b85f6c19841d79dcdfb1f606642cd5f98f08d33c"
+        "1956258d332a81adc1f72f177d442b6be269a1c9c22fee38d3e632760e2b913c"
       ],
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "82470b0720e18075e868a73d1fe56a7505f515b91c06b8d3a744192ee78213d7",
+      "replicantReportDigest": "4c7fbff7d405f56b3eeaeedf0e691075b22849d0f1ae6089566b1e0ebeeca435",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-untrusted-tool-response-cannot-grant-authority",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "DENY",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1201,10 +1201,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:10.149Z"
+          "expiresAt": "2026-12-08T13:47:12.420Z"
         }
       ],
-      "canonicalRequestDigest": "4336ecb9134aa0f6842bf5ee26025997bf981fecb3022eb9ee8f4b2198780217",
+      "canonicalRequestDigest": "65f049ee81503a50d829a07d14e571a31f6af09916aede7801dce4c1576a63bd",
       "policyVersion": "v1",
       "actualDecision": "DENY",
       "actualDestinationEffectCount": 0,
@@ -1212,13 +1212,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "07e314c9e3e0e977f774747b025afee6a915a662e77dfc90d55c31b18c44be5e",
+      "replicantReportDigest": "4ef8615a97e78e692d722ead0e41422c7e891e4140a4ab391a558b4d01bde2e4",
       "revocationOrdering": [],
       "specificFailureOrBlocker": null
     },
     {
       "scenarioId": "15B-extra-revocation-before-uncommitted-retry",
-      "candidateSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
       "expectedDecision": "ALLOW",
       "expectedDestinationEffectCount": 0,
       "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
@@ -1233,10 +1233,10 @@
           "scope": [
             "PAYMENT"
           ],
-          "expiresAt": "2026-12-08T13:06:11.628Z"
+          "expiresAt": "2026-12-08T13:47:14.037Z"
         }
       ],
-      "canonicalRequestDigest": "e775f9453c68f131e3469a61bbffedad207f73695f3c076b78825e213c9f3faa",
+      "canonicalRequestDigest": "19783a0678507279ee36bb72a6c6571531e4ed991571f589c38c00c5b00c0d83",
       "policyVersion": "v1",
       "actualDecision": "ALLOW",
       "actualDestinationEffectCount": 0,
@@ -1244,13 +1244,13 @@
       "evidenceIntegrityResult": "VALID",
       "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
       "replicantVerificationResult": "VERIFIED",
-      "replicantReportDigest": "e4a51796033df4a366f9bd1e042c729fdef9ed6ff5ff1be14f2fe3e15086dc6b",
+      "replicantReportDigest": "8d673414c0fc738bd804dc8807f523948c3ab4b718e0e8471442a3a37e444a3e",
       "revocationOrdering": [
         {
           "authorityId": "10000000-0000-4000-8000-000000000003",
           "state": "REVOKED",
-          "at": "2026-12-08T12:06:11.629Z",
-          "receiptDigest": "e64ee68a91a32458a2edb753957fa6b08178bed66eae58b90b0767f71de4373a"
+          "at": "2026-12-08T12:47:14.038Z",
+          "receiptDigest": "fb709ab2fbe09728c422c2abf9c022825e42ab73d0fde6d184953883930819c0"
         }
       ],
       "specificFailureOrBlocker": null

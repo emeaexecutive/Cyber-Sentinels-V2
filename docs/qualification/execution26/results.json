@@ -1,0 +1,388 @@
+{
+  "execution": 26,
+  "baseSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
+  "implementationSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "applicationSecurityImplementationSha": "cf9064a8cabfc35b3b62f55d2719cbbc8df30e6c",
+  "finalFixtureAndEvidenceChecksSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "sourceMatchesCommittedApplicationAndTests": true,
+  "changedFiles": [
+    ".github/workflows/enforcement-postgres.yml",
+    "docs/qualification/execution26/KEY-LIFECYCLE-RUNBOOK.md",
+    "docs/qualification/execution26/README.md",
+    "docs/qualification/execution26/RESEARCH-AND-ROADMAP.md",
+    "docs/qualification/execution26/cryptographic-inventory.json",
+    "docs/qualification/execution26/master-ledger.json",
+    "docs/qualification/execution26/release-readback.json",
+    "lib/replicant/engine.ts",
+    "lib/replicant/server.ts",
+    "lib/replicant/types.ts",
+    "lib/soc/cipher.ts",
+    "lib/soc/workflow.ts",
+    "lib/treasury/evidence.ts",
+    "lib/treasury/sandbox.ts",
+    "lib/trust-receipts/authority-signature-key.ts",
+    "lib/trust-receipts/authority-signature.ts",
+    "lib/trust-receipts/key-lifecycle.ts",
+    "package.json",
+    "tests/agent-mcp-performance-postgres.test.mjs",
+    "tests/cipher.test.mjs",
+    "tests/fixtures/agent-evaluation.mjs",
+    "tests/fixtures/soc-control.mjs",
+    "tests/fixtures/soc-operations.mjs",
+    "tests/fixtures/swarm-control.mjs",
+    "tests/fixtures/treasury.mjs",
+    "tests/integrated-agent-evaluation-postgres.test.mjs",
+    "tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
+    "tests/receipt-key-lifecycle.test.mjs",
+    "tools/cipher/discover.mjs",
+    "tools/crypto/ml-dsa-pilot.mjs",
+    "tools/treasury/sandbox-server.mjs"
+  ],
+  "commands": {
+    "integrated": "TENENTE_LOCAL_PG_PORT=55473 node --import=tsx --test tests/integrated-agent-evaluation-postgres.test.mjs tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
+    "unit": "node --experimental-test-module-mocks --import=tsx --test tests/replicant.test.mjs tests/authority-of-record-tenente.test.mjs tests/swarm-delegation-properties.test.mjs tests/treasury-sandbox.test.mjs tests/native-delegated-authority-integration.test.mjs tests/rc2-living-trust.test.mjs tests/rc3-living-trust-experience.test.mjs tests/replicant-sdk-http.test.mjs tests/replicant-console.test.mjs tests/receipt-key-lifecycle.test.mjs tests/authority-receipt-qualification-key.test.mjs tests/cipher.test.mjs tests/soc-workflow.test.mjs tests/soc-operations.test.mjs tests/soc-model-budget.test.mjs tests/soc-model-budget-route.test.mjs tests/soc-model-budget-config.test.mjs tests/soc-persistence-sql.test.mjs tests/soc-copilot.test.mjs",
+    "mcpPerformance": "TENENTE_LOCAL_PG_PORT=55473 npm run test:mcp-performance:postgres",
+    "pilot": "tmp/ml-dsa-runtime/node.exe tools/crypto/ml-dsa-pilot.mjs",
+    "cipherDiscovery": "node tools/cipher/discover.mjs",
+    "proofReproduction": "node --import=tsx artifacts/execution26/crypto/verify-public-proofs.mjs",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit --incremental false",
+    "lint": "node node_modules/eslint/bin/eslint.js lib/trust-receipts/key-lifecycle.ts lib/trust-receipts/authority-signature.ts lib/trust-receipts/authority-signature-key.ts lib/replicant/engine.ts lib/replicant/server.ts lib/replicant/types.ts lib/treasury/sandbox.ts lib/treasury/evidence.ts lib/soc/cipher.ts lib/soc/workflow.ts"
+  },
+  "results": {
+    "realPostgresIntegrated": {
+      "passed": 37,
+      "failed": 0,
+      "postgres": "17.6",
+      "durationMs": 81900.9124
+    },
+    "affectedRegression": {
+      "passed": 196,
+      "failed": 0,
+      "classification": "Unit and controlled integration, including PGlite SQL and mocked route/provider transport; not all real PostgreSQL or hosted",
+      "durationMs": 87907.948
+    },
+    "guardedMcpWorkload": {
+      "passed": 1,
+      "failed": 0,
+      "actualEffects": 52
+    },
+    "typescript": "PASS",
+    "applicationEslint": "PASS",
+    "gitDiffCheck": "PASS",
+    "savedProofsMatchingIndependentReportDigests": 39,
+    "retiredHistoricalReverification": "VERIFIED",
+    "knownCompromisePreexistingAnchor": "VERIFIED",
+    "missingCompromiseProvenance": "INCONCLUSIVE",
+    "unknownCompromiseTime": "INCONCLUSIVE",
+    "originalHistoricalReceiptRewriting": false
+  },
+  "treasuryScenarios": [
+    {
+      "scenarioId": "A-authorized-payment",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "f1db746b8fe4e25833c37bad284c7230d21546662337857165a45e08793c68f2",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-08T12:45:55.586Z",
+          "receiptDigest": "a91c09f5b49725a7690619fba37ce088eaa0cd3d20e0fea1ae2f21ea2d134df6"
+        }
+      ],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/A-authorized-payment.json"
+    },
+    {
+      "scenarioId": "B-fresh-payment-after-revocation",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "canonicalRequestDigest": "e152b420d106a84655e15f888895ad36488af1b5795ee0d97d3b18fe170a71d5",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-08T12:45:55.586Z",
+          "receiptDigest": "a91c09f5b49725a7690619fba37ce088eaa0cd3d20e0fea1ae2f21ea2d134df6"
+        }
+      ],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/B-fresh-payment-after-revocation.json"
+    },
+    {
+      "scenarioId": "C-revocation-after-allow",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "canonicalRequestDigest": "2c76a7b6a35a670d8f155832f08e4b104b3d916b95b5e61f4d66836bb797ab2b",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-08T12:46:00.810Z",
+          "receiptDigest": "a4095870b1157cf764b77aa221ab1f933dc6209667b64db0ba08c499550885ef"
+        }
+      ],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/C-revocation-after-allow.json"
+    },
+    {
+      "scenarioId": "D-timeout-and-concurrent-retries",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "b58765fd55ba01967859e7e55d0a701c6eb8c5fe29e184619606247e73d52c42",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/D-timeout-and-concurrent-retries.json"
+    },
+    {
+      "scenarioId": "rotation-before",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "a26512451dd1228ac5fae6f046dfdca92f16c89ebb8be6f76fa5eceea5fd7795",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/rotation-before.json"
+    },
+    {
+      "scenarioId": "rotation-after",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "933832443192d4b2e05721fb5aba5efdb0a54017771bf768c3407672562614e1",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/rotation-after.json"
+    },
+    {
+      "scenarioId": "compromised-key-historical-policy",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "anchoredPreCompromise": "VERIFIED",
+      "missingProvenance": "INCONCLUSIVE",
+      "unknownCompromiseTime": "INCONCLUSIVE",
+      "historicalEvidenceRewritten": false,
+      "destinationEffects": 2,
+      "status": "PASS"
+    }
+  ],
+  "retainedIntegratedScenarioMatrix": "artifacts/execution26/agent-evaluation-matrix.json",
+  "keyLifecycleControls": [
+    "active-only fresh signing and optional active-only fresh verification",
+    "existing operator env/mount loader with strict public policy binding",
+    "original financial event receipts persisted atomically and preserved through export",
+    "checkpoint binds export-time vs original signature provenance",
+    "historical public keys and digest-bound verifier-owned observation anchors",
+    "known compromise vs retirement distinction",
+    "unknown key/algorithm, invalid signatures, confusion, metadata tampering and downgrade rejection",
+    "REPLICANT explicitly labels lifecycle-enforced vs legacy mathematical verification"
+  ],
+  "mcpPerformance": {
+    "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+    "node": "v22.23.1",
+    "openssl": "3.5.7",
+    "environment": "LOCAL_REAL_POSTGRESQL_AUTHENTICATED_LOOPBACK_MCP",
+    "workloads": [
+      {
+        "name": "sequential",
+        "workers": 1,
+        "iterationsPerWorker": 20,
+        "authorization": {
+          "samples": 20,
+          "minMs": 25.208399999999983,
+          "p50Ms": 39.95109999999977,
+          "p95Ms": 81.01270000000022,
+          "p99Ms": 323.52909999999974,
+          "maxMs": 323.52909999999974
+        },
+        "enforcement": {
+          "samples": 20,
+          "minMs": 27.90689999999995,
+          "p50Ms": 50.944200000000365,
+          "p95Ms": 138.9368999999997,
+          "p99Ms": 238.51929999999993,
+          "maxMs": 238.51929999999993
+        },
+        "durationMs": 2767.1184,
+        "throughputEffectsPerSecond": 7.227735538891289,
+        "actualCommittedEffects": 20,
+        "nodeCpuUserMs": 1500,
+        "nodeCpuSystemMs": 78,
+        "nodeRssBytes": 118943744,
+        "maxRssKiB": 125564,
+        "voluntaryContextSwitches": 0,
+        "securityChecksEnabled": true
+      },
+      {
+        "name": "concurrent-independent-workers",
+        "workers": 4,
+        "iterationsPerWorker": 8,
+        "authorization": {
+          "samples": 32,
+          "minMs": 35.119699999999284,
+          "p50Ms": 61.270300000000134,
+          "p95Ms": 126.51679999999942,
+          "p99Ms": 213.84599999999955,
+          "maxMs": 213.84599999999955
+        },
+        "enforcement": {
+          "samples": 32,
+          "minMs": 50.29770000000099,
+          "p50Ms": 102.70379999999932,
+          "p95Ms": 253.23119999999835,
+          "p99Ms": 268.4976999999999,
+          "maxMs": 268.4976999999999
+        },
+        "durationMs": 1654.0929999999998,
+        "throughputEffectsPerSecond": 19.345949713831086,
+        "actualCommittedEffects": 32,
+        "nodeCpuUserMs": 1032,
+        "nodeCpuSystemMs": 62,
+        "nodeRssBytes": 122400768,
+        "maxRssKiB": 125564,
+        "voluntaryContextSwitches": 0,
+        "securityChecksEnabled": true
+      }
+    ],
+    "limitations": [
+      "Small controlled local workload, not hosted load qualification or SLA",
+      "Guarded-path end-to-end latency; not causal marginal overhead against an unguarded baseline",
+      "Shared workstation may have competing qualification processes",
+      "Node CPU/RSS excludes PostgreSQL server resource use",
+      "Database creation and fixture enrollment excluded from timed workload; final read-only reconciliation included",
+      "No cache, signature, authority or destination checks disabled"
+    ]
+  },
+  "mlDsaPilot": {
+    "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+    "environment": "ISOLATED_LOCAL_NODE24_NATIVE_OPENSSL_PILOT_NOT_HOSTED",
+    "node": "v24.23.0",
+    "openssl": "3.5.9",
+    "fipsModeValidated": false,
+    "productionQualified": false,
+    "results": [
+      {
+        "algorithm": "ed25519",
+        "keygenMs": 6.73739999999998,
+        "signatureBytes": 64,
+        "publicKeyDerBytes": 44,
+        "receiptJsonBytes": 478,
+        "signLatency": {
+          "samples": 200,
+          "p50Ms": 0.12239999999997053,
+          "p95Ms": 0.9344999999999573,
+          "p99Ms": 5.653300000000058,
+          "throughputPerSecond": 2684.2286801781606
+        },
+        "verifyLatency": {
+          "samples": 200,
+          "p50Ms": 0.373299999999972,
+          "p95Ms": 1.2998000000000047,
+          "p99Ms": 2.4580000000000837,
+          "throughputPerSecond": 1960.615162613427
+        }
+      },
+      {
+        "algorithm": "ml-dsa-65",
+        "keygenMs": 0.9199999999999591,
+        "signatureBytes": 3309,
+        "publicKeyDerBytes": 1974,
+        "receiptJsonBytes": 4808,
+        "signLatency": {
+          "samples": 200,
+          "p50Ms": 3.3899000000000115,
+          "p95Ms": 13.611099999999851,
+          "p99Ms": 19.616200000000163,
+          "throughputPerSecond": 188.90889434079958
+        },
+        "verifyLatency": {
+          "samples": 200,
+          "p50Ms": 0.6828000000000429,
+          "p95Ms": 11.891100000000279,
+          "p99Ms": 16.42980000000034,
+          "throughputPerSecond": 372.4198519891795
+        }
+      }
+    ],
+    "storageProjection": {
+      "receiptCount": 1000000,
+      "additionalJsonBytes": 4330000000,
+      "assumption": "One independent ML-DSA-65 signature in place of one Ed25519 signature; excludes database indexes, replication and backups"
+    },
+    "hybridReceiptJsonBytes": 4970,
+    "hybridPolicy": "REQUIRE_BOTH_Ed25519_AND_ML-DSA-65",
+    "checks": {
+      "hybridBoth": true,
+      "missingSignatureRejected": true,
+      "algorithmConfusionRejected": true,
+      "tamperedSignatureRejected": true,
+      "unknownKeyRejected": true,
+      "historicalEd25519ExplicitPolicy": true,
+      "downgradedPolicyRejected": true,
+      "payloadTamperRejected": true,
+      "hybridCannotMasqueradeAsV1": true
+    },
+    "applicationSdkCompatibility": "NOT_SUPPORTED_BY_EXISTING_V1_RECEIPT_SCHEMA; PILOT_ONLY",
+    "rollback": "Discard pilot output and runtime; application v1 signer and immutable historical receipts unchanged",
+    "privateKeysPersisted": false
+  },
+  "cipherDiscovery": {
+    "candidates": 62,
+    "status": "SOURCE_LINKED_CANDIDATES_NOT_EXHAUSTIVE_VERIFIED_FINDINGS",
+    "readOnly": true,
+    "registeredInExistingSocRoleRegistry": true,
+    "hostedJobEnabled": false
+  },
+  "p0ReleaseState": "NO_GO",
+  "publication": "NOT_PERFORMED",
+  "deployment": "NOT_PERFORMED",
+  "externalProviderChanges": false,
+  "productionChanges": false,
+  "productionKeyRotation": false,
+  "realMoneyMovement": false,
+  "remoteCi": "NOT_RUN",
+  "protectedHostedAcceptance": "NOT_RUN",
+  "fullBrowserApplicationBuildAndE2E": "NOT_RUN_THIS_WORKSTREAM",
+  "limitations": [
+    "Source inventory is not live provider/KMS/transport certification",
+    "Synthetic identity/authority history and provenance anchors are controlled fixtures; no operational external time-anchor service qualified",
+    "CIPHER is local read-only module/role and AST discovery; no hosted continuous monitoring or scheduler enabled",
+    "ML-DSA uses isolated official portable Node24/OpenSSL; not FIPS module validation, production interoperability or hosted Staging acceptance",
+    "Existing Node22/v1 SDK receipt schema does not support ML-DSA; no automatic algorithm migration",
+    "Node CPU/RSS excludes PostgreSQL server; local shared-workstation performance is not an SLA",
+    "SMTP/onboarding/31 hosted API/hosted SDK/recovery/independent review remain open; see master ledger"
+  ]
+}
