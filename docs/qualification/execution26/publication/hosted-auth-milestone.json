@@ -1,0 +1,59 @@
+{
+  "execution": 26,
+  "date": "2026-12-08",
+  "project": "agpyhygpfmppjkxwcpac",
+  "productionChanged": false,
+  "privateValuesIncluded": false,
+  "founderReport": {
+    "registrationMadrid": "14:30",
+    "turnstile": "SUCCESS",
+    "confirmationMadrid": "14:35",
+    "redirect": "/access-pending"
+  },
+  "authDatabase": {
+    "matchingAccounts": 1,
+    "emailConfirmed": true,
+    "createdUtc": "2026-12-08T13:29:53.532844Z",
+    "confirmationSentUtc": "2026-12-08T13:29:53.674145Z",
+    "lastSignInUtc": "2026-12-08T13:34:34.051765Z",
+    "applicationApproval": "PENDING",
+    "approvalTimestampPresent": false
+  },
+  "deliveredConfirmation": {
+    "subject": "Confirm your email address",
+    "sender": "noreply@auth-staging.cybersentinels.com",
+    "dateUtc": "2026-12-08T13:29:54Z",
+    "spf": "PASS",
+    "dkim": "PASS",
+    "tlsObserved": true,
+    "evidence": "Read-only inbox headers; confirmation URL and body excluded",
+    "resendDashboardEvent": "NOT_RETRIEVED",
+    "smtpOperationalConclusion": "Known saved Resend route plus actual Supabase confirmation delivery demonstrates functional sending; no separate SMTP protocol transcript captured"
+  },
+  "authLogCorrelation": {
+    "windowUtc": [
+      "2026-12-08T13:29:00Z",
+      "2026-12-08T13:35:00Z"
+    ],
+    "rows": 17,
+    "registrationWindowPost": {
+      "timestampUtc": "2026-12-08T13:29:54Z",
+      "status": 200,
+      "requestId": "01a255d8-a9bb-764f-bf13-2a246289e461"
+    },
+    "confirmationWindowRedirect": {
+      "timestampUtc": "2026-12-08T13:34:32Z",
+      "status": 303,
+      "requestId": "01a255dc-ef81-7f67-9c21-6b5852b24efd"
+    },
+    "limitation": "Provider path attributes are /; timestamps and status correlate but do not independently label signup versus verification endpoints. No raw messages, tokens or IPs retained."
+  },
+  "nextGate": {
+    "route": "https://cyber-sentinels-pr58-acceptance.vercel.app/admin/access-approvals",
+    "authorizedAdminRequired": true,
+    "selfApprovalForbidden": true
+  },
+  "hostedApiOperationsCompleted": 0,
+  "internalSdkHosted": "NOT_RUN",
+  "externalSdkHosted": "NOT_RUN"
+}
