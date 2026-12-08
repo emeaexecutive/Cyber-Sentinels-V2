@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StagingAdminOverview } from "@/components/staging-admin-overview";
 import { AdminVerificationActions } from "@/components/admin-verification-actions";
 import { PrivateBetaBadge, PrivateBetaNotice } from "@/components/private-beta";
 import { checkAdminAccess, requireAdminPageAccess } from "@/lib/auth/isAdmin";
@@ -714,6 +715,7 @@ export default async function BackOfficePage({
     path: "/back-office",
     denied: params?.denied === "1",
   });
+  if (process.env.QUALIFICATION_SCOPED_APPLICATION === "true") return <StagingAdminOverview />;
   const supabase = createServiceRoleClient();
   const aiDraftMessage =
     params?.ai_draft === "missing_openai_key"

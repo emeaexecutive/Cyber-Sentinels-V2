@@ -83,7 +83,14 @@ export function waitForTurnstileApi({
 function turnstileErrorMessage(errorCode?: string | number, locale: "en" | "es" = "en") {
   const code = String(errorCode ?? "");
   if (["110100", "110110", "400020", "400070"].includes(code)) {
-    return locale === "es" ? "La comprobación de seguridad no está configurada correctamente. Contacta con soporte." : "The security check is not configured correctly. Please contact support.";
+    // These are public widget-initialization errors, before any Auth request.
+    // Preserve only known numeric codes; never display arbitrary provider text.
+    const reason = code === "110110"
+      ? (locale === "es" ? "La clave pública de la comprobación de seguridad no existe." : "The security check's public site key was not found.")
+      : code === "400070"
+        ? (locale === "es" ? "La clave pública de la comprobación de seguridad está deshabilitada." : "The security check's public site key is disabled.")
+        : (locale === "es" ? "La clave pública de la comprobación de seguridad no es válida." : "The security check's public site key is invalid.");
+    return `${reason} Cloudflare ${code}. ${locale === "es" ? "Contacta con soporte." : "Please contact support."}`;
   }
   if (code === "110200") {
     return locale === "es" ? "Este sitio no está autorizado para usar la comprobación de seguridad. Contacta con soporte." : "The security check is not authorised for this site. Please contact support.";
@@ -113,6 +120,12 @@ export function createTurnstileOptions(input: {
       input.onToken(token);
     },
     "error-callback": (errorCode) => {
+      const code = String(errorCode ?? "");
+      // Returning true suppresses Cloudflare's own logging. Report only its
+      // documented numeric code, never token values or arbitrary provider text.
+      console.warn("Turnstile widget initialization failed.", {
+        code: /^\d{6}$/.test(code) ? code : "unknown",
+      });
       input.onToken("");
       input.onError(turnstileErrorMessage(errorCode, input.locale));
       return true;

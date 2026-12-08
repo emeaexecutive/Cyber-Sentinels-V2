@@ -8,7 +8,7 @@ export { authChallengeActions } from "./login-experience";
 export type { ProtectedAuthOperation } from "./login-experience";
 
 type Input = { operation: ProtectedAuthOperation; email: string; password: string; redirectTo: string; captchaToken?: string };
-type Result = { error: { code?: string; message: string; status?: number } | null; data?: { session?: unknown } };
+type Result = { error: { code?: string; message: string; status?: number } | null; data?: { session?: unknown }; providerAttemptCount?: number | null };
 const maxAuthRequestBytes = 16 * 1024;
 
 // Production executes after local Siteverify; strictly scoped qualification sends
@@ -67,12 +67,18 @@ export function createProtectedAuthHandler(execute: (input: Input) => Promise<Re
     }
     try {
       const result = await execute({ operation, email, password, redirectTo: new URL("/auth/callback", origin).toString(), ...(publicCaptcha ? { captchaToken: token } : {}) });
-      console.info("Protected auth request completed.", { correlationId, operation, stage: publicCaptcha ? "native_captcha_auth" : "auth", status: result.error ? 400 : 200, providerCode: result.error ? getAuthErrorCode(result.error) : null, providerStatus: result.error ? getAuthErrorStatus(result.error) : null });
-      if (result.error) return reply({ error: { code: result.error.code, message: "Authentication could not be completed. Check your details or try again later." } }, 400);
+      const providerCode = result.error ? getAuthErrorCode(result.error) : null;
+      const providerStatus = result.error ? getAuthErrorStatus(result.error) : null;
+      const providerAttemptCount = Number.isInteger(result.providerAttemptCount) && (result.providerAttemptCount ?? 0) > 0 && (result.providerAttemptCount ?? 0) < 1000 ? result.providerAttemptCount : null;
+      const uncertain = providerCode === "request_timeout" || (publicCaptcha && providerCode === "captcha_failed" && (providerAttemptCount ?? 0) > 1);
+      const unavailable = uncertain || (providerStatus ?? 0) >= 500;
+      const status = result.error ? (unavailable ? 503 : 400) : 200;
+      console.info("Protected auth request completed.", { correlationId, operation, stage: publicCaptcha ? "native_captcha_auth" : "auth", status, providerCode, providerStatus, providerAttemptCount });
+      if (result.error) return reply({ error: { code: uncertain ? "auth_outcome_unknown" : unavailable ? "auth_service_unavailable" : providerCode, message: "Authentication could not be completed." } }, status);
       return reply({ error: null, data: { session: result.data?.session ?? null } }, 200);
     } catch {
       console.info("Protected auth request completed.", { correlationId, operation, stage: publicCaptcha ? "native_captcha_auth" : "auth", status: 503, reason: "AUTH_TRANSPORT_UNAVAILABLE" });
-      return reply({ error: { message: "Authentication is temporarily unavailable." } }, 503);
+      return reply({ error: { code: "auth_outcome_unknown", message: "Authentication is temporarily unavailable." } }, 503);
     }
   };
 }

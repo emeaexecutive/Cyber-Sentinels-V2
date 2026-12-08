@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import {writeAuthCookieChunks} from '../lib/supabase/auth-cookie-chunks.ts';
+import {singleAttemptAuthFetch} from '../lib/auth/protected-auth-transport.ts';
 import {NextResponse} from 'next/server.js';
 import * as recovery from '../lib/auth/password-recovery.ts';
 import * as protection from '../lib/bot-protection.ts';
@@ -32,8 +33,8 @@ test('normal public Auth receives unconsumed token for all operations; only actu
 test('strict scoped client uses public key and normal SSR cookies without invoking service credentials',async()=>{
  const restore=setEnv();try{
   let capture;const jar={getAll:()=>[{name:'existing-cookie',value:'value'}],set:(...args)=>capture.cookie=args};
-  const {createProtectedAuthClient}=load('lib/supabase/protected-auth.ts',{'./auth-cookie-chunks':{writeAuthCookieChunks},'server-only':{},'@supabase/ssr':{createServerClient:(url,key,options)=>{capture={url,key,options};return {auth:{}};}},'next/headers':{cookies:async()=>jar},'@/lib/env.server':{getServiceRoleEnv:()=>assert.fail('admin credential forbidden')},'@/lib/env':{getPublicSupabaseEnv:()=>({supabaseUrl:env.NEXT_PUBLIC_SUPABASE_URL,supabaseAnonKey:'public-anon-key'})},'../qualification/scoped-application-client':{scopedApplicationBinding}});
-  await createProtectedAuthClient();assert.equal(capture.key,'public-anon-key');assert.equal(capture.url,env.NEXT_PUBLIC_SUPABASE_URL);assert.deepEqual(capture.options.cookies.getAll(),jar.getAll());capture.options.cookies.setAll([{name:'auth-cookie',value:'actual-session',options:{httpOnly:true}}]);assert.equal(capture.cookie[0],'auth-cookie');
+  const {createProtectedAuthClient}=load('lib/supabase/protected-auth.ts',{'./auth-cookie-chunks':{writeAuthCookieChunks},'../auth/protected-auth-transport':{singleAttemptAuthFetch},'server-only':{},'@supabase/ssr':{createServerClient:(url,key,options)=>{capture={url,key,options};return {auth:{}};}},'next/headers':{cookies:async()=>jar},'@/lib/env.server':{getServiceRoleEnv:()=>assert.fail('admin credential forbidden')},'@/lib/env':{getPublicSupabaseEnv:()=>({supabaseUrl:env.NEXT_PUBLIC_SUPABASE_URL,supabaseAnonKey:'public-anon-key'})},'../qualification/scoped-application-client':{scopedApplicationBinding}});
+  await createProtectedAuthClient({onResponse:()=>{}});assert.equal(typeof capture.options.global.fetch,'function');assert.equal(capture.key,'public-anon-key');assert.equal(capture.url,env.NEXT_PUBLIC_SUPABASE_URL);assert.deepEqual(capture.options.cookies.getAll(),jar.getAll());capture.options.cookies.setAll([{name:'auth-cookie',value:'actual-session',options:{httpOnly:true}}]);assert.equal(capture.cookie[0],'auth-cookie');
   process.env.SUPABASE_SERVICE_ROLE_KEY='forbidden';await assert.rejects(createProtectedAuthClient(),/BINDING_DENIED/);
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;delete process.env.QUALIFICATION_SCOPED_APPLICATION;
   await assert.rejects(createProtectedAuthClient(),/SCOPED_APPLICATION_REQUIRED/);
@@ -71,4 +72,33 @@ test('scoped password recovery forwards one-use CAPTCHA to actual public Auth ca
   error={code:'captcha_failed'};assert.equal((await POST(request())).status,502);assert.equal((await POST(request(''))).status,400);assert.equal(calls.length,2);
   process.env.QUALIFICATION_OWNER_ID='invalid';assert.equal((await POST(request())).status,503);assert.equal(calls.length,2);
  }finally{restore();}
+});
+
+
+test('provider replay after timeout is an uncertain outcome, never an automatic second signup', async () => {
+ const restore=setEnv(), oldInfo=console.info, logs=[]; console.info=(...args)=>logs.push(args);
+ try {
+  for(const [providerAttemptCount, code, status, expectedCode] of [[2,'captcha_failed',400,'auth_outcome_unknown'],[null,'request_timeout',504,'auth_outcome_unknown'],[1,'unexpected_failure',500,'auth_service_unavailable']]) {
+   let calls=0;
+   const POST=createProtectedAuthHandler(async()=>{calls++;return {error:{code,status,message:'private SMTP response'},providerAttemptCount};});
+   const request=new Request(env.CYBER_SENTINELS_PUBLIC_ORIGIN+'/api/auth/submit',{method:'POST',headers:{origin:env.CYBER_SENTINELS_PUBLIC_ORIGIN,'content-type':'application/json','x-vercel-forwarded-for':'198.51.100.198'},body:JSON.stringify({operation:'signup',email:'synthetic@example.test',password:'Synthetic-Password-123!',turnstileToken:'single-use-token'})});
+   const response=await POST(request), body=await response.json();
+   assert.equal(response.status,503); assert.equal(body.error.code,expectedCode); assert.equal(calls,1);
+   assert.equal(JSON.stringify(body).includes('SMTP'),false);
+  }
+  assert.ok(logs.some(([,entry])=>entry.providerCode==='captcha_failed'&&entry.providerAttemptCount===2));
+ } finally {restore();console.info=oldInfo;}
+});
+
+test('Auth transport observes bounded gateway count and never retries an error response or thrown fetch', async () => {
+ for(const value of ['2',null,'0','9999','private-response']) {
+  let calls=0,diagnostics;
+  const request=new Request('https://example.test/auth/v1/signup',{method:'POST',body:'synthetic'});
+  const fetcher=singleAttemptAuthFetch(d=>{diagnostics=d;},async(input)=>{calls++;assert.equal(input,request);return new Response('{}',{status:504,headers:value?{'x-envoy-attempt-count':value}:{}});});
+  assert.equal((await fetcher(request)).status,504);assert.equal(calls,1);
+  assert.equal(diagnostics.providerAttemptCount,value==='2'?2:null);
+ }
+ let calls=0;
+ await assert.rejects(singleAttemptAuthFetch(()=>assert.fail(),async()=>{calls++;throw new Error('transport failed');})('https://example.test'),/transport failed/);
+ assert.equal(calls,1);
 });
