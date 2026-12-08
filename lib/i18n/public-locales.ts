@@ -12,6 +12,7 @@ export type PublicLocale = keyof typeof publicLocales;
 type CanonicalPublicPath = (typeof canonicalPublicRoutes)[number];
 
 const publishedSpanishPages: Readonly<Partial<Record<CanonicalPublicPath, `/es${string}`>>> = {
+  "/cipher": "/es/cipher",
   "/tenente-swarm": "/es/tenente-swarm",
   "/tenente-swarm/torch-code": "/es/tenente-swarm/torch-code",
   "/tenente-swarm/river-crossing": "/es/tenente-swarm/river-crossing",

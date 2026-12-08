@@ -19,6 +19,7 @@ export type RouteSurfaceManifestEntry = RouteVisibilityRecord & {
 };
 
 export const routeSurfaceManifest: RouteSurfaceManifestEntry[] = [
+  { route: "/cipher", visibility: "public", family: "public", indexable: true, reason: "Internal read-only CIPHER role and current qualification scope." },
   { route: "/", visibility: "public", family: "public", indexable: true, reason: "Canonical public homepage." },
   { route: "/platform", visibility: "public", family: "public", indexable: true, reason: "Primary product platform narrative." },
   { route: "/platform/kya", visibility: "public", family: "public", indexable: true, reason: "Developing KYA identity and delegated authority narrative." },
@@ -43,6 +44,7 @@ export const routeSurfaceManifest: RouteSurfaceManifestEntry[] = [
 ];
 
 export const canonicalPublicRoutes = [
+  "/cipher",
   "/tenente-swarm",
   "/tenente-swarm/torch-code",
   "/tenente-swarm/river-crossing",

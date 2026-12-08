@@ -1,0 +1,27 @@
+{
+  "assets": [
+    {
+      "sourceFilename": "Cipher_ Cryptographic Security Intelligence.png",
+      "webAsset": "public/brand/cipher-security-intelligence.png",
+      "sha256": "dd614d3edc6e015d164fad42a83a2844fe909cb14c7a1bf30b5f13adcfd93ef3",
+      "width": 1254,
+      "height": 1254,
+      "transformation": "NONE: original approved PNG copied byte-for-byte; responsive delivery by Next Image",
+      "productionQualified": false
+    },
+    {
+      "sourceFilename": "Cyber Sentinels_ Cipher Security HUD.png",
+      "webAsset": "public/brand/cipher-security-hud.png",
+      "sha256": "6cd5a5f44ac92a7f951b23b6b8a366262efce8620454ba930ea32ac53d2e661f",
+      "width": 1536,
+      "height": 1024,
+      "transformation": "NONE: original approved PNG copied byte-for-byte; responsive delivery by Next Image",
+      "productionQualified": false
+    }
+  ],
+  "existingKyaTenenteReplicantGraphics": "PRESERVED_UNCHANGED",
+  "altTextLocales": [
+    "en",
+    "es"
+  ]
+}

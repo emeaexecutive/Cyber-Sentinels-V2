@@ -4,28 +4,27 @@
   "baseSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
   "sourceContinuity": "Extends master Execution26; prior evidence retained; no Execution27 or completed-execution reruns.",
   "productionDecision": "NO_GO",
-  "publication": "NOT_PERFORMED",
+  "publication": "PUBLISHED_DRAFT_PR151_REMOTE_CI_PASS_PR152_PRESENTATION_CI_PENDING",
   "externalProviderChanges": "NONE",
   "privateValuesIncluded": false,
   "requirements": [
     {
       "requirementId": "P0-SMTP",
       "priority": "P0",
-      "status": "BLOCKED_PROVIDER_FUNCTIONAL_VERIFICATION",
+      "status": "PASS_ACTUAL_CONFIRMATION_EMAIL_DELIVERY",
       "evidence": [
-        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-resend-smtp-acceptance.json",
-        "Supabase support SU-584240; Dec8 Gmail search found only existing acknowledgements and founder follow-up"
+        "publication/hosted-auth-milestone.json"
       ],
-      "remaining": "Obtain provider-supported saved-credential functional test and actual authorized inbox delivery. Readback-secret probes do not establish entered-key validity; do not repeat them."
+      "remaining": "Closed by normal founder registration and actual confirmation email delivery; no credential investigation required absent regression. Independent Resend dashboard event not retrieved."
     },
     {
       "requirementId": "P0-ONBOARDING",
       "priority": "P0",
-      "status": "BLOCKED_ON_SMTP",
+      "status": "REGISTRATION_EMAIL_CONFIRMATION_PASS_OWNER_APPROVAL_PENDING",
       "evidence": [
-        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+        "publication/hosted-auth-milestone.json"
       ],
-      "remaining": "Normal registration, email confirmation, owner approval and authenticated login after actual email delivery. No new registration attempt performed."
+      "remaining": "Existing authorized administrator must approve through /admin/access-approvals with a reason; no self approval. Then qualify Enterprise Workspace and hosted authenticated journeys."
     },
     {
       "requirementId": "P0-API31",
@@ -686,11 +685,10 @@
   ],
   "pullRequestSnapshotQualification": "RETAINED_DECEMBER_5_SOURCE; not asserted current; no closure/merge claimed",
   "blockedHostedPrerequisites": [
-    "Functional saved-config SMTP test and actual authorized delivery",
-    "Authenticated owner-approved Staging customer",
-    "Fresh recovery secure access",
-    "Required independent human review",
-    "Separate publication/deployment authorization"
+    "Legitimate owner approval and authorized customer session",
+    "Exact hosted deployment/backend isolation and approved synthetic fixtures for 31 API operations",
+    "Fresh encrypted recovery capture and isolated restore",
+    "Independent human review; no human approval recorded"
   ],
   "nextExecutableLocalWork": [],
   "previousQualification": {
@@ -735,5 +733,17 @@
   "finalResults": "results.json",
   "sourceMatchesCommittedApplicationAndTests": true,
   "localMilestoneComplete": true,
-  "masterExecutionComplete": false
+  "masterExecutionComplete": false,
+  "publicationReceipts": {
+    "integration": {
+      "pr": 151,
+      "sha": "450fec02ea6123b1a86c28c8cf6be9793a1e535c",
+      "remoteWorkflowsPassed": 6
+    },
+    "presentation": {
+      "pr": 152,
+      "status": "RC3_DESTINATION_ASSERTION_UPDATED_32_FOCUSED_TESTS_PASS_REMOTE_PENDING"
+    }
+  },
+  "latestMilestone": "Normal hosted registration, email delivery and confirmation passed 2026-12-08; owner approval remains PENDING."
 }

@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: CIPHER en page preserves honest role, assets and localized destinations
+ok 1 - CIPHER en page preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 477.3565
+  type: 'test'
+  ...
+# Subtest: CIPHER en homepage preserves honest role, assets and localized destinations
+ok 2 - CIPHER en homepage preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 257.096
+  type: 'test'
+  ...
+# Subtest: CIPHER es page preserves honest role, assets and localized destinations
+ok 3 - CIPHER es page preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 144.3349
+  type: 'test'
+  ...
+# Subtest: CIPHER es homepage preserves honest role, assets and localized destinations
+ok 4 - CIPHER es homepage preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 182.3412
+  type: 'test'
+  ...
+# Subtest: CIPHER reuses SI/SOC read-only role and existing identity/authority proofs without write ports
+ok 5 - CIPHER reuses SI/SOC read-only role and existing identity/authority proofs without write ports
+  ---
+  duration_ms: 32.9426
+  type: 'test'
+  ...
+# Subtest: CIPHER denies foreign tenant
+ok 6 - CIPHER denies foreign tenant
+  ---
+  duration_ms: 2.8805
+  type: 'test'
+  ...
+# Subtest: CIPHER denies foreign inventory
+ok 7 - CIPHER denies foreign inventory
+  ---
+  duration_ms: 1.6144
+  type: 'test'
+  ...
+# Subtest: CIPHER denies revoked parent
+ok 8 - CIPHER denies revoked parent
+  ---
+  duration_ms: 2.4506
+  type: 'test'
+  ...
+# Subtest: CIPHER denies expired authority
+ok 9 - CIPHER denies expired authority
+  ---
+  duration_ms: 2.5435
+  type: 'test'
+  ...
+# Subtest: CIPHER denies unauthorized mutation tool
+ok 10 - CIPHER denies unauthorized mutation tool
+  ---
+  duration_ms: 1.5332
+  type: 'test'
+  ...
+# Subtest: CIPHER denies untrusted description
+ok 11 - CIPHER denies untrusted description
+  ---
+  duration_ms: 1.0043
+  type: 'test'
+  ...
+# Subtest: CIPHER denies forged agent proof
+ok 12 - CIPHER denies forged agent proof
+  ---
+  duration_ms: 1.2652
+  type: 'test'
+  ...
+# Subtest: CIPHER denies wrong principal
+ok 13 - CIPHER denies wrong principal
+  ---
+  duration_ms: 3.8981
+  type: 'test'
+  ...
+# Subtest: CIPHER denies caller-supplied key
+ok 14 - CIPHER denies caller-supplied key
+  ---
+  duration_ms: 3.4184
+  type: 'test'
+  ...
+# Subtest: properly signed untrusted advisory instructions cannot grant mutation authority
+ok 15 - properly signed untrusted advisory instructions cannot grant mutation authority
+  ---
+  duration_ms: 3.2413
+  type: 'test'
+  ...
+# Subtest: signed advisory rejects untrusted source www.nist.gov.attacker.invalid
+ok 16 - signed advisory rejects untrusted source www.nist.gov.attacker.invalid
+  ---
+  duration_ms: 2.6403
+  type: 'test'
+  ...
+# Subtest: signed advisory rejects untrusted source www.nist.gov
+ok 17 - signed advisory rejects untrusted source www.nist.gov
+  ---
+  duration_ms: 2.5094
+  type: 'test'
+  ...
+# Subtest: signed advisory rejects untrusted source www.nist.gov
+ok 18 - signed advisory rejects untrusted source www.nist.gov
+  ---
+  duration_ms: 2.5498
+  type: 'test'
+  ...
+# Subtest: KYA homepage en stays conceptual and has localized working destinations
+ok 19 - KYA homepage en stays conceptual and has localized working destinations
+  ---
+  duration_ms: 567.7095
+  type: 'test'
+  ...
+# Subtest: KYA landing en stays conceptual and has localized working destinations
+ok 20 - KYA landing en stays conceptual and has localized working destinations
+  ---
+  duration_ms: 163.331
+  type: 'test'
+  ...
+# Subtest: KYA homepage es stays conceptual and has localized working destinations
+ok 21 - KYA homepage es stays conceptual and has localized working destinations
+  ---
+  duration_ms: 234.9438
+  type: 'test'
+  ...
+# Subtest: KYA landing es stays conceptual and has localized working destinations
+ok 22 - KYA landing es stays conceptual and has localized working destinations
+  ---
+  duration_ms: 102.0874
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4466.8805
