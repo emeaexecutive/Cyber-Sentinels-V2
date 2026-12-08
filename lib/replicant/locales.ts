@@ -24,6 +24,6 @@ export const findingMessages: Record<string, { en: string; es: string }> = {
   RECORDED_DECISION_CONTRADICTS_VERIFIED_FACTS: { en: "The recorded decision conflicts with the verified historical facts.", es: "La decisión registrada contradice los hechos históricos verificados." },
 };
 export const evidenceLabels = {
-  en: { IDENTITY: "Identity", AUTHORITY: "Authority", POLICY: "Policy", DECISION: "Decision", OUTCOME: "Outcome", REPLAY: "Replay", TRUST_MEMORY: "Trust Memory" },
-  es: { IDENTITY: "Identidad", AUTHORITY: "Autoridad", POLICY: "Política", DECISION: "Decisión", OUTCOME: "Resultado", REPLAY: "Replay", TRUST_MEMORY: "Trust Memory" },
+  en: { IDENTITY: "Identity", AUTHORITY: "Authority", AUTHORITY_CHANGE: "Authority change", POLICY: "Policy", DECISION: "Decision", OUTCOME: "Outcome", REPLAY: "Replay", TRUST_MEMORY: "Trust Memory" },
+  es: { IDENTITY: "Identidad", AUTHORITY: "Autoridad", AUTHORITY_CHANGE: "Cambio de autoridad", POLICY: "Política", DECISION: "Decisión", OUTCOME: "Resultado", REPLAY: "Replay", TRUST_MEMORY: "Trust Memory" },
 };

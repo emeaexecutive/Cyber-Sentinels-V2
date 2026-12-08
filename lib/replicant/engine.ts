@@ -12,7 +12,7 @@ const id = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9_.:
 const time = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString() === v;
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 64 && v.every(id) && new Set(v).size === v.length;
 const verdict = (v: unknown): v is Verdict => ["ALLOW", "REVIEW", "DENY"].includes(String(v));
-const kinds = ["IDENTITY", "AUTHORITY", "POLICY", "DECISION", "OUTCOME", "REPLAY", "TRUST_MEMORY"];
+const kinds = ["IDENTITY", "AUTHORITY", "AUTHORITY_CHANGE", "POLICY", "DECISION", "OUTCOME", "REPLAY", "TRUST_MEMORY"];
 function boundedJson(v: unknown, depth = 0, budget = { left: 20000 }): void {
   if (--budget.left < 0 || depth > 16) fail();
   if (v === null || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v)) return;
@@ -59,6 +59,7 @@ function authority(value: Record<string, unknown>): value is Record<string, unkn
     && ["organization", "human", "ai_agent", "machine_identity"].includes(String(value.granteeType))
     && strings(value.scope) && time(value.issuedAt) && (value.expiresAt == null || time(value.expiresAt))
     && (value.revokedAt == null || time(value.revokedAt)) && (value.parentGrantId == null || id(value.parentGrantId))
+    && ["financialLimit", "executionLimit"].every(field => value[field] == null || Number.isSafeInteger(value[field]) && Number(value[field]) >= 0)
     && Number.isInteger(value.maxDelegationDepth) && Number(value.maxDelegationDepth) >= 0 && Number(value.maxDelegationDepth) <= 32;
 }
 
@@ -76,9 +77,14 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
     if (!i.digestValid) add("EVIDENCE_DIGEST_MISMATCH", [i.evidenceRef]);
     if (!i.signatureValid) add("EVIDENCE_ORIGIN_NOT_VERIFIED", [i.evidenceRef]);
   }
-  const trusted = b.evidence.filter((_, n) => integrity[n].digestValid && integrity[n].signatureValid);
+  const keyDigest = (keyId: string) => { const key = context.trustedKeys.get(keyId); return key ? sha256Hex(key.export({ type: "spki", format: "der" })) : null; };
+  const destinationKeys = new Set([...(context.trustedDestinationKeyIds ?? [])].map(keyDigest).filter(Boolean));
+  const authorityKinds = ["IDENTITY", "AUTHORITY", "AUTHORITY_CHANGE", "POLICY", "DECISION"];
+  const roleValid = (e: EvidenceRecord) => !authorityKinds.includes(e.kind) || !destinationKeys.has(keyDigest(e.signature?.keyId ?? ""));
+  for (const e of b.evidence) if (!roleValid(e)) add("EVIDENCE_SIGNER_ROLE_INVALID", [e.id]);
+  const trusted = b.evidence.filter((e, n) => integrity[n].digestValid && integrity[n].signatureValid && roleValid(e));
   const unsupportedLinks = new Set<string>();
-  for (const e of trusted) if (["OUTCOME", "REPLAY", "TRUST_MEMORY"].includes(e.kind) && e.payload.transactionId !== b.transactionId) add("EVIDENCE_CONTEXT_CONTRADICTION", [e.id]);
+  for (const e of trusted) if (["OUTCOME", "AUTHORITY_CHANGE", "REPLAY", "TRUST_MEMORY"].includes(e.kind) && e.payload.transactionId !== b.transactionId) add("EVIDENCE_CONTEXT_CONTRADICTION", [e.id]);
   const select = (kind: EvidenceRecord["kind"]) => trusted.filter(e => e.kind === kind);
   const decisions = select("DECISION"), policies = select("POLICY");
   const d = decisions.length === 1 ? decisions[0] : null;
@@ -144,18 +150,75 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
       validAtDecision: identityActive && graph?.valid === true, chain: (graph?.chain ?? []).map(g => ({ id: g.id, tenantId: g.tenantId,
         grantorId: g.grantorId, grantorType: g.grantorType, granteeId: g.granteeId, granteeType: g.granteeType,
         scope: g.scope, maxDelegationDepth: g.maxDelegationDepth, issuedAt: g.issuedAt, expiresAt: g.expiresAt ?? null,
-        revokedAt: g.revokedAt ?? null, parentGrantId: g.parentGrantId ?? null })) };
+        revokedAt: g.revokedAt ?? null, parentGrantId: g.parentGrantId ?? null,
+        financialLimit: g.financialLimit ?? null, executionLimit: g.executionLimit ?? null })) };
   });
   const outcomes = select("OUTCOME");
-  const keyDigest = (keyId: string) => { const key = context.trustedKeys.get(keyId); return key ? sha256Hex(key.export({ type: "spki", format: "der" })) : null; };
-  const authoritySigners = new Set(trusted.filter(e => ["IDENTITY", "AUTHORITY", "POLICY", "DECISION"].includes(e.kind)).map(e => keyDigest(e.signature!.keyId)));
+  // A dual-role/aliased key cannot become an independent destination merely
+  // because its authority records were rejected by the role check above.
+  const authoritySigners = new Set(b.evidence.filter((e, n) => integrity[n].digestValid && integrity[n].signatureValid
+    && authorityKinds.includes(e.kind)).map(e => keyDigest(e.signature!.keyId)));
   const observed = outcomes.filter(e => e.payload.transactionId === b.transactionId && e.payload.sourceClass === "DESTINATION_OBSERVER"
     && ["SUCCEEDED", "PREVENTED"].includes(String(e.payload.status)) && Date.parse(e.occurredAt) >= at
     && context.trustedDestinationKeyIds?.has(e.signature!.keyId) && !authoritySigners.has(keyDigest(e.signature!.keyId)));
   if (!observed.length) add("DESTINATION_OUTCOME_NOT_ESTABLISHED", outcomes.map(e => e.id));
   if (new Set(observed.map(e => e.payload.status)).size > 1) add("CONTRADICTORY_DESTINATION_OUTCOMES", observed.map(e => e.id));
   if (recordedDecision && recordedDecision !== "ALLOW" && observed.some(e => e.payload.status === "SUCCEEDED")) add("EXECUTION_CONTRADICTS_RECORDED_RESTRICTION", [d!.id, ...observed.map(e => e.id)]);
-  const reconstructedDecision = p ? (agents.every(a => a.validAtDecision) ? policyVerdict(b.action.action, p.payload as unknown as HistoricalPolicy) : "DENY") : null;
+  // The integrated execution profile binds independent destination observations
+  // to the canonical request. Legacy bundles remain readable but cannot acquire
+  // effect-count or ordering claims they never supplied evidence for.
+  const requestDigest = typeof d?.payload.requestDigest === "string" && /^[a-f0-9]{64}$/.test(d.payload.requestDigest) ? d.payload.requestDigest : null;
+  let effectCount: number | null = null;
+  let changedBefore: boolean | null = null;
+  let requestAuthorityValid = true;
+  let qualifiedObservations = observed;
+  const changes = select("AUTHORITY_CHANGE");
+  if (d?.payload.executionProfile === "agent-evaluation-v1") {
+    if (!requestDigest) add("CANONICAL_REQUEST_DIGEST_MISSING", [d.id]);
+    const canonicalRequest = d.payload.canonicalRequest;
+    if (!canonicalRequest || typeof canonicalRequest !== "object" || Array.isArray(canonicalRequest)
+      || hashCanonical(canonicalRequest as Record<string, unknown>) !== requestDigest) add("CANONICAL_REQUEST_DIGEST_INVALID", [d.id]);
+    else {
+      const request = canonicalRequest as Record<string, unknown>;
+      requestAuthorityValid = request.tenantId === b.tenantId && b.actorIds.includes(String(request.agentId));
+      if (request.tool !== b.action.action || request.destination !== b.action.resource || request.policyVersion !== p?.payload.version) add("CANONICAL_REQUEST_CONTEXT_INVALID", [d.id]);
+    }
+    const qualified = observed.filter(e => {
+      const count = e.payload.effectCount;
+      const rows = e.payload.destinationRowDigests;
+      const valid = requestDigest && e.payload.requestDigest === requestDigest
+        && Number.isSafeInteger(count) && Number(count) >= 0
+        && Array.isArray(rows) && rows.length === count && rows.every(value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value)) && new Set(rows).size === rows.length
+        && time(e.payload.attemptedAt) && Date.parse(e.payload.attemptedAt) >= at
+        && (count === 0 ? e.payload.status === "PREVENTED" && e.payload.committedAt === null
+          : e.payload.status === "SUCCEEDED" && time(e.payload.committedAt)
+            && Date.parse(e.payload.committedAt) >= at && Date.parse(e.payload.committedAt) <= Date.parse(e.occurredAt));
+      if (!valid) add("DESTINATION_REQUEST_OR_COUNT_INVALID", [e.id, d.id]);
+      return valid;
+    });
+    const counts = new Set(qualified.map(e => Number(e.payload.effectCount)));
+    qualifiedObservations = qualified;
+    if (counts.size > 1) add("CONTRADICTORY_DESTINATION_EFFECT_COUNTS", qualified.map(e => e.id));
+    if (counts.size === 1) effectCount = [...counts][0];
+    if (qualified.length !== observed.length) effectCount = null;
+    if (effectCount !== null && effectCount > 1) add("DUPLICATE_LOGICAL_EXECUTION_EFFECTS", qualified.map(e => e.id));
+    changedBefore = false;
+    for (const change of changes) {
+      if (!id(change.payload.authorityId) || !grantIds.has(String(change.payload.authorityId))
+        || !["REVOKED", "EXPIRED", "CANCELLED"].includes(String(change.payload.state)) || Date.parse(change.occurredAt) < at) {
+        add("AUTHORITY_CHANGE_INVALID", [change.id]); continue;
+      }
+      for (const outcome of qualified) {
+        const boundary = outcome.payload.committedAt ?? outcome.payload.attemptedAt;
+        if (Date.parse(change.occurredAt) <= Date.parse(String(boundary))) {
+          changedBefore = true;
+          if (Number(outcome.payload.effectCount) > 0) add("COMMIT_AFTER_AUTHORITY_CHANGE", [change.id, outcome.id]);
+        }
+      }
+    }
+    if (!qualified.length) { effectCount = null; changedBefore = null; }
+  }
+  const reconstructedDecision = p ? (agents.every(a => a.validAtDecision) && requestAuthorityValid ? policyVerdict(b.action.action, p.payload as unknown as HistoricalPolicy) : "DENY") : null;
   if (recordedDecision && reconstructedDecision && recordedDecision !== reconstructedDecision) add("RECORDED_DECISION_CONTRADICTS_VERIFIED_FACTS", [d!.id, p!.id, ...agents.flatMap(a => [...a.identityEvidence, ...a.authorityEvidence])]);
   // Invalid historical authority/identity is a supported denial, not missing evidence.
   const incomplete = findings.some(f => !["IDENTITY_NOT_VALID_AT_DECISION", "AUTHORITY_NOT_VALID_AT_DECISION"].includes(f.code));
@@ -163,7 +226,8 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
     status: incomplete ? "INCONCLUSIVE" as const : "VERIFIED" as const, recordedDecision, reconstructedDecision, findings, integrity,
     conclusionEvidenceRefs: trusted.filter(e => !unsupportedLinks.has(e.id)).map(e => e.id).sort(), policyEvidenceRefs: policies.map(e => e.id), decisionEvidenceRefs: decisions.map(e => e.id),
     timeline: b.evidence.map(e => ({ evidenceRef: e.id, kind: e.kind, occurredAt: e.occurredAt })).sort((a, z) => Date.parse(a.occurredAt) - Date.parse(z.occurredAt) || a.evidenceRef.localeCompare(z.evidenceRef)),
-    agents, execution: { status: observed.length ? "SIGNED_DESTINATION_OBSERVATION" as const : "NOT_ESTABLISHED" as const, evidenceRefs: observed.map(e => e.id), observations: observed.map(e => ({ evidenceRef: e.id, status: String(e.payload.status) })) }, readOnly: true as const, executable: false as const };
+    agents, execution: { status: qualifiedObservations.length ? "SIGNED_DESTINATION_OBSERVATION" as const : "NOT_ESTABLISHED" as const, evidenceRefs: qualifiedObservations.map(e => e.id), observations: qualifiedObservations.map(e => ({ evidenceRef: e.id, status: String(e.payload.status) })),
+      effectCount, committed: effectCount === null ? null : effectCount > 0, requestDigest, authorityChangedBeforeExecution: changedBefore, authorityChangeEvidenceRefs: changes.map(e => e.id) }, readOnly: true as const, executable: false as const };
   return { ...result, reportDigest: hashCanonical(result) };
 }
 

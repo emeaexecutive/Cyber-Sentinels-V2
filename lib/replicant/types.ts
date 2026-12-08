@@ -2,7 +2,7 @@ import type { AuthorityGrant } from "../core/authority-graph";
 import type { AuthorityReceiptSignature } from "../trust-receipts/authority-signature";
 
 export type Verdict = "ALLOW" | "REVIEW" | "DENY";
-export type EvidenceKind = "IDENTITY" | "AUTHORITY" | "POLICY" | "DECISION" | "OUTCOME" | "REPLAY" | "TRUST_MEMORY";
+export type EvidenceKind = "IDENTITY" | "AUTHORITY" | "AUTHORITY_CHANGE" | "POLICY" | "DECISION" | "OUTCOME" | "REPLAY" | "TRUST_MEMORY";
 export type EvidenceRecord = {
   id: string; tenantId: string; kind: EvidenceKind; occurredAt: string;
   payload: Record<string, unknown>; digest: string; signature?: AuthorityReceiptSignature;
@@ -25,7 +25,8 @@ export type InvestigationReport = {
   integrity: { evidenceRef: string; digestValid: boolean; signatureValid: boolean }[];
   timeline: { evidenceRef: string; kind: EvidenceKind; occurredAt: string }[];
   agents: { id: string; identityEvidence: string[]; authorityEvidence: string[]; validAtDecision: boolean; chain: AuthorityGrant[] }[];
-  execution: { status: "SIGNED_DESTINATION_OBSERVATION" | "NOT_ESTABLISHED"; evidenceRefs: string[]; observations: { evidenceRef: string; status: string }[] };
+  execution: { status: "SIGNED_DESTINATION_OBSERVATION" | "NOT_ESTABLISHED"; evidenceRefs: string[]; observations: { evidenceRef: string; status: string }[];
+    effectCount: number | null; committed: boolean | null; requestDigest: string | null; authorityChangedBeforeExecution: boolean | null; authorityChangeEvidenceRefs: string[] };
   readOnly: true; executable: false; reportDigest: string;
 };
 export type HistoricalSimulation = {

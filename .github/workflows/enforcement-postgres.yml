@@ -46,6 +46,20 @@ jobs:
         env:
           NATIVE_CURRENT_PG_PORT: '5432'
           NATIVE_CURRENT_PG_PASSWORD: local-synthetic-ci-only
+      - name: Integrated agent decision, destination and forensic evaluation
+        run: npm run test:agent-evaluation:postgres
+        env:
+          TENENTE_LOCAL_PG_PORT: '55473'
+          PGPASSWORD: local-synthetic-ci-only
+      - name: Preserve redacted agent evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-agent-evaluation
+          path: |
+            artifacts/execution26/agent-evaluation-matrix.json
+            artifacts/execution26/proofs/*.json
+          if-no-files-found: error
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: '202117ae82a48a7f8d536c29d5d700e8fbf11c70'

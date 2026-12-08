@@ -22,3 +22,11 @@ test("operator console and synthetic investigation render EN/ES labels, referenc
     assert.ok(!operator.includes("synthetic-transaction"));
   }
 });
+
+
+// The expanded evidence vocabulary must remain usable in both supported locales.
+test("authority-change evidence has English and Spanish console labels", async () => {
+  const { evidenceLabels } = await import('../lib/replicant/locales.ts');
+  assert.equal(evidenceLabels.en.AUTHORITY_CHANGE, 'Authority change');
+  assert.equal(evidenceLabels.es.AUTHORITY_CHANGE, 'Cambio de autoridad');
+});
