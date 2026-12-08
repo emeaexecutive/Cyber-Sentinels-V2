@@ -51,3 +51,9 @@ First authorized hosted milestone: use the existing protected Staging applicatio
 Before migration: define version negotiation, key purpose/tenant registry, archive/anchor custody, SDK parsing and size limits, Web/Node verification support, database/backups/index impact, provider interoperability, rollover windows, compromise response and downgrade-resistant rollback. Obtain independent cryptographic review and exact-version interoperability evidence. Rollback disables new pilot issuance while preserving original v1/v2 evidence and each format's verification policy; never re-sign old records.
 
 Production: separate explicit approval, compatible clients, reviewed key-management procedure, exact hosted qualification and staged rollout. No Production PQ security claim follows from Cloudflare's roadmap, a local native implementation, or transport negotiation.
+
+## Runtime/dependency review item
+
+The isolated pilot uses official Node 24.23.0 LTS (30 November 2026), OpenSSL 3.5.9, with archive SHA-256 verified against the official HTTPS checksum list. The release signature was not independently checked. No FIPS module validation is asserted. Application qualification uses existing Node22.23.1/OpenSSL3.5.7; app dependencies were not updated (Next15.5.29, JOSE6.2.12, SupabaseJS2.112.2, SupabaseSSR0.12.4).
+
+The [official Node security announcement](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases), updated 2 December, schedules security releases for 22.x/24.x/26.x on or shortly after 9 December, with highest severity HIGH. As of this 8 December review, exact fixes/impact need release-day assessment; do not claim these runtimes are vulnerability-free or conflate the announcement with a practical signature break. Reassess the exact deployed runtime, patch compatibility and qualification when details are public. No speculative automatic upgrade or Production mutation performed.

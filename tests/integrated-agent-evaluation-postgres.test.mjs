@@ -10,7 +10,7 @@ import {createSwarmStore} from '../lib/swarm/store.ts';
 import {SwarmContainment} from '../lib/swarm/containment.ts';
 
 const candidate=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-const sourceTreeDirty=Boolean(execFileSync('git',['diff','--name-only','HEAD'],{encoding:'utf8'}).trim());
+const sourceTreeDirty=Boolean(execFileSync('git',['diff','--name-only','HEAD','--','app','lib','src','tests','tools','package.json','package-lock.json','.github'],{encoding:'utf8'}).trim());
 const observations=[];
 after(()=>{mkdirSync('artifacts/execution26',{recursive:true});writeFileSync('artifacts/execution26/agent-evaluation-matrix.json',JSON.stringify({candidateSha:candidate,sourceTreeDirty,environment:'LOCAL_REAL_POSTGRESQL_CONTROLLED_TREASURY_AND_LOOPBACK_MCP',hostedAcceptance:'NOT_RUN',productionVerification:'NOT_AUTHORIZED',realMoneyMoved:false,mockedDestinationEffects:false,scenarios:observations},null,2)+'\n');});
 

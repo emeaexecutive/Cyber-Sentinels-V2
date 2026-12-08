@@ -239,6 +239,16 @@
         "tools/crypto/ml-dsa-pilot.mjs"
       ],
       "remaining": "Final exact-SHA benchmark, format/SDK compatibility gaps and explicit AND hybrid policy. Not hosted Staging or Production qualified."
+    },
+    {
+      "requirementId": "P1-NODE-SECURITY-RELEASE",
+      "priority": "P1",
+      "status": "AUTHORITATIVE_ADVISORY_WATCH",
+      "evidence": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+        "RESEARCH-AND-ROADMAP.md"
+      ],
+      "remaining": "Review December9 security-release details for actual Node22/24 deployment applicability, prepare compatible patch and qualification under existing authority; no practical exploit asserted before details."
     }
   ],
   "authenticatedApiOperations": [
