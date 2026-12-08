@@ -19,7 +19,8 @@
       "keyPurpose": "Short-lived agent proof of possession bound to tenant, audience, recipient, nonce and canonical payload",
       "implementationLocations": [
         "lib/swarm/agent-message.ts",
-        "lib/swarm/containment.ts"
+        "lib/swarm/containment.ts",
+        "lib/operational-entities/native-verification.ts"
       ],
       "libraryOrProvider": "Node crypto / OpenSSL",
       "dependentEvidence": [
@@ -644,5 +645,47 @@
       "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
       "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
     }
-  ]
+  ],
+  "supplementalImplementationFamilies": [
+    {
+      "id": "supplement:operational-risk-integrity",
+      "algorithm": "SHA-256",
+      "purpose": "ORI schema/model/inference integrity identifiers; not keyed origin authentication",
+      "sources": [
+        "lib/operational-risk/feature-registry.ts",
+        "lib/operational-risk/model-artifact.ts",
+        "lib/operational-risk/inference-service.ts"
+      ]
+    },
+    {
+      "id": "supplement:world-id-digests",
+      "algorithm": "SHA-256",
+      "purpose": "World ID payload/nullifier/replay correlation; external proof cryptography remains provider-controlled",
+      "sources": [
+        "lib/providers/world-id-verifier.ts",
+        "lib/providers/world-id-replay-repository.ts"
+      ]
+    },
+    {
+      "id": "supplement:privacy-correlation",
+      "algorithm": "HMAC-SHA-256 and SHA-256(secret:value) in legacy hashValue",
+      "purpose": "Privacy-safe references/device correlation; hashValue is not a standardized MAC and is not qualified as authorization",
+      "sources": [
+        "app/api/identity/subjects/route.ts",
+        "lib/security.ts",
+        "lib/identity-signals/adapters.ts"
+      ]
+    },
+    {
+      "id": "supplement:provider-evidence-digests",
+      "algorithm": "SHA-256",
+      "purpose": "Provider evidence/callback normalization and stable correlation; digest alone does not authenticate origin",
+      "sources": [
+        "lib/identity-signals/core.ts",
+        "lib/identity-signals/provider-resilience.ts",
+        "lib/providers/evidence-normalizer.ts"
+      ]
+    }
+  ],
+  "scopeCompleteness": "21requestedproduct/provider surfaces plus4supplementary implementation families from all62AST candidates; not exhaustive dynamic/provider/dependency cryptography or live KMS inventory."
 }
