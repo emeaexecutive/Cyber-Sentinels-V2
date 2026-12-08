@@ -1,0 +1,648 @@
+{
+  "version": "execution26-crypto-inventory-v1",
+  "asOf": "2026-12-08",
+  "privateValuesIncluded": false,
+  "scope": "Reviewed source inventory; application vs provider control explicitly separated; not an exhaustive live cryptographic bill of materials",
+  "entries": [
+    {
+      "id": "kya-runtime-proof",
+      "components": [
+        "KYA identity",
+        "agent credentials"
+      ],
+      "algorithms": [
+        "Ed25519",
+        "SHA-256"
+      ],
+      "keyIdentifierReference": "members.runtimePublicKeyPem; credentialVersion",
+      "keyOwner": "agent owner / platform enrollment operator",
+      "keyPurpose": "Short-lived agent proof of possession bound to tenant, audience, recipient, nonce and canonical payload",
+      "implementationLocations": [
+        "lib/swarm/agent-message.ts",
+        "lib/swarm/containment.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "agent messages",
+        "runtime continuity"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Use existing enrollRuntimeKey/credentialVersion enrollment; fresh continuity and heartbeat required; retain historical public enrollment snapshots.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Ed25519-specific proof format; migration requires versioned envelope and SDK changes",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "agent-passport",
+      "components": [
+        "Agent passport V2"
+      ],
+      "algorithms": [
+        "NONE: internal JSON; external VC/JWS adapters planned"
+      ],
+      "keyIdentifierReference": "credentialFormat=internal_json",
+      "keyOwner": "platform product owner",
+      "keyPurpose": "Structured identity/delegation summary; not itself a cryptographic credential",
+      "implementationLocations": [
+        "lib/core/agent-passport-v2.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "passport exports"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "No implemented JWT/VC signing claimed; future adapter needs explicit algorithm policy.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "authority-receipts",
+      "components": [
+        "TENENTE authorization signatures"
+      ],
+      "algorithms": [
+        "Ed25519",
+        "SHA-256"
+      ],
+      "keyIdentifierReference": "AUTHORITY_RECEIPT_KEY_ID; private material in existing server env or mounted custody (not inventoried)",
+      "keyOwner": "platform operator",
+      "keyPurpose": "Historical decision attestation, never bearer permission",
+      "implementationLocations": [
+        "lib/trust-receipts/authority-signature.ts",
+        "lib/trust-receipts/authority-signature-key.ts",
+        "lib/trust-receipts/key-lifecycle.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "authorization receipts",
+        "Replay",
+        "REPLICANT"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Versioned Ed25519-only evidence; ML-DSA is isolated pilot only",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "swarm-delegation",
+      "components": [
+        "SWARM delegation",
+        "containment signatures"
+      ],
+      "algorithms": [
+        "Ed25519",
+        "HMAC-SHA-256",
+        "SHA-256"
+      ],
+      "keyIdentifierReference": "SWARM_CONTAINMENT_PUBLIC_KEYS_JSON; runtime credentialVersion; heartbeat key resolver",
+      "keyOwner": "tenant owner / containment operator",
+      "keyPurpose": "Scoped commands, message PoP and heartbeat integrity; graph records still require authenticated historical capture",
+      "implementationLocations": [
+        "lib/swarm/prevention-kit.ts",
+        "lib/swarm/containment-keys-server.ts",
+        "lib/swarm/agent-message.ts",
+        "lib/swarm/containment.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "delegation lineage",
+        "signed containment",
+        "runtime heartbeat"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Separate command/key-expiry registry; not automatically covered by receipt-key lifecycle policy.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "treasury-intents",
+      "components": [
+        "Treasury payment requests"
+      ],
+      "algorithms": [
+        "Ed25519"
+      ],
+      "keyIdentifierReference": "member runtime public key and credentialVersion",
+      "keyOwner": "agent owner",
+      "keyPurpose": "Domain-separated canonical payment intent",
+      "implementationLocations": [
+        "lib/treasury/sandbox.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "payment mandates",
+        "destination effects"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Sandbox-only payment format; no external payment rail qualified.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "treasury-receipts",
+      "components": [
+        "Treasury authorization receipts",
+        "Treasury exports"
+      ],
+      "algorithms": [
+        "Ed25519",
+        "SHA-256"
+      ],
+      "keyIdentifierReference": "Treasury deps.signingKeyId + signingKeyPolicy",
+      "keyOwner": "platform operator",
+      "keyPurpose": "Original event receipts persist atomically; export checkpoint binds receipt provenance",
+      "implementationLocations": [
+        "lib/treasury/sandbox.ts",
+        "lib/treasury/evidence.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "original financial receipts",
+        "export checkpoint",
+        "destination effect correlation"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Versioned Ed25519-only evidence; ML-DSA is isolated pilot only",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "destination-outcomes",
+      "components": [
+        "Destination outcome receipts",
+        "MCP dispatch"
+      ],
+      "algorithms": [
+        "HMAC-SHA-256; local independent Ed25519 observer"
+      ],
+      "keyIdentifierReference": "evidenceKey; REPLICANT_DESTINATION_KEY_IDS",
+      "keyOwner": "destination integration operator; separate local observer owner",
+      "keyPurpose": "Dispatch authentication and authenticated destination observation",
+      "implementationLocations": [
+        "lib/operational-entities/native-enforcement.ts",
+        "lib/operational-entities/http-tool-adapter.ts",
+        "tests/fixtures/agent-evaluation.mjs"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "destination outcome evidence",
+        "REPLICANT OUTCOME"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Shared-MAC verification is not public nonrepudiation. Ed25519 observer remains local fixture, not a deployed independent service.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "webhook-signatures",
+      "components": [
+        "Webhooks",
+        "provider callbacks"
+      ],
+      "algorithms": [
+        "HMAC-SHA-256",
+        "SHA-256"
+      ],
+      "keyIdentifierReference": "per-provider webhook secret config references; no values read",
+      "keyOwner": "tenant/provider integration operator",
+      "keyPurpose": "Raw-body/timestamp authenticity and replay control",
+      "implementationLocations": [
+        "lib/public-api/v1/webhooks.ts",
+        "lib/providers/callback-security.ts",
+        "lib/identity-signals/runtime.ts",
+        "lib/integrations/ats/security.ts",
+        "src/lib/trust-events/provider-registry.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "webhook events",
+        "provider evidence"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Provider-specific overlap/revocation process under explicit approval; verify dual-key support before changing shared secrets.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Symmetric protocol remains provider-constrained; preserve original body digest and timestamp; do not infer PQ signatures.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "auth-workload-jwt",
+      "components": [
+        "Authentication tokens",
+        "workload identity"
+      ],
+      "algorithms": [
+        "RS256 / ES256 / EdDSA allowlist; actual provider key selection external"
+      ],
+      "keyIdentifierReference": "JWKS kid; issuer and audience configuration",
+      "keyOwner": "configured workload identity issuer",
+      "keyPurpose": "Short-lived OIDC workload authentication",
+      "implementationLocations": [
+        "lib/public-api/v1/workload-token.ts"
+      ],
+      "libraryOrProvider": "configured workload identity issuer",
+      "dependentEvidence": [
+        "authenticated API principals"
+      ],
+      "control": "PROVIDER",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Provider-owned procedure and customer impact review required; no mutation performed.",
+      "compromisePolicy": "Provider incident process, token/credential revocation and affected historical-evidence review required.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "JOSE allowlist and provider JWKS; PQ JWS and provider support unqualified.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "auth-supabase",
+      "components": [
+        "Customer Auth JWT/session",
+        "email confirmation"
+      ],
+      "algorithms": [
+        "PROVIDER_CONTROLLED: live JWT algorithm not inspected"
+      ],
+      "keyIdentifierReference": "Supabase project JWT key registry; separate environments",
+      "keyOwner": "Supabase Staging/Production operators",
+      "keyPurpose": "Customer sessions and confirmation state",
+      "implementationLocations": [
+        "lib/supabase/server.ts",
+        "lib/auth/protected-auth.ts"
+      ],
+      "libraryOrProvider": "Supabase Staging/Production operators",
+      "dependentEvidence": [
+        "authenticated registration",
+        "31-operation acceptance"
+      ],
+      "control": "PROVIDER",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Provider-owned procedure and customer impact review required; no mutation performed.",
+      "compromisePolicy": "Provider incident process, token/credential revocation and affected historical-evidence review required.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Source alone cannot establish live JWT signing algorithms or key retirement state.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "cookie-integrity",
+      "components": [
+        "Consent cookies",
+        "restricted preview gateway"
+      ],
+      "algorithms": [
+        "HMAC-SHA-256"
+      ],
+      "keyIdentifierReference": "cookie secret and restricted-preview signing-key configuration references",
+      "keyOwner": "platform operator",
+      "keyPurpose": "Bounded cookie/gateway integrity",
+      "implementationLocations": [
+        "src/lib/consent/cookie.ts",
+        "lib/qualification/restricted-preview-gateway.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "consent state",
+        "preview qualification boundary"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Explicit owner-approved overlap/expiry plan; replace only relevant secret and qualify active sessions; not performed.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Protocol-specific symmetric key lifecycle; not migrated by Ed25519 receipt rotation.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "api-credentials",
+      "components": [
+        "APIs",
+        "SDK authentication"
+      ],
+      "algorithms": [
+        "scrypt N=32768 r=8 p=1",
+        "HMAC-SHA-512"
+      ],
+      "keyIdentifierReference": "API key identifier; API_KEY_PEPPER and API_KEY_ROTATION_SECRET references",
+      "keyOwner": "tenant credential owner / platform pepper custodian",
+      "keyPurpose": "Salted secret verification and idempotent replacement derivation",
+      "implementationLocations": [
+        "lib/public-api/v1/api-key-crypto.ts",
+        "lib/public-api/v1/api-key-lifecycle.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "API requests",
+        "SDK journeys"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Existing owner-governed API key rotation; replacement material never inventoried; requalification requires authorized hosted principal.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "No algorithm agility claim for bearer-key KDF; assess pepper rotation impact separately.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "api-execution-artifacts",
+      "components": [
+        "API execution authorization"
+      ],
+      "algorithms": [
+        "HMAC-SHA-256"
+      ],
+      "keyIdentifierReference": "execution authorization secret configuration",
+      "keyOwner": "platform execution authority operator",
+      "keyPurpose": "Native API execution artifact integrity",
+      "implementationLocations": [
+        "lib/public-api/v1/execution-authorization.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "execution authorization artifact"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Distinct MAC artifact, not interchangeable with Ed25519 receipt signatures.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "trust-memory",
+      "components": [
+        "Trust Memory"
+      ],
+      "algorithms": [
+        "SHA-256 correlation; provider-at-rest encryption unverified"
+      ],
+      "keyIdentifierReference": "original receipt keyId where linked; database encryption provider",
+      "keyOwner": "platform evidence owner / database provider",
+      "keyPurpose": "Preserve evidence history and relationships; hashes alone do not authenticate origin",
+      "implementationLocations": [
+        "lib/trust-memory.ts",
+        "lib/trust-memory/trust-memory.ts",
+        "src/lib/trust-core/hash.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "Trust Memory links",
+        "historic trust events"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "No independent at-rest encryption or immutable trusted timestamp claimed by source inventory.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "evidence-vault",
+      "components": [
+        "Evidence Vault",
+        "evidence storage"
+      ],
+      "algorithms": [
+        "PROVIDER_CONTROLLED at-rest encryption; algorithm not verified"
+      ],
+      "keyIdentifierReference": "provider storage/KMS key identifiers unknown",
+      "keyOwner": "Supabase/storage provider and evidence owner",
+      "keyPurpose": "Stored evidence confidentiality and access controls",
+      "implementationLocations": [
+        "supabase/",
+        "lib/trust-receipts/receipts.ts"
+      ],
+      "libraryOrProvider": "Supabase/storage provider and evidence owner",
+      "dependentEvidence": [
+        "evidence records",
+        "attachments"
+      ],
+      "control": "PROVIDER",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Provider-owned procedure and customer impact review required; no mutation performed.",
+      "compromisePolicy": "Provider incident process, token/credential revocation and affected historical-evidence review required.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Needs provider/KMS/retention evidence; local tests do not establish live encryption, object lock or backup coverage.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "replay",
+      "components": [
+        "Replay"
+      ],
+      "algorithms": [
+        "SHA-256 chained events",
+        "Ed25519 where receipt-linked"
+      ],
+      "keyIdentifierReference": "event digest; original receipt signer keyId",
+      "keyOwner": "platform evidence owner",
+      "keyPurpose": "Order and correlate signed authorization with actual destination state",
+      "implementationLocations": [
+        "lib/swarm/containment.ts",
+        "lib/treasury/evidence.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "Replay hash chain",
+        "Treasury checkpoint"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Hash chains are not independent time anchors; preserve externally authenticated checkpoints.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "replicant",
+      "components": [
+        "REPLICANT"
+      ],
+      "algorithms": [
+        "Ed25519",
+        "SHA-256"
+      ],
+      "keyIdentifierReference": "REPLICANT_TRUSTED_RECEIPT_PUBLIC_KEYS; REPLICANT_RECEIPT_KEY_POLICIES; REPLICANT_HISTORICAL_KEY_ANCHORS",
+      "keyOwner": "investigation trust-configuration operator",
+      "keyPurpose": "Read-only forensic signature/lifecycle verification",
+      "implementationLocations": [
+        "lib/replicant/engine.ts",
+        "lib/replicant/server.ts",
+        "lib/trust-receipts/key-lifecycle.ts"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "investigation reports",
+        "historical receipt trust"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Opt-in lifecycle policy qualified locally. Legacy contexts remain mathematical-signature verification; deployment activation and durable external-anchor integration pending.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "cipher",
+      "components": [
+        "CIPHER internal SI/SOC role"
+      ],
+      "algorithms": [
+        "Ed25519 PoP",
+        "SHA-256 request/inventory digest"
+      ],
+      "keyIdentifierReference": "existing enrolled runtime public key and delegated authority",
+      "keyOwner": "tenant owner / internal SI operator",
+      "keyPurpose": "Read-only discovery and cited review; no consequential execution ports",
+      "implementationLocations": [
+        "lib/soc/cipher.ts",
+        "lib/soc/workflow.ts",
+        "tools/cipher/discover.mjs"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "cryptographic inventory",
+        "review brief"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Local role/module qualification only. No hosted registration, scheduler or continuous monitoring enabled.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "transport",
+      "components": [
+        "Transport TLS",
+        "SMTP TLS"
+      ],
+      "algorithms": [
+        "PROVIDER/NEGOTIATION_CONTROLLED; live cipher suites not qualified"
+      ],
+      "keyIdentifierReference": "server certificates and provider trust stores; no private material",
+      "keyOwner": "Cloudflare/Vercel/Supabase/Resend providers and client runtime",
+      "keyPurpose": "Confidential transport and peer authentication",
+      "implementationLocations": [
+        "lib/public-api/v1/workload-token.ts",
+        "C:/Users/emeae/Desktop/cyber-sentinels-swarm-qual-20261021/tools/audit/execution25-staging-smtp-acceptance.py"
+      ],
+      "libraryOrProvider": "Cloudflare/Vercel/Supabase/Resend providers and client runtime",
+      "dependentEvidence": [
+        "HTTPS",
+        "database TLS",
+        "SMTP TLS"
+      ],
+      "control": "PROVIDER",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Provider-owned procedure and customer impact review required; no mutation performed.",
+      "compromisePolicy": "Provider incident process, token/credential revocation and affected historical-evidence review required.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Cloudflare announced 2027 roadmap is not proof of this deployment. Transport PQ protection does not qualify application evidence signatures.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "database-backups",
+      "components": [
+        "Database encryption",
+        "backup encryption",
+        "recovery"
+      ],
+      "algorithms": [
+        "PROVIDER_CONTROLLED; actual algorithms/KMS metadata unverified"
+      ],
+      "keyIdentifierReference": "provider KMS and backup key identifiers unknown",
+      "keyOwner": "database/backup provider and release owner",
+      "keyPurpose": "Confidentiality, retention and recoverability",
+      "implementationLocations": [
+        "C:/Users/emeae/Desktop/cyber-sentinels-swarm-qual-20261021/docs/qualification/execution22-20261123/FINAL-RELEASE-QUALIFICATION-RESULT.md",
+        "C:/Users/emeae/Desktop/cyber-sentinels-swarm-qual-20261021/artifacts/execution25-operational-continuation.json"
+      ],
+      "libraryOrProvider": "database/backup provider and release owner",
+      "dependentEvidence": [
+        "database snapshots",
+        "backup artifacts",
+        "restore qualification"
+      ],
+      "control": "PROVIDER",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Provider-owned procedure and customer impact review required; no mutation performed.",
+      "compromisePolicy": "Provider incident process, token/credential revocation and affected historical-evidence review required.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Fresh authorized read-only capture and offline restore remain blocked on existing secure database access; no provider changes performed.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    },
+    {
+      "id": "pqc-pilot",
+      "components": [
+        "ML-DSA evidence pilot",
+        "hybrid evaluation"
+      ],
+      "algorithms": [
+        "ML-DSA-65",
+        "Ed25519 AND ML-DSA-65"
+      ],
+      "keyIdentifierReference": "ephemeral in-memory pilot keyIds only",
+      "keyOwner": "isolated qualification operator",
+      "keyPurpose": "Measure signing/verification/storage and fail-closed hybrid policy",
+      "implementationLocations": [
+        "tools/crypto/ml-dsa-pilot.mjs"
+      ],
+      "libraryOrProvider": "Node crypto / OpenSSL",
+      "dependentEvidence": [
+        "synthetic pilot evidence"
+      ],
+      "control": "APPLICATION",
+      "rotationProcedure": "Owner approves new key identifier and public policy, selects existing operator env/mounted signer, rejects inactive keys, preserves original receipts and independently authenticated old public metadata.",
+      "retirementProcedure": "Stop fresh signing/acceptance; retain public verification material, validity window and digest-bound historical provenance. Never rewrite original receipts.",
+      "compromisePolicy": "Known time plus trustworthy pre-compromise anchor may preserve historical trust; missing/late provenance or unknown compromise time is INCONCLUSIVE. Fresh use denied.",
+      "historicalVerificationObligations": "Preserve original bytes, algorithm/key identifier, public-key fingerprint, tenant/purpose, validity metadata and external provenance; distinguish mathematical validity from trust.",
+      "migrationReadiness": "Node24/OpenSSL native local pilot, not FIPS module validation or hosted acceptance. Existing Node22/v1 SDK schema does not support ML-DSA.",
+      "configurationObservation": "SOURCE_INVENTORY_ONLY; live custody/key identifiers not read",
+      "status": "REVIEWED_SOURCE_NOT_DEPLOYMENT_CERTIFIED"
+    }
+  ]
+}

@@ -189,7 +189,11 @@
     "test:hosted-runner": "node --test tools/qualification/hosted-runner-boundaries.test.mjs",
     "test:scoped-application": "node --import=tsx --test tests/scoped-application-client.test.mjs tests/readiness-project-binding.test.mjs tests/readiness-route-binding.test.mjs tests/controlled-onboarding-owner.test.mjs tests/scoped-public-auth.test.mjs tests/account-language-scope.test.mjs",
     "test:replicant": "node --import=tsx --test tests/replicant.test.mjs tests/replicant-sdk-http.test.mjs tests/replicant-console.test.mjs",
-    "test:agent-evaluation:postgres": "node --import=tsx --test tests/integrated-agent-evaluation-postgres.test.mjs"
+    "test:agent-evaluation:postgres": "node --import=tsx --test tests/integrated-agent-evaluation-postgres.test.mjs",
+    "test:crypto-lifecycle": "node --import=tsx --test tests/receipt-key-lifecycle.test.mjs tests/authority-receipt-qualification-key.test.mjs tests/cipher.test.mjs",
+    "test:treasury-lifecycle:postgres": "node --import=tsx --test tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
+    "test:mcp-performance:postgres": "node --import=tsx --test tests/agent-mcp-performance-postgres.test.mjs",
+    "cipher:discover": "node tools/cipher/discover.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.4",

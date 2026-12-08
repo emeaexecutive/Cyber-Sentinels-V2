@@ -2,6 +2,7 @@ import type { KeyObject } from "node:crypto";
 import { evaluateAuthorityGraph, type AuthorityGrant } from "../core/authority-graph.ts";
 import { hashCanonical, hashesEqual, sha256Hex } from "../../src/lib/trust-core/hash.ts";
 import { verifyAuthorityReceipt } from "../trust-receipts/authority-signature.ts";
+import { keyLifecycleVerdict, type ReceiptKeyPolicy, type HistoricalKeyAnchor } from "../trust-receipts/key-lifecycle.ts";
 import type { EvidenceRecord, HistoricalPolicy, HistoricalSimulation, InvestigationBundle, InvestigationReport, Verdict } from "./types.ts";
 
 export class InvestigationError extends Error {
@@ -40,7 +41,8 @@ export function parseInvestigationBundle(input: unknown): InvestigationBundle {
   for (const e of b.evidence) if (Object.keys(e).some(k => !["id", "tenantId", "kind", "occurredAt", "payload", "digest", "signature"].includes(k))) fail();
   return structuredClone(b);
 }
-export type InvestigationContext = { tenantId: string; operatorId: string; canInvestigate: boolean; trustedKeys: ReadonlyMap<string, KeyObject>; trustedDestinationKeyIds?: ReadonlySet<string> };
+export type InvestigationContext = { tenantId: string; operatorId: string; canInvestigate: boolean; trustedKeys: ReadonlyMap<string, KeyObject>; trustedDestinationKeyIds?: ReadonlySet<string>;
+  keyPolicies?: ReadonlyMap<string, ReceiptKeyPolicy>; historicalKeyAnchors?: ReadonlyMap<string, HistoricalKeyAnchor> };
 export function evidenceContent(e: Pick<EvidenceRecord, "id" | "tenantId" | "kind" | "occurredAt" | "payload">) {
   return { id: e.id, tenantId: e.tenantId, kind: e.kind, occurredAt: e.occurredAt, payload: e.payload };
 }
@@ -72,6 +74,15 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
   const add = (code: string, refs: string[] = []) => findings.push({ code, evidenceRefs: [...new Set(refs)].sort() });
   const integrity = b.evidence.map(e => ({ evidenceRef: e.id, digestValid: hashesEqual(hashCanonical(evidenceContent(e)), e.digest),
     signatureValid: Boolean(e.signature && verifyAuthorityReceipt(evidenceContent(e), e.signature, { tenantId: b.tenantId, receiptId: e.id, trustedKeys: context.trustedKeys })) }));
+  const lifecycleTrusted = b.evidence.map(e => {
+    if (!context.keyPolicies) return true; // Explicitly retained legacy mathematical-signature verification.
+    const policy = context.keyPolicies.get(e.signature?.keyId ?? ""), key = context.trustedKeys.get(e.signature?.keyId ?? "");
+    const result = policy && key ? keyLifecycleVerdict({ policy, key, keyId: e.signature!.keyId, tenantId: b.tenantId,
+      purpose: e.kind === "OUTCOME" ? "DESTINATION_OUTCOME" : "AUTHORITY_RECEIPT", eventAt: e.occurredAt,
+      mode: "HISTORICAL", anchor: context.historicalKeyAnchors?.get(hashCanonical(e)) }) : { trusted: false, reason: "KEY_LIFECYCLE_METADATA_MISSING" };
+    if (!result.trusted) add(result.reason, [e.id]);
+    return result.trusted;
+  });
   if (new Set(b.evidence.map(e => e.id)).size !== b.evidence.length) add("AMBIGUOUS_EVIDENCE_IDENTITIES", b.evidence.map(e => e.id));
   for (const i of integrity) {
     if (!i.digestValid) add("EVIDENCE_DIGEST_MISMATCH", [i.evidenceRef]);
@@ -82,7 +93,7 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
   const authorityKinds = ["IDENTITY", "AUTHORITY", "AUTHORITY_CHANGE", "POLICY", "DECISION"];
   const roleValid = (e: EvidenceRecord) => !authorityKinds.includes(e.kind) || !destinationKeys.has(keyDigest(e.signature?.keyId ?? ""));
   for (const e of b.evidence) if (!roleValid(e)) add("EVIDENCE_SIGNER_ROLE_INVALID", [e.id]);
-  const trusted = b.evidence.filter((e, n) => integrity[n].digestValid && integrity[n].signatureValid && roleValid(e));
+  const trusted = b.evidence.filter((e, n) => integrity[n].digestValid && integrity[n].signatureValid && lifecycleTrusted[n] && roleValid(e));
   const unsupportedLinks = new Set<string>();
   for (const e of trusted) if (["OUTCOME", "AUTHORITY_CHANGE", "REPLAY", "TRUST_MEMORY"].includes(e.kind) && e.payload.transactionId !== b.transactionId) add("EVIDENCE_CONTEXT_CONTRADICTION", [e.id]);
   const select = (kind: EvidenceRecord["kind"]) => trusted.filter(e => e.kind === kind);
@@ -205,7 +216,9 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
     changedBefore = false;
     for (const change of changes) {
       if (!id(change.payload.authorityId) || !grantIds.has(String(change.payload.authorityId))
-        || !["REVOKED", "EXPIRED", "CANCELLED"].includes(String(change.payload.state)) || Date.parse(change.occurredAt) < at) {
+        || !["REVOKED", "EXPIRED", "CANCELLED"].includes(String(change.payload.state))
+        || (Date.parse(change.occurredAt) < at && !validGrants.some(g => g.id === change.payload.authorityId
+          && (change.payload.state === "EXPIRED" ? g.expiresAt : g.revokedAt) === change.occurredAt))) {
         add("AUTHORITY_CHANGE_INVALID", [change.id]); continue;
       }
       for (const outcome of qualified) {
@@ -224,6 +237,10 @@ export function reconstructDecision(input: unknown, context: InvestigationContex
   const incomplete = findings.some(f => !["IDENTITY_NOT_VALID_AT_DECISION", "AUTHORITY_NOT_VALID_AT_DECISION"].includes(f.code));
   const result = { version: "replicant-report-v1" as const, tenantId: b.tenantId, transactionId: b.transactionId, decidedAt: b.decidedAt,
     status: incomplete ? "INCONCLUSIVE" as const : "VERIFIED" as const, recordedDecision, reconstructedDecision, findings, integrity,
+    keyTrust: { mode: context.keyPolicies ? "LIFECYCLE_ENFORCED" as const : "LEGACY_SIGNATURE_ONLY" as const,
+      metadataDigest: context.keyPolicies ? hashCanonical({ keyPolicies: [...context.keyPolicies].sort(([a], [z]) => a.localeCompare(z)) }) : null,
+      trustedEvidenceRefs: context.keyPolicies ? trusted.map(e => e.id) : [],
+      untrustedEvidenceRefs: context.keyPolicies ? b.evidence.filter(e => !trusted.includes(e)).map(e => e.id) : [] },
     conclusionEvidenceRefs: trusted.filter(e => !unsupportedLinks.has(e.id)).map(e => e.id).sort(), policyEvidenceRefs: policies.map(e => e.id), decisionEvidenceRefs: decisions.map(e => e.id),
     timeline: b.evidence.map(e => ({ evidenceRef: e.id, kind: e.kind, occurredAt: e.occurredAt })).sort((a, z) => Date.parse(a.occurredAt) - Date.parse(z.occurredAt) || a.evidenceRef.localeCompare(z.evidenceRef)),
     agents, execution: { status: qualifiedObservations.length ? "SIGNED_DESTINATION_OBSERVATION" as const : "NOT_ESTABLISHED" as const, evidenceRefs: qualifiedObservations.map(e => e.id), observations: qualifiedObservations.map(e => ({ evidenceRef: e.id, status: String(e.payload.status) })),

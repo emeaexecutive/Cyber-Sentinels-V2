@@ -1,5 +1,6 @@
 import "server-only";
 import { createPublicKey } from "node:crypto";
+import { receiptVerificationPolicy } from "../trust-receipts/key-lifecycle";
 import { InvestigationError, type InvestigationContext } from "./engine";
 export { investigationBody, investigateRequest, canonicalHistoryProjection } from "./service";
 
@@ -22,5 +23,8 @@ export function investigationContext(tenantId: string, operatorId: string, canIn
   }
   const destinations = process.env.REPLICANT_DESTINATION_KEY_IDS?.split(",").map(s => s.trim()).filter(Boolean) ?? [];
   if (destinations.some(id => !keys.has(id))) throw new InvestigationError("INVESTIGATION_TRUST_CONFIGURATION_INVALID", 503);
-  return { tenantId, operatorId, canInvestigate, trustedKeys: keys, trustedDestinationKeyIds: new Set(destinations) };
+  try {
+    return { tenantId, operatorId, canInvestigate, trustedKeys: keys, trustedDestinationKeyIds: new Set(destinations),
+      ...receiptVerificationPolicy(keys, process.env.REPLICANT_RECEIPT_KEY_POLICIES, process.env.REPLICANT_HISTORICAL_KEY_ANCHORS) };
+  } catch { throw new InvestigationError("INVESTIGATION_TRUST_CONFIGURATION_INVALID", 503); }
 }

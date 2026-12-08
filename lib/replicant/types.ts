@@ -23,6 +23,7 @@ export type InvestigationReport = {
   findings: Finding[];
   conclusionEvidenceRefs: string[]; policyEvidenceRefs: string[]; decisionEvidenceRefs: string[];
   integrity: { evidenceRef: string; digestValid: boolean; signatureValid: boolean }[];
+  keyTrust: { mode: "LIFECYCLE_ENFORCED" | "LEGACY_SIGNATURE_ONLY"; metadataDigest: string | null; trustedEvidenceRefs: string[]; untrustedEvidenceRefs: string[] };
   timeline: { evidenceRef: string; kind: EvidenceKind; occurredAt: string }[];
   agents: { id: string; identityEvidence: string[]; authorityEvidence: string[]; validAtDecision: boolean; chain: AuthorityGrant[] }[];
   execution: { status: "SIGNED_DESTINATION_OBSERVATION" | "NOT_ESTABLISHED"; evidenceRefs: string[]; observations: { evidenceRef: string; status: string }[];

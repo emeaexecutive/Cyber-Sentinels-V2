@@ -1,0 +1,722 @@
+{
+  "execution": 26,
+  "directiveDate": "2026-12-08",
+  "baseSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
+  "sourceContinuity": "Extends master Execution26; prior evidence retained; no Execution27 or completed-execution reruns.",
+  "productionDecision": "NO_GO",
+  "publication": "NOT_PERFORMED",
+  "externalProviderChanges": "NONE",
+  "privateValuesIncluded": false,
+  "requirements": [
+    {
+      "requirementId": "P0-SMTP",
+      "priority": "P0",
+      "status": "BLOCKED_PROVIDER_FUNCTIONAL_VERIFICATION",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-resend-smtp-acceptance.json",
+        "Supabase support SU-584240; Dec8 Gmail search found only existing acknowledgements and founder follow-up"
+      ],
+      "remaining": "Obtain provider-supported saved-credential functional test and actual authorized inbox delivery. Readback-secret probes do not establish entered-key validity; do not repeat them."
+    },
+    {
+      "requirementId": "P0-ONBOARDING",
+      "priority": "P0",
+      "status": "BLOCKED_ON_SMTP",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "remaining": "Normal registration, email confirmation, owner approval and authenticated login after actual email delivery. No new registration attempt performed."
+    },
+    {
+      "requirementId": "P0-API31",
+      "priority": "P0",
+      "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "remaining": "Execute each of 31 operations with authorized hosted principal; preserve request IDs and effect evidence. No local-to-hosted substitution."
+    },
+    {
+      "requirementId": "P0-SDK-INTERNAL",
+      "priority": "P0",
+      "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "remaining": "Internal hosted SDK journey pending; local Treasury SDK checks are narrower."
+    },
+    {
+      "requirementId": "P0-SDK-EXTERNAL",
+      "priority": "P0",
+      "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "remaining": "External hosted SDK journey pending."
+    },
+    {
+      "requirementId": "P0-TREASURY",
+      "priority": "P0",
+      "status": "LOCAL_IMPLEMENTED_QUALIFICATION_IN_PROGRESS",
+      "evidence": [
+        "tests/integrated-treasury-key-lifecycle-postgres.test.mjs"
+      ],
+      "remaining": "Freeze exact implementation SHA and preserve final real-DB HTTP/SDK A-D + rotation results. Hosted qualification remains separate."
+    },
+    {
+      "requirementId": "P0-INTEGRATED-15B",
+      "priority": "P0",
+      "status": "PREVIOUS_LOCAL_PASS_REVERIFY_AFFECTED_SOURCE",
+      "evidence": [
+        "docs/qualification/execution26-15b/results.json"
+      ],
+      "remaining": "Prior 33-case proof retained at319ea7e9; rerun affected integrated suite for current lifecycle implementation, not Execution24/25 qualification."
+    },
+    {
+      "requirementId": "P0-RECOVERY",
+      "priority": "P0",
+      "status": "BLOCKED_EXISTING_SECURE_DATABASE_ACCESS",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
+      ],
+      "remaining": "Retain authorized read-only Production capture + local restore scope. Existing preflight lacks available credential; do not create paid infrastructure or mutate Production."
+    },
+    {
+      "requirementId": "P0-INDEPENDENT-REVIEW",
+      "priority": "P0",
+      "status": "REQUIRED_NO_HUMAN_APPROVAL_FRESH_READBACK",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json",
+        "release-readback.json"
+      ],
+      "remaining": "Independent human review of exact core candidate required; green local tests and generated explanations are not approval."
+    },
+    {
+      "requirementId": "P0-RELEASE-CLOSURE",
+      "priority": "P0",
+      "status": "NO_GO",
+      "evidence": [
+        "master-ledger.json"
+      ],
+      "remaining": "SMTP/onboarding/API/SDK/recovery/independent review and hosted release gates remain mandatory."
+    },
+    {
+      "requirementId": "P1-PR-RECONCILIATION",
+      "priority": "P1",
+      "status": "RETAINED_NOT_REAUDITED",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
+      ],
+      "remaining": "No merge, close or publish. Preserve PR144 core and PR145 REPLICANT separation and unresolved dependency/security-review findings."
+    },
+    {
+      "requirementId": "P1-BRAND",
+      "priority": "P1",
+      "status": "RETAINED_UNQUALIFIED_CURRENT_HOSTED",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+      ],
+      "remaining": "Use already approved brand assets; no new speculative graphics or publication in this workstream."
+    },
+    {
+      "requirementId": "P1-EN-ES-WEBSITE",
+      "priority": "P1",
+      "status": "RETAINED_COMPLETION_AND_REVIEW_GATES",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\qualification\\LANGUAGE-ROUTE-MATRIX-20261112.md"
+      ],
+      "remaining": "Retain PR133/143 reconciliation and approved EN/ES content gaps; do not claim new hosted website qualification."
+    },
+    {
+      "requirementId": "P1-KYA",
+      "priority": "P1",
+      "status": "LOCAL_PROOF_REUSED_HOSTED_NOT_RUN",
+      "evidence": [
+        "tests/fixtures/agent-evaluation.mjs",
+        "lib/swarm/agent-message.ts"
+      ],
+      "remaining": "Local enrolled-key synthetic identity proof exercised; hosted identity enrollment/continuity still requires qualified tenant access."
+    },
+    {
+      "requirementId": "P1-SWARM",
+      "priority": "P1",
+      "status": "LOCAL_REGRESSION_RETAINED",
+      "evidence": [
+        "tests/integrated-agent-evaluation-postgres.test.mjs"
+      ],
+      "remaining": "Current scope/expiry/limit/revocation/shared-budget assertions retained; hosted rollout not authorized here."
+    },
+    {
+      "requirementId": "P1-REPLICANT",
+      "priority": "P1",
+      "status": "LOCAL_LIFECYCLE_IMPLEMENTED_SEPARATE_RELEASE",
+      "evidence": [
+        "lib/replicant/engine.ts",
+        "lib/replicant/server.ts"
+      ],
+      "remaining": "Qualify operator-owned lifecycle policies/anchors, original evidence and compromise uncertainty; deployment activation and durable external anchors pending."
+    },
+    {
+      "requirementId": "P1-CRYPTO-INVENTORY",
+      "priority": "P1",
+      "status": "REVIEWED_SOURCE_INVENTORY_21_SURFACES",
+      "evidence": [
+        "cryptographic-inventory.json"
+      ],
+      "remaining": "Source inventory complete for enumerated scope; live provider/KMS/transport/cipher-suite and backup metadata remain unverified."
+    },
+    {
+      "requirementId": "P1-LIFECYCLE",
+      "priority": "P1",
+      "status": "LOCAL_IMPLEMENTED_QUALIFICATION_IN_PROGRESS",
+      "evidence": [
+        "lib/trust-receipts/key-lifecycle.ts",
+        "tests/receipt-key-lifecycle.test.mjs"
+      ],
+      "remaining": "Final exact-SHA tests and custody/lifecycle documentation; no Production key rotation."
+    },
+    {
+      "requirementId": "P1-CIPHER",
+      "priority": "P1",
+      "status": "LOCAL_READ_ONLY_IMPLEMENTED",
+      "evidence": [
+        "lib/soc/cipher.ts",
+        "lib/soc/workflow.ts",
+        "tools/cipher/discover.mjs"
+      ],
+      "remaining": "Local identity/delegation boundaries and source discovery; hosted registration/scheduler and continuous advisory feed are not enabled."
+    },
+    {
+      "requirementId": "P1-THREAT-CREDENTIAL-PILOT",
+      "priority": "P1",
+      "status": "RETAINED_SCOPE_NO_NEW_LIVE_PILOT",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\MASTER-SYSTEM-INVENTORY.md"
+      ],
+      "remaining": "Threat intelligence and credential exposure workstream retained; no unapproved new provider/subscription or credential exfiltration."
+    },
+    {
+      "requirementId": "P1-SEO-GEO-COMPETITIVE",
+      "priority": "P1",
+      "status": "RETAINED_NOT_REAUDITED",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+      ],
+      "remaining": "Retain existing SEO/GEO/competitive intelligence gates; no new commercial claims."
+    },
+    {
+      "requirementId": "P1-REGULATORY",
+      "priority": "P1",
+      "status": "RETAINED_EVIDENCE_REVIEW_REQUIRED",
+      "evidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+      ],
+      "remaining": "Retain regulatory evidence and specialist approval; no certification/legal compliance claim from cryptographic tests."
+    },
+    {
+      "requirementId": "RESEARCH-PACKT",
+      "priority": "P1",
+      "status": "PINNED_RESEARCH_APPLIED_NO_DEPENDENCIES_ADOPTED",
+      "evidence": [
+        "RESEARCH-AND-ROADMAP.md"
+      ],
+      "remaining": "MIT attribution requirements and reproducibility issues recorded; no educational code copied."
+    },
+    {
+      "requirementId": "RESEARCH-DEC2026",
+      "priority": "P1",
+      "status": "PRIMARY_GUIDANCE_REVIEWED",
+      "evidence": [
+        "RESEARCH-AND-ROADMAP.md"
+      ],
+      "remaining": "Distinguish theoretical attacks, provider announcements and implemented local mitigations; no practical RSA/ECC/Ed25519 break asserted."
+    },
+    {
+      "requirementId": "PILOT-MLDSA",
+      "priority": "2027",
+      "status": "ISOLATED_LOCAL_PILOT_IMPLEMENTED",
+      "evidence": [
+        "tools/crypto/ml-dsa-pilot.mjs"
+      ],
+      "remaining": "Final exact-SHA benchmark, format/SDK compatibility gaps and explicit AND hybrid policy. Not hosted Staging or Production qualified."
+    }
+  ],
+  "authenticatedApiOperations": [
+    {
+      "operationId": "openIncident",
+      "method": "POST",
+      "path": "/api/v1/incidents",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getIncident",
+      "method": "GET",
+      "path": "/api/v1/incidents/{incidentId}",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "appendIncidentChronology",
+      "method": "POST",
+      "path": "/api/v1/incidents/{incidentId}/chronology",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "replayIncident",
+      "method": "GET",
+      "path": "/api/v1/incidents/{incidentId}/replay",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "exportIncident",
+      "method": "POST",
+      "path": "/api/v1/incidents/{incidentId}/exports",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "registerAgent",
+      "method": "POST",
+      "path": "/api/v1/agents",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getAgent",
+      "method": "GET",
+      "path": "/api/v1/agents/{agentId}",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "listWorkloadBindings",
+      "method": "GET",
+      "path": "/api/v1/agents/{agentId}/workload-bindings",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "registerWorkloadBinding",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/workload-bindings",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "revokeWorkloadBinding",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/workload-bindings/{bindingId}/revoke",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "registerAgentCredential",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/credentials",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "registerAgentManifest",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/manifest",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "issueAgentChallenge",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/challenge",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "submitAgentHeartbeat",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/heartbeat",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "submitAgentProof",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/proof",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getAgentAuthority",
+      "method": "GET",
+      "path": "/api/v1/agents/{agentId}/authority",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "listAgentAuthorities",
+      "method": "GET",
+      "path": "/api/v1/agents/{agentId}/authorities",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "grantAgentAuthority",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/authorities",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getAgentAuthorityVersion",
+      "method": "GET",
+      "path": "/api/v1/agents/{agentId}/authorities/{authorityId}",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "revokeAgentAuthority",
+      "method": "POST",
+      "path": "/api/v1/agents/{agentId}/authorities/{authorityId}/revoke",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getAgentTrustState",
+      "method": "GET",
+      "path": "/api/v1/agents/{agentId}/trust-state",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "requestTrustDecision",
+      "method": "POST",
+      "path": "/api/v1/trust/decisions",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "requestOpenGraphSiteMetadata",
+      "method": "POST",
+      "path": "/api/v1/tools/opengraph/site",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "requestWorkloadDecision",
+      "method": "POST",
+      "path": "/api/v1/workloads/{agentId}/decisions",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getReview",
+      "method": "GET",
+      "path": "/api/v1/reviews/{reviewReference}",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "resolveReview",
+      "method": "POST",
+      "path": "/api/v1/reviews/{reviewReference}/resolve",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "submitAgentAssertedEvidence",
+      "method": "POST",
+      "path": "/api/v1/evidence",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getTrustTransaction",
+      "method": "GET",
+      "path": "/api/v1/trust/transactions/{transactionId}",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getTrustTransactionReplay",
+      "method": "GET",
+      "path": "/api/v1/trust/transactions/{transactionId}/replay",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "getTrustTransactionReceipt",
+      "method": "GET",
+      "path": "/api/v1/trust/transactions/{transactionId}/receipt",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    },
+    {
+      "operationId": "submitTrustTransactionOutcome",
+      "method": "POST",
+      "path": "/api/v1/trust/transactions/{transactionId}/outcomes",
+      "status": "PENDING_AUTHENTICATED_ONBOARDING",
+      "httpStatus": null,
+      "requestId": null,
+      "authenticatedPrincipalVerified": false,
+      "actualEffectEvidence": null
+    }
+  ],
+  "remainingPullRequests": [
+    {
+      "number": 145,
+      "sha": "54a3cbb48f7726a951b7602234e54af508fd4a1a",
+      "title": "Add read-only REPLICANT historical decision investigation",
+      "draft": true
+    },
+    {
+      "number": 144,
+      "sha": "fa7e99ddb10af1b9ad29db0dc8f69adafe9f5efc",
+      "title": "Release: Cyber Sentinels consolidated candidate",
+      "draft": true
+    },
+    {
+      "number": 143,
+      "sha": "9b58683a63ce71b7f6d48936dfd71f90f52b15c3",
+      "title": "docs: clarify current bilingual website status",
+      "draft": false
+    },
+    {
+      "number": 142,
+      "sha": "c6f84ebefd901725440f602288016c741d004b2c",
+      "title": "Execution 03: integrated shared-quota enforcement and bounded SOC inference",
+      "draft": true
+    },
+    {
+      "number": 141,
+      "sha": "f0b0f3258124212b5f0bda96ecdccef4fb0dd803",
+      "title": "feat(website): add bilingual River Crossing loop-limit simulation",
+      "draft": true
+    },
+    {
+      "number": 139,
+      "sha": "f355f8f729104e0c04440ba3ed6cd35002aaef70",
+      "title": "feat(soc): connect signed detection to governed synthetic response",
+      "draft": true
+    },
+    {
+      "number": 136,
+      "sha": "582acc889afbe59991ea307bc5e4a2b986b11c0e",
+      "title": "feat(website): add bilingual Ribagorza watchtower simulations",
+      "draft": true
+    },
+    {
+      "number": 135,
+      "sha": "202117ae82a48a7f8d536c29d5d700e8fbf11c70",
+      "title": "feat(tenente): authenticate watchtower warnings without granting authority",
+      "draft": true
+    },
+    {
+      "number": 134,
+      "sha": "25f82561435be959e4b14b61873fb454cc1aa51a",
+      "title": "test(tenente): prove River Crossing at a controlled destination",
+      "draft": true
+    },
+    {
+      "number": 133,
+      "sha": "13a3485bb8a6ec8af720ec579bcf6b357003dec6",
+      "title": "website: complete English-Spanish public pages and qualification gates",
+      "draft": true
+    },
+    {
+      "number": 132,
+      "sha": "ad4a0e907a48bdb687351672355cddc5e74e2c00",
+      "title": "security: add atomic single-use approval consumption",
+      "draft": true
+    },
+    {
+      "number": 131,
+      "sha": "44b3c04f7f8431524c8a8d93d2f74751d957c2a4",
+      "title": "fix: require durable single-use approval dispatch claims",
+      "draft": true
+    },
+    {
+      "number": 130,
+      "sha": "e155cd35cf8f12fae94186c1fb3e7c55c86a2be8",
+      "title": "feat(auth): tenant-bound OIDC workload API",
+      "draft": false
+    },
+    {
+      "number": 129,
+      "sha": "6a0c1813abcfadb9dd8d2af2b29baa569f33b8af",
+      "title": "Release approved website changes for 3 November 2026",
+      "draft": true
+    },
+    {
+      "number": 128,
+      "sha": "ab88dbfc848ee09f1ef08d28fd3f1d871981165f",
+      "title": "Prevent high-consequence approval reuse and revalidate before tool dispatch",
+      "draft": true
+    },
+    {
+      "number": 123,
+      "sha": "43af4fcf96481039fcb920ce7871b3bf39842e2b",
+      "title": "test(swarm): delegation property tests, enterprise-context interface and maturity matrix",
+      "draft": true
+    },
+    {
+      "number": 118,
+      "sha": "f144fd079043c72c981a3a29e029cad39e89a3cc",
+      "title": "TENENTE swarm: authority enforcement and authenticated runtime cancellation",
+      "draft": true
+    },
+    {
+      "number": 116,
+      "sha": "1138150889ec1237a848073f352881d93b72484b",
+      "title": "Harden recovery and governance; rehearse Production migrations",
+      "draft": true
+    },
+    {
+      "number": 100,
+      "sha": "3ddf30f61a981ae5c8c12e88e55a4dd9d9db3267",
+      "title": "chore(deps): bump stripe from 22.4.0 to 22.6.2",
+      "draft": false
+    }
+  ],
+  "pullRequestSnapshotQualification": "RETAINED_DECEMBER_5_SOURCE; not asserted current; no closure/merge claimed",
+  "blockedHostedPrerequisites": [
+    "Functional saved-config SMTP test and actual authorized delivery",
+    "Authenticated owner-approved Staging customer",
+    "Fresh recovery secure access",
+    "Required independent human review",
+    "Separate publication/deployment authorization"
+  ],
+  "nextExecutableLocalWork": [
+    "Finalize lifecycle and normal Treasury HTTP/SDK qualification",
+    "Preserve exact-SHA evidence, inventory and performance/pilot results"
+  ],
+  "previousQualification": {
+    "implementationSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
+    "evidenceSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
+    "integratedPassed": 33,
+    "existingRegressionPassed": 105
+  },
+  "supabaseSupportReadback": {
+    "ticket": "SU-584240",
+    "humanResponseFound": false,
+    "readOnlySearchDate": "2026-12-08",
+    "messageSentThisWorkstream": false
+  },
+  "freshReleaseReadback": {
+    "readDate": "2026-12-08",
+    "pullRequests": [
+      {
+        "number": 144,
+        "url": "https://github.com/emeaexecutive/Cyber-Sentinels-V2/pull/144",
+        "headSha": "fa7e99ddb10af1b9ad29db0dc8f69adafe9f5efc",
+        "headBranch": "release/execution19-qualified-candidate",
+        "state": "open",
+        "draft": true,
+        "merged": false
+      },
+      {
+        "number": 145,
+        "url": "https://github.com/emeaexecutive/Cyber-Sentinels-V2/pull/145",
+        "headSha": "54a3cbb48f7726a951b7602234e54af508fd4a1a",
+        "headBranch": "feature/replicant-forensic-verification",
+        "state": "open",
+        "draft": true,
+        "merged": false
+      }
+    ],
+    "coreReviewSubmissions": 18,
+    "approvedHumanReviews": 0,
+    "mutationsPerformed": false
+  }
+}

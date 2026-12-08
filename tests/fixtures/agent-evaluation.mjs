@@ -42,6 +42,7 @@ export async function agentEvaluation(t) {
   const dbname=(await sql.db.query('select current_database() as name')).rows[0].name;
   const observer=new pg.Client({host:'127.0.0.1',port:55473,user:'postgres',database:dbname});await observer.connect();cleanup.push(()=>observer.end());
   const destinationKeys=generateKeyPairSync('ed25519'),platformKeys=h.receiptKeys;
+  const evidenceSigners=new Map([['platform',platformKeys],['destination',destinationKeys]]);let activeEvidenceSigner='platform';
   const context={tenantId:h.tenant,operatorId:'synthetic-investigator',canInvestigate:true,
     trustedKeys:new Map([['platform',platformKeys.publicKey],['destination',destinationKeys.publicKey]]),trustedDestinationKeyIds:new Set(['destination'])};
   async function observe() {
@@ -58,9 +59,9 @@ export async function agentEvaluation(t) {
     const receipt=await h.control.contain(h.tenant,'operator',{kind:which==='intermediate'?'agent':'chain',id:which==='intermediate'?'agent:2':'agent:1'},'integrated-regression');
     authorityChanges.push({authorityId:which==='intermediate'?'delegation:child':initial.id,state:'REVOKED',at,receiptDigest:receipt.digest});h.advance(1);
   }
-  function signEvidence(bundle,id,kind,payload,at,key='platform') {
+  function signEvidence(bundle,id,kind,payload,at,key=activeEvidenceSigner) {
     const content=evidenceContent({id,tenantId:bundle.tenantId,kind,occurredAt:at,payload});
-    const e={...content,digest:hashCanonical(content),signature:signAuthorityReceipt(content,{tenantId:bundle.tenantId,receiptId:id,keyId:key,privateKey:key==='destination'?destinationKeys.privateKey:platformKeys.privateKey})};
+    const e={...content,digest:hashCanonical(content),signature:signAuthorityReceipt(content,{tenantId:bundle.tenantId,receiptId:id,keyId:key,privateKey:evidenceSigners.get(key).privateKey})};
     bundle.evidence.push(e);return e;
   }
   function grantsAt(payment) {
@@ -68,12 +69,12 @@ export async function agentEvaluation(t) {
     const child={...root,id:'delegation:child',grantorId:'agent:1',grantorType:'ai_agent',granteeId:'agent:2',parentGrantId:root.id,maxDelegationDepth:payment.agentId==='agent:3'?1:0,revokedAt:state.intermediateRevokedAt,scope:state.expanded?['PAYMENT','ADMIN']:['PAYMENT'],expiresAt:state.childExpiresAt??root.expiresAt,financialLimit:state.childFinancialLimit??root.financialLimit,executionLimit:state.childExecutionLimit??root.executionLimit};
     return payment.agentId==='agent:3'?[root,child,{...child,id:'delegation:grandchild',grantorId:'agent:2',granteeId:'agent:3',parentGrantId:child.id,maxDelegationDepth:0,revokedAt:null}]:payment.agentId==='agent:2'?[root,child]:[root];
   }
-  async function decide(payment=h.payment(),{tool='PAYMENT',review=false}={}) {
+  async function decide(payment=h.payment(),{tool='PAYMENT',review=false,financialDecision,receiptPublicKey=platformKeys.publicKey}={}) {
     if(review)await h.treasury.configure(h.tenant,'operator',{...h.policy,version:'v2',approvalThreshold:1});
     if(review)payment={...payment,policyVersion:'v2'};
     const signed=h.signed(payment),at=new Date(h.deps.now()).toISOString();
-    const financial=await h.treasury.authorize(h.tenant,signed);
-    assert.equal(verifyAuthorityReceipt(financial.event,financial.signature,{tenantId:h.tenant,receiptId:financial.event.digest,trustedKeys:new Map([['sandbox:receipt:v1',platformKeys.publicKey]])}),true);
+    const financial=financialDecision??await h.treasury.authorize(h.tenant,signed);
+    assert.equal(verifyAuthorityReceipt(financial.event,financial.signature,{tenantId:h.tenant,receiptId:financial.event.digest,trustedKeys:new Map([[financial.signature.keyId,receiptPublicKey]])}),true);
     const f=authorityFixture();f.parentAuthority.enterpriseId=h.tenant;f.delegation.enterpriseId=h.tenant;f.acceptance.enterpriseId=h.tenant;f.delegateIdentity.enterpriseId=h.tenant;
     f.parentAuthority.scope=structuredClone(f.parentAuthority.scope);f.delegation.scope=structuredClone(f.delegation.scope);
     for(const obj of [f.parentAuthority,f.delegation])Object.assign(obj.scope,{permittedActions:['payment'],permittedTools:['payment'],permittedTargets:['supplier:approved'],environments:['sandbox'],financialLimit:10000000});
@@ -100,7 +101,7 @@ export async function agentEvaluation(t) {
   async function reconstruct(run,{missing=false,tamper=false,contradict=false,wrongRequest=false,forgedAuthority=false}={}) {
     const rows=await effects(run.payment),count=rows.length,now=new Date(h.deps.now()+1).toISOString();
     const b=structuredClone(run.bundle);
-    for(const [i,c] of authorityChanges.filter(c=>c.at>=b.decidedAt).entries())signEvidence(b,'change:'+i,'AUTHORITY_CHANGE',{transactionId:b.transactionId,authorityId:c.authorityId,state:c.state,sourceReceiptDigest:c.receiptDigest},c.at);
+    for(const [i,c] of authorityChanges.entries())signEvidence(b,'change:'+i,'AUTHORITY_CHANGE',{transactionId:b.transactionId,authorityId:c.authorityId,state:c.state,sourceReceiptDigest:c.receiptDigest},c.at);
     const payload={transactionId:b.transactionId,sourceClass:'DESTINATION_OBSERVER',status:count?'SUCCEEDED':'PREVENTED',effectCount:count,requestDigest:run.digest,attemptedAt:new Date(h.deps.now()).toISOString(),committedAt:count?new Date(rows[0].at).toISOString():null,destinationRowDigests:rows.map(hashCanonical)};
     if(wrongRequest)payload.requestDigest='f'.repeat(64);
     if(forgedAuthority){const old=b.evidence.find(e=>e.id==='grant:0');b.evidence=b.evidence.filter(e=>e.id!==old.id);signEvidence(b,old.id,'AUTHORITY',old.payload,old.occurredAt,'destination');}
@@ -154,6 +155,7 @@ export async function agentEvaluation(t) {
     return result;
   }
   async function addGrandchild(){const current=await h.read();h.actors.set('agent:3',{id:'agent:3',tenantId:h.tenant,kind:'agent',controlledBy:[],permissions:[],credentialVersion:1,expiresAt:h.deps.now()+3600000});await h.control.register(h.tenant,'operator',current.collectives['swarm:1'],{id:'agent:3',swarmId:'swarm:1',parentId:'agent:2',credentialVersion:1,state:'ACTIVE',heartbeatAt:0,heartbeatSequence:0,expiresAt:h.deps.now()+3600000});const pair=generateKeyPairSync('ed25519');h.keys.set('agent:3',pair);await h.control.enrollRuntimeKey(h.tenant,'operator','agent:3',pair.publicKey.export({type:'spki',format:'pem'}));const s=await h.read();h.actors.get('agent:3').credentialVersion=s.members['agent:3'].credentialVersion;await h.beat('agent:3',2);}
-  return {...h,sql,observer,observe,effects,decide,reconstruct,revoke,dispatch,state,context,signEvidence,authorityChanges,barrier,executionClassification,configureAuthority,addGrandchild,executeNative,
+  function setEvidenceSigner(id,pair){evidenceSigners.set(id,pair);context.trustedKeys.set(id,pair.publicKey);activeEvidenceSigner=id;}
+  return {...h,setEvidenceSigner,sql,observer,observe,effects,decide,reconstruct,revoke,dispatch,state,context,signEvidence,authorityChanges,barrier,executionClassification,configureAuthority,addGrandchild,executeNative,
     subset:validateDelegatedAuthoritySubset,swarmRequestDigest,engine:metadata.states.length>=0?'Real PostgreSQL via existing SWARM RPC persistence':'invalid'};
 }

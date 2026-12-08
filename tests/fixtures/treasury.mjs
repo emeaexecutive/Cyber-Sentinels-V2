@@ -21,7 +21,7 @@ export async function treasuryFixture(options = {}) {
     approverActive: (t, id) => { const a = h.actors.get(id); return !!a && a.tenantId === t && a.kind === 'human' && !a.controlledBy.length && a.permissions.includes('swarm:approve') && a.expiresAt > h.deps.now(); },
     authority: (s, p) => (options.graph ?? (g => g))({ tenantId: s.tenantId, subjectId: p.agentId, workflowId: 'workflow:1', action: 'PAYMENT', purpose: 'TREASURY_PAYMENT', resource: p.destination, grants: [{ id: authority, tenantId: s.tenantId, grantorId: 'owner', grantorType: 'human', granteeId: p.agentId, granteeType: 'ai_agent', scope: ['PAYMENT'], resourceScope: ['supplier:approved'], maxDelegationDepth: 2, issuedAt: new Date(h.deps.now() - 1000).toISOString(), expiresAt: new Date(h.deps.now() + 3600000).toISOString() }] }, s, p),
     signingKey: receiptKeys.privateKey, signingKeyId: 'sandbox:receipt:v1' };
-  const make = store => new TreasurySandbox({ ...dependencies, store: store ?? h.store });
+  const make = (store, signer = {}) => new TreasurySandbox({ ...dependencies, ...signer, store: store ?? h.store });
   const payment = (overrides = {}) => ({ tenantId: tenant, agentId: 'agent:1', requestId: 'payment:0001', amountMinor: 5000000, ...policy.routes[0], policyVersion: 'v1', expiresAt: h.deps.now() + 60000, environment: 'sandbox', ...overrides });
   const signed = (p = payment(), privateKey = keys.get(p.agentId).privateKey) => ({ payment: p, signature: sign(null, Buffer.from(paymentSigningPayload(p)), privateKey).toString('base64url') });
   return { ...h, policy, keys, receiptKeys, make, treasury: make(), payment, signed, tenant };

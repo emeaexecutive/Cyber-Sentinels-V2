@@ -46,6 +46,18 @@ jobs:
         env:
           NATIVE_CURRENT_PG_PORT: '5432'
           NATIVE_CURRENT_PG_PASSWORD: local-synthetic-ci-only
+      - name: Receipt lifecycle and read-only CIPHER unit regressions
+        run: npm run test:crypto-lifecycle
+      - name: Treasury HTTP signing rotation and evidence continuity
+        run: npm run test:treasury-lifecycle:postgres
+        env:
+          TENENTE_LOCAL_PG_PORT: '55473'
+          PGPASSWORD: local-synthetic-ci-only
+      - name: Controlled MCP security overhead observations
+        run: npm run test:mcp-performance:postgres
+        env:
+          TENENTE_LOCAL_PG_PORT: '55473'
+          PGPASSWORD: local-synthetic-ci-only
       - name: Integrated agent decision, destination and forensic evaluation
         run: npm run test:agent-evaluation:postgres
         env:
@@ -59,6 +71,8 @@ jobs:
           path: |
             artifacts/execution26/agent-evaluation-matrix.json
             artifacts/execution26/proofs/*.json
+            artifacts/execution26/crypto/*.json
+            artifacts/execution26/crypto/proofs/*.json
           if-no-files-found: error
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
