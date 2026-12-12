@@ -16,8 +16,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_RESET_GENERIC_MESSAGE,
   validateNewPassword,
-  isPasswordRecoverySession,
-  PASSWORD_RECOVERY_PATH,
+  recoveryNavigationPath,
 } from "@/lib/auth/password-recovery";
 import { resolveSafeInternalRedirect } from "@/lib/auth/safe-redirect";
 import { createClient } from "@/lib/supabase/client";
@@ -392,10 +391,11 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
         if (data.user) {
           const verified = await supabase.auth.getClaims();
           if (!current()) return;
-          if (!verified.error && isPasswordRecoverySession(verified.data?.claims)) {
+          const recoveryDestination = !verified.error ? recoveryNavigationPath(verified.data?.claims) : null;
+          if (recoveryDestination) {
             setExperienceState("SIGNED_OUT");
             if (searchParams.get("mode") !== "forgot-password" && searchParams.get("error") !== "recovery_link_invalid") {
-              window.location.replace(PASSWORD_RECOVERY_PATH);
+              window.location.replace(recoveryDestination);
             }
             return;
           }

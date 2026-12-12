@@ -75,7 +75,8 @@ export function harness() {
     "./globals.css": {},
     "@/components/global-navigation": { GlobalNavigation: ({ accessLevel }) => React.createElement("nav", { "data-access": accessLevel }) },
     "@/components/trust-os/enterprise-shell": { EnterpriseTrustOSShell: ({ children }) => React.createElement("section", { "data-enterprise-shell": true }, children) },
-    "@/lib/admin-auth": { isAdminAllowlisted: () => true, hasAdminVerifiedCookie: async () => true },
+    "@/lib/auth/auth-replay-events": { recordAuthReplayEvent: async () => {} },
+    "@/lib/admin-auth": { adminVerifiedCookieName: "cyber_admin_verified", getAdminCookieOptions: () => ({httpOnly:true,secure:true,sameSite:"strict",path:"/"}), isAdminAllowlisted: () => true, hasAdminVerifiedCookie: async () => true },
     "@/lib/core/platform-health": { buildPlatformHealth: () => { throw new Error("Recovery must not read admin health"); } },
     "@/components/report-issue": { ReportIssue: () => null },
     "@/components/public-page-adoption-rail": { PublicPageAdoptionRail: () => null },
@@ -223,4 +224,29 @@ test("Turnstile rejection prevents recovery email dispatch", async () => {
   }));
   assert.equal(response.status, 400);
   assert.equal(h.calls.length, 0);
+});
+
+
+test("expired recovery exits through normal logout and cannot regain application authority", async () => {
+  const h=harness();await h.begin();h.expire();await h.client().auth.refreshSession();h.jar.set("cyber_admin_verified","true");
+  const verified=await h.client().auth.getClaims();
+  const policy=h.load("lib/auth/password-recovery.ts");
+  assert.equal(policy.recoveryNavigationPath(verified.data.claims),"/api/auth/logout");
+  assert.equal((await h.guard("/api/operational-entities")).status,403);
+  const page=await h.load("app/account/reset-password/page.tsx").default({});
+  const html=renderToStaticMarkup(page);
+  assert.match(html,/action="\/api\/auth\/logout"/);assert.match(html,/Continue to sign in/);
+  const before=h.calls.length;
+  const response=await h.load("app/api/auth/logout/route.ts").POST(h.request("/api/auth/logout",{}));h.apply(response);
+  assert.equal(response.status,303);assert.equal(new URL(response.headers.get("location")).pathname,"/login");
+  assert.equal(h.jar.has("cyber_password_recovery"),false);assert.equal(h.jar.has("cyber_admin_verified"),false);
+  assert.equal([...h.jar.keys()].some(k=>k.startsWith("sb-")),false);
+  assert.equal(h.calls.slice(before).some(c=>/recover|verify|user$/.test(c.path)&&c.method!=="GET"),false,"exit must not issue recovery or change a password");
+});
+test("only recent verified recovery continues to password update; ordinary sessions never select recovery",()=>{
+ const h=harness(),policy=h.load("lib/auth/password-recovery.ts"),now=Math.floor(Date.now()/1000);
+ assert.equal(policy.recoveryNavigationPath({session_id:"fixture",amr:[{method:"recovery",timestamp:now}]}),"/account/reset-password");
+ assert.equal(policy.recoveryNavigationPath({session_id:"fixture",amr:[{method:"password",timestamp:now}]}),null);
+ assert.equal(policy.recoveryNavigationPath(null),null);
+ assert.equal(policy.recoveryNavigationPath({amr:[{method:"recovery",timestamp:now}]}),"/api/auth/logout");
 });

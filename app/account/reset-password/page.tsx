@@ -42,9 +42,14 @@ export default async function ResetPasswordPage(props: { searchParams?: Promise<
             <p className="mt-4 text-sm leading-6 text-zinc-400">
               {copy.expiredBody}
             </p>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit" className="brand-primary-action mt-7 block w-full p-4 text-center">
+                {copy.continue}
+              </button>
+            </form>
             <Link
               href={accountHref("/login?mode=forgot-password", locale)}
-              className="brand-primary-action mt-7 block w-full p-4 text-center"
+              className="mt-5 block text-center text-sm underline"
             >
               {copy.requestLink}
             </Link>
