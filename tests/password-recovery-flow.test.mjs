@@ -250,3 +250,12 @@ test("only recent verified recovery continues to password update; ordinary sessi
  assert.equal(policy.recoveryNavigationPath(null),null);
  assert.equal(policy.recoveryNavigationPath({amr:[{method:"recovery",timestamp:now}]}),"/api/auth/logout");
 });
+
+
+test("recovery quarantine blocks password submission before provider authentication",async()=>{
+ const h=harness();await h.begin();h.expire();await h.client().auth.refreshSession();
+ const before=h.calls.length;
+ const response=await h.guard("/api/auth/submit",{},"POST");
+ assert.equal(response.status,403);assert.deepEqual(await response.json(),{error:"PASSWORD_RECOVERY_REQUIRED"});
+ assert.equal(h.calls.slice(before).some(c=>c.method==="POST"&&c.path.endsWith("/token")),false);
+});

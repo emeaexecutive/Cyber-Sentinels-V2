@@ -292,6 +292,12 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
 
   function showAuthFailure(error: unknown, fallback: string) {
     const code = (error as { code?: string } | null)?.code;
+    if (code === "PASSWORD_RECOVERY_REQUIRED") {
+      // Close this browser's recovery session through the existing logout route.
+      // Never replay the password request or promote a recovery JWT to normal access.
+      window.location.replace("/api/auth/logout");
+      return;
+    }
     if (code === "auth_outcome_unknown" || code === "auth_transport_error") {
       setExperienceState("AUTHENTICATION_FAILED"); setMessage(copy.outcomeUnknown); return;
     }
@@ -466,6 +472,9 @@ export default function LoginExperience({ locale }: { locale: PublicLocale }) {
         body: JSON.stringify({ operation, email: email.trim(), password: operation === "password" || operation === "signup" ? password : undefined, turnstileToken }),
       });
       const result = await response.json();
+      if (response.status === 403 && result.error === "PASSWORD_RECOVERY_REQUIRED") {
+        return { data: {}, error: { code: "PASSWORD_RECOVERY_REQUIRED", message: "Recovery session must be closed before normal sign-in." } };
+      }
       if (result.data?.session) {
         const client = getSupabaseClient();
         if (!client) throw new Error("Authentication unavailable");

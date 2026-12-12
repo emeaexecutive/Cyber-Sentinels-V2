@@ -126,10 +126,19 @@ async function withFixture(options, run) {
       if (url.pathname === "/api/auth/submit") {
         assert.equal(req.method, "POST");
         authenticationCalls++;
+        if (options.recoveryQuarantine) {
+          res.statusCode = 403;
+          return send("application/json", '{"error":"PASSWORD_RECOVERY_REQUIRED"}');
+        }
         return respondAtBoundary("authentication", () => {
           res.setHeader("Set-Cookie", "fixture_authenticated=1; Path=/; HttpOnly; SameSite=Lax");
           send("application/json", '{"error":null,"data":{"session":{"access_token":"fixture-access","refresh_token":"fixture-refresh"}}}');
         });
+      }
+      if (url.pathname === "/api/auth/logout") {
+        documentRequests.push({path:url.pathname,destination:req.headers["sec-fetch-dest"],authenticated:false});
+        res.writeHead(303, { location: "/login", "cache-control": "no-store", "set-cookie":"fixture_authenticated=; Path=/; Max-Age=0" });
+        return res.end();
       }
       if (url.pathname === "/api/auth/replay-event") {
         assert.equal(req.method, "POST");
@@ -384,3 +393,21 @@ for (const width of [1440, 390]) {
     });
   });
 }
+
+
+test("recovery-quarantined password POST exits locally without retry, session installation or protected navigation",async()=>{
+ await withFixture({recoveryQuarantine:true},async(fixture)=>{
+  const {page,origin}=fixture;
+  await page.goto(`${origin}/login`);
+  await page.getByLabel("Email",{exact:true}).fill("fixture@example.test");
+  await page.getByPlaceholder("Password",{exact:true}).fill("fixture-password");
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  await page.waitForFunction(()=>location.pathname==="/login"&&window.__fixture.documentId>1&&window.__fixtureMounted);
+  assert.equal(fixture.authenticationCalls(),1,"no automatic replay of password or CAPTCHA token");
+  assert.ok(fixture.documentRequests.some(r=>r.path==="/api/auth/logout"));
+  assert.deepEqual(fixture.replayEvents,[]);
+  assert.equal(await page.locator("[data-protected-fixture]").count(),0);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("fixture-protected-renders")||"[]")),[]);
+  assert.equal(await page.getByText("We couldn't sign you in. Please try again.",{exact:true}).count(),0);
+ });
+});
