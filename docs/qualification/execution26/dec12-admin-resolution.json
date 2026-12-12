@@ -33,7 +33,9 @@
     "browserRecoveryChecks": 8,
     "normalLoginBrowserChecks": 13,
     "typecheck": "PASS",
-    "lint": "PASS"
+    "lint": "PASS",
+    "finalTypecheck": "PASS",
+    "finalLint": "PASS"
   },
   "limitations": [
     "Exact Incognito cookie contents not inspected",
@@ -53,7 +55,8 @@
     "boundToApprovedSyntheticCustomer": true,
     "expiresUtc": "2026-12-13T16:24:20.765801Z",
     "previewOwnerSettingBound": true,
-    "unrelatedTenantsChanged": false
+    "unrelatedTenantsChanged": false,
+    "workspaceProvisioning": "Normal authenticated customer form; Preview is pinned to the reserved tenant and wrong owner is rejected before insertion"
   },
   "privilegeManifestRepair": {
     "exactReviewedAdminBodyPinned": true,
@@ -62,5 +65,12 @@
     "realPostgresTestsPassed": 14,
     "editedFunctionAndUnrelatedGrantsRejected": true,
     "provisioningMembershipRestored": true
-  }
+  },
+  "dashboardCompatibility": {
+    "operator": "NOT IS NULL only",
+    "realPostgresTestsPassed": 15,
+    "exactNullAndEmptyTextCountsVerified": true,
+    "crossTenantRowsExcluded": true
+  },
+  "workspaceAndAdapterUnitTestsPassed": 15
 }

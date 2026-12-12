@@ -59,3 +59,12 @@ test('Back Office returns type assertion preserves bounded command and executes 
  assert.equal((await query).data,rows);await query;assert.equal(calls.length,1);assert.equal(calls[0].limit,8);
  assert.equal(calls[0].relation,'waitlist');assert.equal(calls[0].columns,'*');assert.throws(()=>client.from('waitlist').limit(1000));
 });
+
+
+test('dashboard not-null filtering accepts only the fixed operator and null value',async()=>{
+ const calls=[];const db=createScopedApplicationPort(async command=>{calls.push(command);return {data:[],error:null};});
+ await db.from('canonical_trust_transactions').select('transaction_id',{count:'exact',head:true}).not('trust_memory_reference','is',null);
+ assert.deepEqual(calls[0].filters,[{op:'not_is',column:'trust_memory_reference',value:null}]);
+ for(const [op,value] of [['eq',null],['is',false],['is','null']])assert.throws(()=>db.from('canonical_trust_transactions').not('trust_memory_reference',op,value));
+ assert.throws(()=>db.from('canonical_trust_transactions').not('bad);select 1','is',null));assert.equal(calls.length,1);
+});

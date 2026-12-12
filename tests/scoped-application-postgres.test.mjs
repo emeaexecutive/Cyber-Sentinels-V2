@@ -352,3 +352,15 @@ test('reviewed admin capability is pinned without relaxing customer execution pr
  await system.query('revoke execute on function qualification31.bound() from qualification31_login');
  assert.equal((await invoke({relation:'api_keys',action:'select',columns:'id',limit:1})).error,null);
 });
+
+
+test('dashboard NOT IS NULL preserves exact counts and cross-tenant isolation',async()=>{
+ await system.query('alter table public.canonical_trust_transactions add column trust_memory_reference text');
+ await system.query('update public.canonical_trust_transactions set trust_memory_reference=$1 where transaction_id in ($2,$3)',['memory:fixture',tx,foreignTx]);
+ await system.query('insert into public.canonical_trust_transactions(enterprise_id,transaction_id,actor_id,trust_memory_reference) values($1,$2,$3,$4)',[tenant,randomUUID(),clientId,'']);
+ const query=()=>sourceClient.from('canonical_trust_transactions').select('transaction_id',{count:'exact',head:true}).not('trust_memory_reference','is',null);
+ await assert.rejects(async()=>await query(),/SCOPED_FILTER_OPERATION_DENIED/);
+ await system.query('begin');try{await system.query(readFileSync('security/qualification/dashboard-not-null.sql','utf8'));await system.query('commit');}catch(error){await system.query('rollback');throw error;}
+ const result=await query();assert.equal(result.error,null);assert.equal(result.data,null);assert.equal(result.count,2,'counts include empty text but exclude NULL and foreign tenant');
+ await assert.rejects(invoke({relation:'canonical_trust_transactions',action:'select',columns:'transaction_id',filters:[{op:'not_is',column:'trust_memory_reference',value:'null'}]}),/SCOPED_NOT_DENIED/);
+});

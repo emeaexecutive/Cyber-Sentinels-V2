@@ -54,6 +54,7 @@ class ScopedQuery implements PromiseLike<ScopedResult> {
   private filter(op: string, column: string, value: unknown) { this.mutable(); this.command.filters!.push({ op, column: checkedIdentifier(column), value }); if (this.command.filters!.length > 32) throw new Error("SCOPED_FILTER_LIMIT"); return this; }
   eq(column: string, value: unknown) { return this.filter("eq", column, value); }
   gt(column: string, value: unknown) { return this.filter("gt", column, value); }
+  not(column: string, operator: string, value: unknown) { if (operator !== "is" || value !== null) throw new Error("SCOPED_NOT_DENIED"); return this.filter("not_is", column, null); }
   is(column: string, value: null | boolean) { return this.filter("is", column, value); }
   ilike(column: string, value: string) { return this.filter("ilike", column, value); }
   in(column: string, value: unknown[]) { if (!Array.isArray(value) || value.length > 501) throw new Error("SCOPED_IN_DENIED"); return this.filter("in", column, value); }
