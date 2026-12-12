@@ -333,3 +333,22 @@ test('actual PostgreSQL C-ordered policy/default catalog produces exact pins wit
   await assert.rejects(invoke({relation:'operational_entities',action:'select',columns:'*',filters:[],order:[],limit:1}),/SCOPED_RELATION_DEPENDENCY_DRIFT/);
  }finally{await db.query('drop policy "Users catalog regression" on public.operational_entities; drop policy "customer catalog regression" on public.operational_entities; alter table public.operational_entities drop column catalog_default');}
 });
+
+
+test('reviewed admin capability is pinned without relaxing customer execution privileges',async()=>{
+ await system.query('create table auth.users(id uuid primary key,email_confirmed_at timestamptz); create unique index scoped_admin_fixture_user on public.account_access_approvals(user_id)');
+ await system.query(readFileSync('security/qualification/staging-admin-approval.sql','utf8'));
+ await assert.rejects(invoke({relation:'api_keys',action:'select',columns:'id',limit:1}),/SCOPED_EFFECTIVE_PRIVILEGE_DRIFT/);
+ await system.query('begin');
+ try {await system.query(readFileSync('security/qualification/pin-staging-admin-capability.sql','utf8'));await system.query('commit');}catch(error){await system.query('rollback');throw error;}
+ assert.equal((await invoke({relation:'api_keys',action:'select',columns:'id',limit:1})).error,null);
+ const original=(await system.query("select pg_get_functiondef('qualification31.admin_approval(uuid,text,uuid,text,text)'::regprocedure) as definition")).rows[0].definition;
+ await system.query(original.replace('declare b','-- unreviewed body edit\ndeclare b'));
+ await assert.rejects(invoke({relation:'api_keys',action:'select',columns:'id',limit:1}),/SCOPED_EFFECTIVE_PRIVILEGE_DRIFT/);
+ await system.query(original);
+ assert.equal((await invoke({relation:'api_keys',action:'select',columns:'id',limit:1})).error,null);
+ await system.query('grant execute on function qualification31.bound() to qualification31_login');
+ await assert.rejects(invoke({relation:'api_keys',action:'select',columns:'id',limit:1}),/SCOPED_EFFECTIVE_PRIVILEGE_DRIFT/);
+ await system.query('revoke execute on function qualification31.bound() from qualification31_login');
+ assert.equal((await invoke({relation:'api_keys',action:'select',columns:'id',limit:1})).error,null);
+});
