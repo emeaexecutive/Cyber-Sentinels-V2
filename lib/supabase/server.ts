@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminVerifiedCookieName } from "@/lib/admin-auth";
+import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/password-recovery";
 import {
   getPublicSupabaseEnv,
   hasPublicSupabaseEnv,
@@ -53,7 +54,8 @@ async function clearAuthCookies() {
       .filter(
         (cookie) =>
           cookie.name.startsWith("sb-") ||
-          cookie.name === adminVerifiedCookieName
+          cookie.name === adminVerifiedCookieName ||
+          cookie.name === PASSWORD_RECOVERY_COOKIE
       )
       .forEach((cookie) => {
         cookieStore.set(cookie.name, "", expiredCookie);
