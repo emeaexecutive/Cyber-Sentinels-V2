@@ -1411,7 +1411,8 @@ export async function requestExternalExecutionIfAllowed(dependencies: CanonicalT
   try {
     return await dependencies.requestExternalExecution(record);
   } catch (error) {
-    // Persistence failures must remain failures; an executor exception proves no external effect.
+    // Persistence failures remain failures. An executor exception does not establish
+    // whether a destination committed; retain UNKNOWN rather than infer an effect.
     if (error && typeof error === "object" && "code" in error && error.code === "TRUST_TRANSACTION_PERSISTENCE_FAILED") throw error;
     return {
       configured: null,
@@ -1564,7 +1565,39 @@ export async function executeCanonicalTrustTransaction(input: CanonicalTrustTran
   const entityCanCollectEvidence = operationalEntity.lifecycleState === "active"
     && Boolean(operationalEntity.accountableOwnerId)
     && operationalEntity.accountableOwnerId !== "legacy_unresolved";
-  const evidence = entityCanCollectEvidence ? await collectConfiguredEvidence(dependencies, tenant, trustObject, input) : [];
+  let evidence: StoredProviderEvidence[] = [];
+  if (entityCanCollectEvidence) {
+    try {
+      evidence = await collectConfiguredEvidence(dependencies, tenant, trustObject, input);
+    } catch (error) {
+      // Storage/integrity errors cannot be turned into successful persistence.
+      if (error && typeof error === "object" && "code" in error
+        && error.code === "TRUST_TRANSACTION_PERSISTENCE_FAILED") throw error;
+      const timedOut = error instanceof Error && /timeout|timed out/i.test(`${error.name} ${error.message}`);
+      const reason = timedOut ? "PROVIDER_EVIDENCE_COLLECTION_TIMEOUT_UNAVAILABLE" : "PROVIDER_EVIDENCE_COLLECTION_UNAVAILABLE";
+      // Keep failure evidence in the existing canonical/Replay path. No exception
+      // text, provider response, credential or fabricated positive evidence is kept.
+      input = {
+        ...input,
+        managedControl: {
+          ...input.managedControl,
+          contradictions: [...new Set([...(input.managedControl?.contradictions ?? []), reason])],
+          contextEvidence: [
+            ...(input.managedControl?.contextEvidence ?? []),
+            {
+              providerClass: "CANONICAL_EVIDENCE_COLLECTION",
+              providerKey: "configured-evidence",
+              evidenceType: reason,
+              observedAt: requestedAt,
+              outcome: "UNKNOWN",
+              evidenceDigest: hashCanonical({ stage: "evidence_collection", reason }),
+              metadata: { stage: "evidence_collection", reason, authorizationReachedAtFailure: false, executionAttemptedAtFailure: false },
+            },
+          ],
+        },
+      };
+    }
+  }
   const decisionEligibleEvidence = evidence.filter((item) => !["agent_asserted", "unconfirmed"].includes(item.sourceClassification ?? "provider_asserted"));
   const providerEvidenceFresh = validateEvidenceFreshness(decisionEligibleEvidence, 86_400, requestedAt);
   const authority = await resolveAuthority(dependencies, tenant, trustObject);

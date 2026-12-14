@@ -1233,6 +1233,108 @@ test("an executor exception preserves ALLOW and lineage while persisting only a 
   assert.equal(receipt.executionContinuity.find((item) => item.stage === "CONSEQUENCE_OBSERVED").status, "missing");
 });
 
+test("provider timeout is retained as unavailable evidence in a non-executing canonical receipt and Replay", async () => {
+  const h = dependencies();
+  const input = transactionInput();
+  const before = structuredClone(input);
+  h.deps.loadConfiguredEvidence = async () => { h.calls.push("collectConfiguredEvidence"); throw new Error("Provider timed out: fixture-private-detail"); };
+  const receipt = await executeCanonicalTrustTransaction(input, h.deps);
+  assert.equal(receipt.decision, "REVIEW");
+  assert.equal(receipt.externalExecution.outcome, "NOT_REQUESTED");
+  assert.equal(receipt.externalExecution.requested, false);
+  assert.ok(receipt.reasonCodes.includes("PROVIDER_EVIDENCE_COLLECTION_TIMEOUT_UNAVAILABLE"));
+  assert.ok(h.calls.includes("resolveAuthority"));
+  assert.ok(h.calls.includes("resolvePolicyVersion"));
+  assert.equal(h.calls.includes("requestExternalExecutionIfAllowed"), false);
+  assert.equal(h.persisted.length, 1);
+  assert.equal(h.replayed.length, 1);
+  assert.equal(h.replayed[0].decision, "REVIEW");
+  assert.ok(h.replayed[0].reasonCodes.includes("PROVIDER_EVIDENCE_COLLECTION_TIMEOUT_UNAVAILABLE"));
+  assert.equal(receipt.replayReference, "replay-1");
+  assert.doesNotMatch(JSON.stringify({ receipt, replay: h.replayed }), /fixture-private-detail/);
+  assert.deepEqual(input, before);
+});
+
+test("unavailable provider evidence cannot override a revoked authority into REVIEW or ALLOW", async () => {
+  const h = dependencies({ authority: authority({ revocationState: "revoked", revokedAt: requestedAt }) });
+  h.deps.loadConfiguredEvidence = async () => { throw new Error("Unavailable"); };
+  const receipt = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  assert.equal(receipt.decision, "DENY");
+  assert.ok(receipt.reasonCodes.includes("PROVIDER_EVIDENCE_COLLECTION_UNAVAILABLE"));
+  assert.equal(h.replayed.length, 1);
+  assert.equal(h.calls.includes("requestExternalExecutionIfAllowed"), false);
+});
+
+test("evidence storage failures remain errors rather than fabricated canonical availability", async () => {
+  const h = dependencies();
+  const failure = Object.assign(new Error("Evidence storage failed"), { code: "TRUST_TRANSACTION_PERSISTENCE_FAILED" });
+  h.deps.loadConfiguredEvidence = async () => { throw failure; };
+  await assert.rejects(executeCanonicalTrustTransaction(transactionInput(), h.deps), error => error === failure);
+  assert.equal(h.persisted.length, 0);
+  assert.equal(h.replayed.length, 0);
+  assert.equal(h.calls.includes("requestExternalExecutionIfAllowed"), false);
+});
+
+test("retry after a provider timeout returns the recorded review without recollecting or executing", async () => {
+  const h = dependencies();let collections = 0;
+  h.deps.loadConfiguredEvidence = async () => { collections++; throw new Error("timeout"); };
+  const first = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  h.deps.findByIdempotency = async () => first;
+  h.deps.loadConfiguredEvidence = async () => { collections++; return [evidence()]; };
+  const retry = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  assert.equal(retry.decision, "REVIEW");
+  assert.equal(retry.idempotentReplay, true);
+  assert.equal(retry.transactionId, first.transactionId);
+  assert.equal(collections, 1);
+  assert.equal(h.persisted.length, 1);
+  assert.equal(h.replayed.length, 1);
+  assert.equal(h.calls.includes("requestExternalExecutionIfAllowed"), false);
+  await assert.rejects(executeCanonicalTrustTransaction(transactionInput({ action: { ...transactionInput().action, resource: "different-resource" } }), h.deps), /different canonical request/);
+});
+
+test("interrupted Replay persistence blocks dispatch and incomplete retries until evidence is reconciled", async () => {
+  const template = await executeCanonicalTrustTransaction(transactionInput(), dependencies({ external: { configured: false, requestReference: null, acknowledgement: null, outcome: null } }).deps);
+  const h = dependencies();
+  const failure = Object.assign(new Error("Replay write interrupted"), { code: "TRUST_TRANSACTION_PERSISTENCE_FAILED" });
+  h.deps.appendReplay = async () => { throw failure; };
+  await assert.rejects(executeCanonicalTrustTransaction(transactionInput(), h.deps), error => error === failure);
+  assert.equal(h.persisted.length, 1);
+  assert.equal(h.calls.includes("requestExternalExecutionIfAllowed"), false);
+  h.deps.findByIdempotency = async () => ({ ...template, replayReference: "" });
+  await assert.rejects(executeCanonicalTrustTransaction(transactionInput(), h.deps), error => error.code === "CANONICAL_RECEIPT_INCOMPLETE");
+  // A separately reconciled stored lineage may be returned; retry never manufactures dispatch.
+  h.deps.findByIdempotency = async () => template;
+  const recovered = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  assert.equal(recovered.idempotentReplay, true);
+  assert.equal(recovered.externalExecution.outcome, "NOT_CONFIGURED");
+  assert.equal(h.calls.includes("requestExternalExecutionIfAllowed"), false);
+});
+
+test("ambiguous commitment retains UNKNOWN and retries never repeat a destination effect", async () => {
+  const h = dependencies();let effects = 0;
+  h.deps.requestExternalExecution = async () => { effects++; throw new Error("Connection lost after synthetic destination commitment"); };
+  const first = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  assert.equal(effects, 1);
+  assert.equal(first.decision, "ALLOW");
+  assert.equal(first.externalExecution.outcome, "UNKNOWN");
+  assert.equal(first.executionContinuity.some(item => item.stage === "ACTION_EXECUTED"), false);
+  h.deps.findByIdempotency = async () => first;
+  const retry = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  assert.equal(retry.externalExecution.outcome, "UNKNOWN");
+  assert.equal(effects, 1);
+  assert.equal(retry.idempotentReplay, true);
+  // The isolated destination ledger supplies a separate observation. It must not
+  // be promoted into a successful canonical receipt by an idempotent retry.
+  const observation = { transactionId: first.transactionId, observedEffectCount: effects, source: "isolated synthetic destination ledger" };
+  assert.equal(observation.observedEffectCount, 1);
+  h.deps.findByIdempotency = async () => first;
+  const observed = await executeCanonicalTrustTransaction(transactionInput(), h.deps);
+  assert.equal(observed.decision, first.decision);
+  assert.equal(observed.externalExecution.outcome, "UNKNOWN");
+  assert.equal(observed.executionContinuity.some(item => item.stage === "ACTION_EXECUTED"), false);
+  assert.equal(effects, 1);
+});
+
 test("executor reservation and outcome persistence failures still fail visibly", async () => {
   for (const failingHook of ["requestExternalExecution", "recordExternalOutcome"]) {
     const h = dependencies();
