@@ -2,6 +2,9 @@
 // Provider/machine requests retain their independent signature/API-key checks.
 const publicReads = new Set([
   "/api/health", "/api/ready", "/api/auth/turnstile",
+  // Local logout must also clear an abandoned recovery marker when the Auth
+  // session has already expired. It exposes no customer data or authority.
+  "/api/auth/logout",
   "/api/consent", "/api/consent/cookies", "/api/consent/catalogue", "/api/consent/policy",
 ]);
 const publicPosts = new Set([

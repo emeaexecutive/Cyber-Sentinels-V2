@@ -13,7 +13,7 @@ type Key = {
   created_at: string;
 };
 
-const allScopes = ["agents:write", "agents:verify", "authority:read", "authority:write", "trust:request", "trust:read", "evidence:write", "outcomes:write", "review:read", "review:write"];
+const allScopes = ["incidents:read", "incidents:write", "evidence:export", "agents:write", "agents:verify", "authority:read", "authority:write", "trust:request", "trust:read", "evidence:write", "outcomes:write", "review:read", "review:write"];
 const presets = {
   AGENT_RUNTIME: ["agents:write", "agents:verify", "authority:read", "trust:request", "trust:read", "outcomes:write"],
   CUSTOMER_ZERO_ADMIN: ["agents:write", "agents:verify", "authority:read", "authority:write", "trust:request", "trust:read", "outcomes:write", "review:read", "review:write"],
@@ -23,6 +23,9 @@ const presets = {
   READ_ONLY_AUDITOR: ["authority:read", "trust:read"],
 } as const;
 const scopePurpose: Record<string, string> = {
+  "incidents:read": "Read tenant incident records and chronology replay",
+  "incidents:write": "Open incidents and append chronology within the tenant",
+  "evidence:export": "Export incident evidence within the tenant",
   "agents:write": "Register Gamma, credentials, and manifests",
   "agents:verify": "Issue challenges and submit proof of possession",
   "authority:read": "Read Gamma's effective authority",

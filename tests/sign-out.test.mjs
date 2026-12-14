@@ -3,6 +3,24 @@ import test from "node:test";
 import { harness } from "./fixtures/sign-out-session.mjs";
 import { clearSignedOutSessionState, revalidateRestoredSession } from "../lib/auth/sign-out.ts";
 
+test("marker-only expired recovery can reach GET logout through middleware and return to normal login", async () => {
+  const h = harness();
+  h.jar.set("cyber_password_recovery", "expired-fixture-marker");
+  h.jar.set("cyber_admin_verified", "expired-fixture-admin");
+  const allowed = await h.guard("/api/auth/logout");
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers.get("x-middleware-next"), "1");
+  const response = await h.load("app/api/auth/logout/route.ts").GET(new Request("http://localhost:3000/api/auth/logout"));
+  h.apply(response);
+  assert.equal(response.status, 303);
+  assert.equal(new URL(response.headers.get("location")).pathname, "/login");
+  assert.equal(h.jar.has("cyber_password_recovery"), false);
+  assert.equal(h.jar.has("cyber_admin_verified"), false);
+  assert.equal(h.calls.some(call => call.path.endsWith("/token")), false);
+  assert.equal(new URL((await h.guard("/dashboard")).headers.get("location")).pathname, "/login");
+  assert.equal((await h.guard("/api/operational-entities")).status, 401);
+});
+
 test("actual logout route closes the current session, clears cookies and denies protected routes; login works again", async () => {
   const h = harness();
   const login = () => h.client().auth.signInWithPassword({ email: "fixture@example.test", password: "fixture-password" });
