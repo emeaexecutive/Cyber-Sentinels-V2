@@ -15,6 +15,11 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
+type ServerClientOptions = {
+  onCookieWrite?: (cookies: CookieToSet[]) => void;
+  redirectOnInvalidRefresh?: boolean;
+};
+
 const authTimeoutMs = 5000;
 
 export function isInvalidRefreshTokenError(error: unknown) {
@@ -41,7 +46,7 @@ export function isInvalidRefreshTokenError(error: unknown) {
   );
 }
 
-async function clearAuthCookies() {
+async function clearAuthCookies(onCookieWrite?: ServerClientOptions["onCookieWrite"]) {
   const cookieStore = await cookies();
   const expiredCookie = {
     path: "/",
@@ -58,20 +63,21 @@ async function clearAuthCookies() {
           cookie.name === PASSWORD_RECOVERY_COOKIE
       )
       .forEach((cookie) => {
-        cookieStore.set(cookie.name, "", expiredCookie);
+        if (onCookieWrite) onCookieWrite([{ name: cookie.name, value: "", options: expiredCookie }]);
+        else cookieStore.set(cookie.name, "", expiredCookie);
       });
   } catch {
     // Cookie writes are not available from every server rendering context.
   }
 }
 
-async function handleInvalidRefreshSession(error: unknown) {
+async function handleInvalidRefreshSession(error: unknown, options: ServerClientOptions) {
   if (!isInvalidRefreshTokenError(error)) {
     throw error;
   }
 
-  await clearAuthCookies();
-  redirect("/login?next=/operational-entities");
+  await clearAuthCookies(options.onCookieWrite);
+  if (options.redirectOnInvalidRefresh !== false) redirect("/login?next=/operational-entities");
 }
 
 async function withAuthTimeout<T>(task: () => Promise<T>): Promise<T> {
@@ -94,7 +100,7 @@ async function withAuthTimeout<T>(task: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function createClient(responseHeaders?: Headers) {
+export async function createClient(responseHeaders?: Headers, options: ServerClientOptions = {}) {
   const { supabaseUrl, supabaseAnonKey } = getPublicSupabaseEnv(
     "Supabase server client"
   );
@@ -111,8 +117,9 @@ export async function createClient(responseHeaders?: Headers) {
         },
         setAll(cookiesToSet: CookieToSet[], headers: Record<string, string>) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
+            if (options.onCookieWrite) options.onCookieWrite(cookiesToSet);
+            else cookiesToSet.forEach(({ name, value, options: cookieOptions }) => {
+              cookieStore.set(name, value, cookieOptions);
             });
             Object.entries(headers).forEach(([name, value]) => {
               responseHeaders?.set(name, value);
@@ -132,13 +139,14 @@ export async function createClient(responseHeaders?: Headers) {
       const result = await withAuthTimeout(() => originalGetUser(...args));
 
       if (isInvalidRefreshTokenError(result.error)) {
-        await handleInvalidRefreshSession(result.error);
+        await handleInvalidRefreshSession(result.error, options);
+        return { data: { user: null }, error: result.error };
       }
 
       return result;
     } catch (error) {
       if (isInvalidRefreshTokenError(error)) {
-        await handleInvalidRefreshSession(error);
+        await handleInvalidRefreshSession(error, options);
       }
 
       console.error("Supabase server auth call failed.", error);

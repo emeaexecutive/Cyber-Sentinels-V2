@@ -193,14 +193,13 @@ test("the application propagates auth-cookie cache headers across every server b
 
   assert.match(middleware, /setAll\(cookiesToSet: CookieToSet\[\], headers: Record<string, string>\)/);
   assert.match(middleware, /response\.headers\.set\(name, value\)/);
-  assert.match(server, /createClient\(responseHeaders\?: Headers\)/);
+  assert.match(server, /createClient\(responseHeaders\?: Headers[,)]/);
   assert.match(server, /responseHeaders\?\.set\(name, value\)/);
   assert.match(callback, /handleAuthCallback\(req, \{ createClient, captureOperationalIssue \}\)/);
   assert.match(callbackHandler, /createClient\(authHeaders\)/);
   assert.match(callbackHandler, /private, no-cache, no-store, must-revalidate, max-age=0/);
-  assert.match(logout, /createClient\(authHeaders\)/);
-  assert.match(logout, /response\.cookies\.set\(cookie\.name, ""/);
-  assert.match(logout, /adminVerifiedCookieName, ""/);
+  assert.match(logout, /createClient\(authHeaders,/);
+  assert.match(logout, /authHeaders\.get\("Cache-Control"\)/);
 });
 
 test("login, callback, protected-route, enterprise, and admin contracts remain wired", async () => {

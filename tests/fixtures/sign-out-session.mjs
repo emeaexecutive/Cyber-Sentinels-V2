@@ -6,7 +6,7 @@ import path from "node:path";
 import ts from "typescript";
 import React from "react";
 
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, serializeCookieHeader } from "@supabase/ssr";
 import { NextRequest } from "next/server.js";
 
 const require = createRequire(import.meta.url);
@@ -87,7 +87,7 @@ export function harness({ locale = "en", authPrecheckError, publicSupabaseConfig
       getExpectedTurnstileHostname: (v) => v, getTurnstileTokenFromJson: (v) => v.turnstileToken,
       verifyTurnstileToken: async (value) => ({ ok: value === "fixture-turnstile", reason: "invalid_token" }) },
     "@/lib/env": { hasPublicSupabaseEnv: () => publicSupabaseConfigured, getPublicSupabaseEnv: () => ({ supabaseUrl: "https://fixture.supabase.co", supabaseAnonKey: "fixture-anon" }), getAdminEmailsEnv: () => "" },
-    "@supabase/ssr": { createServerClient: (url, key, options) => authPrecheckError
+    "@supabase/ssr": { serializeCookieHeader, createServerClient: (url, key, options) => authPrecheckError
       ? { auth: {
         getClaims: async () => ({ data: { claims: null }, error: authPrecheckError }),
         getUser: async () => ({ data: { user: null }, error: authPrecheckError }),
