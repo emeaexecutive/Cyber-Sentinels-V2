@@ -66,6 +66,7 @@ export async function GET() {
     }, { status: 503, headers: { "cache-control": "no-store" } });
   }
 
+  let readinessStage = "project_binding";
   try {
     const projectBinding = await verifyRuntimeProjectBinding();
     if (!projectBinding.valid) {
@@ -75,7 +76,9 @@ export async function GET() {
         projectBinding, publicApiEnvironment, runtime: { commitSha: runtimeCommit }, generatedAt,
       }, { status: 503, headers: { "cache-control": "no-store" } });
     }
+    readinessStage = "database_client";
     const db = createServiceRoleClient();
+    readinessStage = "database_contract";
     const [{ data, error }, apiAuthentication, apiContract] = await Promise.all([
       db.from("trust_domain_versions").select("domain_key, version, active"),
       db.from("api_keys").select("id,tenant_id,client_id,key_prefix,key_hash,status,scopes,expires_at,revoked_at,created_by,rotation_request_id,authority_management_boundary").limit(1),
@@ -99,6 +102,7 @@ export async function GET() {
       }, { status: 503, headers: { "cache-control": "no-store" } });
     }
 
+    readinessStage = "trust_registry";
     const readiness = buildEnterpriseTrustReadinessResponse(
       evaluateEnterpriseTrustRegistry(data, error),
       runtimeCommit,
@@ -116,7 +120,15 @@ export async function GET() {
       status: readiness.statusCode,
       headers: { "cache-control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    const failure = error && typeof error === "object" ? error as { code?: unknown; name?: unknown } : {};
+    const code = typeof failure.code === "string" && (
+      /^[0-9A-Z]{5}$/.test(failure.code) ||
+      ["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "ETIMEDOUT", "EAI_AGAIN", "ENOENT", "MODULE_NOT_FOUND", "ERR_MODULE_NOT_FOUND", "ERR_INVALID_ARG_TYPE", "ERR_INVALID_URL", "SCOPED_APPLICATION_REQUIRED", "SCOPED_APPLICATION_BINDING_DENIED", "SCOPED_APPLICATION_DATABASE_DENIED"].includes(failure.code)
+    ) ? failure.code : "UNEXPECTED_ERROR";
+    const name = ["Error", "TypeError", "ReferenceError", "RangeError", "SyntaxError"].includes(String(failure.name)) ? String(failure.name) : "Error";
+    // Deliberately omit messages, stacks, connection strings and upstream bodies.
+    console.error("Readiness data-plane probe failed.", { stage: readinessStage, code, name });
     return NextResponse.json(
       {
         schemaVersion: "readiness-v3",

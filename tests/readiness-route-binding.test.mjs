@@ -12,6 +12,42 @@ const source = ts.transpileModule(readFileSync("app/api/ready/route.ts", "utf8")
 const staging = "agpyhygpfmppjkxwcpac";
 const key = role => `e30.${Buffer.from(JSON.stringify({ ref: staging, role })).toString("base64url")}.fixture`;
 
+test("readiness logs only bounded stage and error classification when client creation fails", async () => {
+  const previous = { ...process.env };
+  const logs = [];
+  let simulatedCode = "ECONNREFUSED";
+  Object.assign(process.env, { VERCEL_ENV: "test", API_KEY_ROTATION_SECRET: "synthetic-test-only-rotation-value-32" });
+  delete process.env.QUALIFICATION_SCOPED_APPLICATION;
+  const loadedModule = { exports: {} };
+  const mocks = {
+    "@/lib/env": { getMissingEnv: () => [] },
+    "@/lib/qualification/scoped-application-client": { scopedApplicationBinding: () => null },
+    "@/lib/public-api/v1/environment": { publicApiEnvironmentMetadata: () => ({ valid: true }) },
+    "@/lib/public-api/v1/api-key-crypto": { apiKeyPepperConfigured: () => true },
+    "@/lib/readiness/project-binding": { verifyRuntimeProjectBinding: async () => ({ valid: true }) },
+    "@/lib/readiness/enterprise-trust-registry": {},
+    "@/lib/supabase/service-role": { createServiceRoleClient() {
+      throw Object.assign(new TypeError("synthetic credential-shaped detail must never appear in diagnostics"), { code: simulatedCode });
+    } },
+  };
+  try {
+    new Function("require", "module", "exports", "console", source)(id => mocks[id] ?? require(id), loadedModule, loadedModule.exports, { error: (...args) => logs.push(args) });
+    const response = await loadedModule.exports.GET();
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.reasonCode, "DATA_PLANE_UNAVAILABLE");
+    assert.deepEqual(logs, [["Readiness data-plane probe failed.", { stage: "database_client", code: "ECONNREFUSED", name: "TypeError" }]]);
+    assert.equal(JSON.stringify({ body, logs }).includes("credential-shaped"), false);
+    simulatedCode = "SYNTHETIC_SENSITIVE_VALUE_NOT_AN_ERROR_CODE";
+    assert.equal((await loadedModule.exports.GET()).status, 503);
+    assert.deepEqual(logs[1], ["Readiness data-plane probe failed.", { stage: "database_client", code: "UNEXPECTED_ERROR", name: "TypeError" }]);
+    assert.equal(JSON.stringify(logs).includes(simulatedCode), false);
+  } finally {
+    for (const name of Object.keys(process.env)) if (!(name in previous)) delete process.env[name];
+    Object.assign(process.env, previous);
+  }
+});
+
 test("actual readiness route rejects a Production data plane before creating a database client", async () => {
   const previous = { ...process.env };
   const originalFetch = globalThis.fetch;
