@@ -69,6 +69,10 @@ jobs:
           APPROVAL_TEST_HOST: 127.0.0.1
           APPROVAL_TEST_PORT: '5432'
           APPROVAL_TEST_PASSWORD: local-synthetic-ci-only
+      - run: npm run test:scoped-database:postgres
+        env:
+          TENENTE_LOCAL_PG_PORT: '55473'
+          PGPASSWORD: local-synthetic-ci-only
       - name: Record sanitized PostgreSQL observations
         if: always()
         run: |

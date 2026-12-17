@@ -188,7 +188,8 @@
     "test:release-security-repairs": "node --import=tsx --test tests/workload-owner-revalidation.test.mjs tests/native-current-identity-revalidation.test.mjs tests/native-parent-current.test.mjs tests/gateway-transport-recovery.test.mjs tests/restricted-preview-route.test.mjs tests/restricted-preview-gateway.test.mjs tests/restricted-postgres-adapter.test.mjs tests/restricted-postgres-connection.test.mjs",
     "test:hosted-runner": "node --test tools/qualification/hosted-runner-boundaries.test.mjs",
     "test:scoped-application": "node --import=tsx --test tests/scoped-application-client.test.mjs tests/readiness-project-binding.test.mjs tests/readiness-route-binding.test.mjs tests/controlled-onboarding-owner.test.mjs tests/scoped-public-auth.test.mjs tests/account-language-scope.test.mjs",
-    "test:staging-admin": "node --import=tsx --test tests/staging-admin-approval.test.mjs tests/scoped-application-client.test.mjs tests/scoped-workspace-creation.test.mjs"
+    "test:staging-admin": "node --import=tsx --test tests/staging-admin-approval.test.mjs tests/scoped-application-client.test.mjs tests/scoped-workspace-creation.test.mjs",
+    "test:scoped-database:postgres": "node --import=tsx --test tests/scoped-dependency-pins-postgres.test.mjs tests/scoped-global-registry-postgres.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.4",
