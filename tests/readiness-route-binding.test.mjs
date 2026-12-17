@@ -6,11 +6,48 @@ import ts from "typescript";
 import { configuredProjectBinding, verifyRuntimeProjectBinding } from "../lib/readiness/project-binding.ts";
 import { publicApiEnvironmentMetadata } from "../lib/public-api/v1/environment.ts";
 import { apiKeyPepperConfigured } from "../lib/public-api/v1/api-key-crypto.ts";
-import { scopedApplicationBinding } from "../lib/qualification/scoped-application-client.ts";
+import { scopedApplicationBinding, createScopedApplicationPort } from "../lib/qualification/scoped-application-client.ts";
 const require = createRequire(import.meta.url);
 const source = ts.transpileModule(readFileSync("app/api/ready/route.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const staging = "agpyhygpfmppjkxwcpac";
 const key = role => `e30.${Buffer.from(JSON.stringify({ ref: staging, role })).toString("base64url")}.fixture`;
+
+test("actual readiness projections reach the strict scoped database contract", async () => {
+  const previous = { ...process.env };
+  const calls = [];
+  const logs = [];
+  Object.assign(process.env, { VERCEL_ENV: "test", API_KEY_ROTATION_SECRET: "synthetic-test-only-rotation-value-32" });
+  delete process.env.QUALIFICATION_SCOPED_APPLICATION;
+  const db = createScopedApplicationPort(async command => {
+    calls.push(command);
+    return { data: command.rpc ? { ready: true } : [], error: null };
+  });
+  const loadedModule = { exports: {} };
+  const mocks = {
+    "@/lib/env": { getMissingEnv: () => [] },
+    "@/lib/qualification/scoped-application-client": { scopedApplicationBinding: () => null },
+    "@/lib/public-api/v1/environment": { publicApiEnvironmentMetadata: () => ({ valid: true }) },
+    "@/lib/public-api/v1/api-key-crypto": { apiKeyPepperConfigured: () => true },
+    "@/lib/readiness/project-binding": { verifyRuntimeProjectBinding: async () => ({ valid: true }) },
+    "@/lib/readiness/enterprise-trust-registry": {
+      evaluateEnterpriseTrustRegistry: () => ({ state: "READY" }),
+      buildEnterpriseTrustReadinessResponse: () => ({ statusCode: 200, body: { status: "READY", checks: {} } }),
+    },
+    "@/lib/supabase/service-role": { createServiceRoleClient: () => db },
+  };
+  try {
+    new Function("require", "module", "exports", "console", source)(id => mocks[id] ?? require(id), loadedModule, loadedModule.exports, { error: (...args) => logs.push(args) });
+    const response = await loadedModule.exports.GET();
+    assert.equal(response.status, 200);
+    assert.deepEqual(calls.map(c => c.relation ?? c.rpc), ["public_api_readiness_v1", "trust_domain_versions", "api_keys"]);
+    assert.equal(calls.find(c => c.relation === "trust_domain_versions").columns, "domain_key,version,active");
+    assert.deepEqual(logs, []);
+    assert.throws(() => db.from("trust_domain_versions").select("domain_key;drop table api_keys"), /SCOPED_COLUMNS_DENIED/);
+  } finally {
+    for (const name of Object.keys(process.env)) if (!(name in previous)) delete process.env[name];
+    Object.assign(process.env, previous);
+  }
+});
 
 test("readiness logs only bounded stage and error classification when client creation fails", async () => {
   const previous = { ...process.env };

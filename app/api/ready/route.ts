@@ -80,7 +80,7 @@ export async function GET() {
     const db = createServiceRoleClient();
     readinessStage = "database_contract";
     const [{ data, error }, apiAuthentication, apiContract] = await Promise.all([
-      db.from("trust_domain_versions").select("domain_key, version, active"),
+      db.from("trust_domain_versions").select("domain_key,version,active"),
       db.from("api_keys").select("id,tenant_id,client_id,key_prefix,key_hash,status,scopes,expires_at,revoked_at,created_by,rotation_request_id,authority_management_boundary").limit(1),
       db.rpc("public_api_readiness_v1"),
     ]);
