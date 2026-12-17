@@ -3,7 +3,7 @@ import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {sameSealedText} from './hosted-runner-boundaries.mjs';
+import {sameSealedText,boundedResponseJson} from './hosted-runner-boundaries.mjs';
 const args=process.argv.slice(2);
 if(!args.includes('--execute')){console.log('PREPARED_NOT_RUN: guarded Agent Gamma SDK registration, Ed25519 proof, authority, ALLOW/REVIEW/DENY, receipt/replay, revocation and attack checks. Requires an approved exact deployment, isolated backend/gateway and synthetic test API key.');process.exit(0);}
 const index=args.indexOf('--context');if(index<0)throw Error('Context required');
@@ -17,7 +17,12 @@ globalThis.fetch=async(input,init={})=>{
  const headers=new Headers(init.headers);if(process.env.ACCEPTANCE_VERCEL_SESSION)headers.set('cookie',process.env.ACCEPTANCE_VERCEL_SESSION);
  if(process.env.VERCEL_OIDC_TOKEN)headers.set('x-vercel-trusted-oidc-idp-token',process.env.VERCEL_OIDC_TOKEN);
  const r=await nativeFetch(input,{...init,headers,redirect:'manual',signal:AbortSignal.timeout(15000)});
- receipts.push({method:init.method??'GET',path:u.pathname,status:r.status,requestId:r.headers.get('x-request-id')??r.headers.get('x-vercel-id')});if(r.status>=300&&r.status<400)throw Error('Redirect rejected');return r;
+ const parsed=await boundedResponseJson(r.clone());
+ const summary={};
+ for(const field of ['agent_id','operational_entity_id','credential_id','manifest_id','binding_id','authority_id','review_reference','decision_id','transaction_id','receipt_id','replay_id','correlation_id','decision','status','code','evidence_independence','independent_destination_evidence']){
+  const value=parsed.value?.[field];if(typeof value==='boolean'||typeof value==='string'&&value.length<=240&&/^[A-Za-z0-9_.:/-]+$/.test(value))summary[field]=value;
+ }
+ receipts.push({method:init.method??'GET',path:u.pathname,status:r.status,requestId:r.headers.get('x-request-id')??r.headers.get('x-vercel-id'),requestDigest:crypto.createHash('sha256').update(typeof init.body==='string'?init.body:'').digest('hex'),responseDigest:parsed.digest,responseSummary:summary});if(r.status>=300&&r.status<400)throw Error('Redirect rejected');return r;
 };
 // The reviewed Gamma example imports only the public SDK. Use its exact source
 // and the local pinned SDK without installing packages or modifying the candidate.

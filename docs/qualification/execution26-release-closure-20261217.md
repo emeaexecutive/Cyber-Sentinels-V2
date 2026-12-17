@@ -11,3 +11,9 @@ The hosted SDK qualification harness now requires an interactive human to approv
 The canonical requirement ledger is docs/qualification/execution26/master-ledger.json. Its committed copy is a publication snapshot; the active workspace copy carries current operational status. Original RC6 fixtures, failed timeout evidence, post-repair dataset, manual review choices and the historical review archive are retained.
 
 Production source remains 4cd1492a11cf77062dab8e642112eea71dc131d5. No Production mutation, capability renewal, SMTP/Turnstile investigation or new product feature was performed. Recovery capture remains blocked until private destination approval and pre-restore containment are verified. No Production payload was captured.
+
+## Exact scanner approval and SDK transport evidence
+
+The founder explicitly approved only the 39 commit/path/rule/line dispositions in PR158-SCANNER-DISPOSITION-PROPOSAL.json on 17 December. Each is the credentialFingerprint SHA-256 of a public JWK from tests/fixtures/agent-evaluation.mjs:95. All 39 signed identity payloads and digests were verified. Only these fingerprints were appended; scanner rules, full-history scanning, path coverage and PR146 dispositions remain unchanged. The diagnostic scan of the introduced commit reports no remaining findings with these approved dispositions; exact-head CI remains mandatory.
+
+SDK transport receipts now retain request/response digests and allowlisted non-secret result references. They never retain authorization headers, browser state, private keys or full response bodies. This supports operation mapping while preserving the explicit distinction between authorization, agent assertions and destination execution.
