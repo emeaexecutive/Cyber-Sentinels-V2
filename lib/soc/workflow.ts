@@ -4,6 +4,7 @@ import type { EnforcementRequest } from "../operational-entities/native-enforcem
 import type { SocModelBudget } from "./model-budget.ts";
 
 export const SOC_AGENTS = {
+  CIPHER: { id: "CIPHER", task: "review scoped cryptographic inventory and cited advisories", tools: ["read:cryptographic-inventory", "read:security-advisories"] },
   TORCH: { id: "TORCH", task: "correlate authenticated warnings", tools: ["read:trust-events"] },
   "Swarm Investigator": { id: "Swarm-Investigator", task: "collect scoped evidence", tools: ["read:incident-evidence"] },
   "Sentinel Intelligence": { id: "Sentinel-Intelligence", task: "assess observed signals", tools: ["read:incident-evidence"] },

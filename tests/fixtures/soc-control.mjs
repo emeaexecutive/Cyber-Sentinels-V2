@@ -14,7 +14,7 @@ import {hashCanonical} from '../../src/lib/trust-core/hash.ts';
 export async function createSocFixture(t,options={}) {
  const directory=await mkdtemp(join(tmpdir(),'soc-workflow-'));
  t.after(()=>{assert.equal(resolve(dirname(directory)),resolve(tmpdir()));assert.ok(directory.includes('soc-workflow-'));return rm(directory,{recursive:true,force:true});});
- const persistence=createFileSwarmPersistence(directory), h=await fixture({persistence}),keys=new Map(),effects=new Map();
+ const persistence=createFileSwarmPersistence(directory), h=await fixture({persistence,maxMembers:Object.keys(SOC_AGENTS).length+3}),keys=new Map(),effects=new Map();
  h.policy.classification.operation='BLOCK_SYNTHETIC_ACTION';h.policy.classification.resource='synthetic:customer-export';
  h.graph(g=>{g.grants[0].scope=['BLOCK_SYNTHETIC_ACTION'];});
  for(const role of ['ALSAMORA','VIACAMP',...Object.values(SOC_AGENTS).map(x=>x.id)]) {

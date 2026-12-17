@@ -1,0 +1,26 @@
+{
+  "readDate": "2026-12-08",
+  "pullRequests": [
+    {
+      "number": 144,
+      "url": "https://github.com/emeaexecutive/Cyber-Sentinels-V2/pull/144",
+      "headSha": "fa7e99ddb10af1b9ad29db0dc8f69adafe9f5efc",
+      "headBranch": "release/execution19-qualified-candidate",
+      "state": "open",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "number": 145,
+      "url": "https://github.com/emeaexecutive/Cyber-Sentinels-V2/pull/145",
+      "headSha": "54a3cbb48f7726a951b7602234e54af508fd4a1a",
+      "headBranch": "feature/replicant-forensic-verification",
+      "state": "open",
+      "draft": true,
+      "merged": false
+    }
+  ],
+  "coreReviewSubmissions": 18,
+  "approvedHumanReviews": 0,
+  "mutationsPerformed": false
+}

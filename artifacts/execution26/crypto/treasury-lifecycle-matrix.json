@@ -1,0 +1,130 @@
+{
+  "baseSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
+  "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "sourceTreeDirty": false,
+  "environment": "LOCAL_REAL_POSTGRESQL_EXISTING_TREASURY_HTTP_AND_SDK",
+  "hosted": "NOT_RUN",
+  "scenarios": [
+    {
+      "scenarioId": "A-authorized-payment",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "f1db746b8fe4e25833c37bad284c7230d21546662337857165a45e08793c68f2",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-08T12:45:55.586Z",
+          "receiptDigest": "a91c09f5b49725a7690619fba37ce088eaa0cd3d20e0fea1ae2f21ea2d134df6"
+        }
+      ],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/A-authorized-payment.json"
+    },
+    {
+      "scenarioId": "B-fresh-payment-after-revocation",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "canonicalRequestDigest": "e152b420d106a84655e15f888895ad36488af1b5795ee0d97d3b18fe170a71d5",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-08T12:45:55.586Z",
+          "receiptDigest": "a91c09f5b49725a7690619fba37ce088eaa0cd3d20e0fea1ae2f21ea2d134df6"
+        }
+      ],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/B-fresh-payment-after-revocation.json"
+    },
+    {
+      "scenarioId": "C-revocation-after-allow",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "canonicalRequestDigest": "2c76a7b6a35a670d8f155832f08e4b104b3d916b95b5e61f4d66836bb797ab2b",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-08T12:46:00.810Z",
+          "receiptDigest": "a4095870b1157cf764b77aa221ab1f933dc6209667b64db0ba08c499550885ef"
+        }
+      ],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/C-revocation-after-allow.json"
+    },
+    {
+      "scenarioId": "D-timeout-and-concurrent-retries",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "b58765fd55ba01967859e7e55d0a701c6eb8c5fe29e184619606247e73d52c42",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/D-timeout-and-concurrent-retries.json"
+    },
+    {
+      "scenarioId": "rotation-before",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "a26512451dd1228ac5fae6f046dfdca92f16c89ebb8be6f76fa5eceea5fd7795",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/rotation-before.json"
+    },
+    {
+      "scenarioId": "rotation-after",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "principal": "agent:1",
+      "decision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "canonicalRequestDigest": "933832443192d4b2e05721fb5aba5efdb0a54017771bf768c3407672562614e1",
+      "signedAuthorization": "VERIFIED",
+      "authenticatedDestinationReceipt": "VERIFIED",
+      "replay": "VERIFIED",
+      "replicant": "VERIFIED",
+      "authorityChanges": [],
+      "status": "PASS",
+      "proof": "artifacts/execution26/crypto/proofs/rotation-after.json"
+    },
+    {
+      "scenarioId": "compromised-key-historical-policy",
+      "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+      "anchoredPreCompromise": "VERIFIED",
+      "missingProvenance": "INCONCLUSIVE",
+      "unknownCompromiseTime": "INCONCLUSIVE",
+      "historicalEvidenceRewritten": false,
+      "destinationEffects": 2,
+      "status": "PASS"
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import { appendSwarmEvent, verifySwarmReplay, type Actor, type SwarmState, type 
 import { signAuthorityReceipt, type AuthorityReceiptSignature } from "../trust-receipts/authority-signature.ts";
 import { canonicalize } from "../../src/lib/trust-core/canonicalize.ts";
 import { hashCanonical } from "../../src/lib/trust-core/hash.ts";
+import type { ReceiptKeyPolicy } from "../trust-receipts/key-lifecycle.ts";
+import { exportTreasuryEvidence } from "./evidence.ts";
 
 export type Payment = {
   tenantId: string; agentId: string; requestId: string; amountMinor: number;
@@ -21,7 +23,7 @@ export type FinancialPolicy = {
 type Mandate = { id: string; digest: string; payment: Payment; policyId: string; keyVersion: number; expiresAt: number; createdAt: number; consumed: boolean };
 type Approval = { actorId: string; expiresAt: number; policyVersion: string };
 export type DestinationEffect = { id: string; requestId: string; mandateId: string; digest: string; payment: Payment; at: number; synthetic: true };
-type Ledger = { mandates: Record<string, Mandate>; approvals: Record<string, Approval[]>; effects: DestinationEffect[]; policy?: FinancialPolicy };
+type Ledger = { mandates: Record<string, Mandate>; approvals: Record<string, Approval[]>; effects: DestinationEffect[]; receipts?: Record<string, AuthorityReceiptSignature>; policy?: FinancialPolicy };
 type State = SwarmState & { financial?: Ledger };
 export type FinancialDecision = {
   decision: "ALLOW" | "REVIEW" | "DENY"; reasons: string[]; mandateId: string | null;
@@ -43,7 +45,7 @@ export class TreasurySandbox {
     authority(state: SwarmState, payment: Payment): AuthorityGraphRequest;
     authenticate(proof: string): Promise<Actor | null>;
     approverActive(tenant: string, id: string): boolean;
-    signingKey: KeyObject; signingKeyId: string;
+    signingKey: KeyObject; signingKeyId: string; signingKeyPolicy?: ReceiptKeyPolicy;
   }) {}
 
   private identity(state: SwarmState, signed: SignedPayment) {
@@ -101,7 +103,10 @@ export class TreasurySandbox {
 
   private record(state: SwarmState, p: Payment, decision: FinancialDecision["decision"], reasons: string[], mandateId: string | null = null, effectId: string | null = null) {
     const event = appendSwarmEvent(state, this.deps.now(), `FINANCIAL_${decision}`, p.agentId, p.requestId, { digest: digestOf(p), decision, reasons, mandateId, effectId, synthetic: true, defensiveStage: decision === "DENY" ? "CHALLENGE" : decision === "REVIEW" ? "AUTHORISED_INTERVENTION" : "PROVE" });
-    return { decision, reasons, mandateId, effectId, event, signature: signAuthorityReceipt(event, { tenantId: state.tenantId, receiptId: event.digest, keyId: this.deps.signingKeyId, privateKey: this.deps.signingKey }) };
+    const signature = signAuthorityReceipt(event, { tenantId: state.tenantId, receiptId: event.digest, keyId: this.deps.signingKeyId, privateKey: this.deps.signingKey,
+      keyPolicy: this.deps.signingKeyPolicy, signingAt: new Date(this.deps.now()).toISOString() });
+    (ledgerOf(state).receipts ??= {})[event.digest] = signature;
+    return { decision, reasons, mandateId, effectId, event, signature };
   }
 
   async approve(tenant: string, proof: string, p: Payment, expiresAt: number) {
@@ -165,7 +170,12 @@ export class TreasurySandbox {
   }
 
   // Independent destination observation, never inferred from ALLOW alone.
+  async exportEvidence(tenant: string) {
+    const snapshot = await this.snapshot(tenant);
+    return exportTreasuryEvidence(tenant, snapshot.events, snapshot.effects, this.deps.signingKeyId, this.deps.signingKey,
+      snapshot.receipts, this.deps.signingKeyPolicy, new Date(this.deps.now()).toISOString());
+  }
   async destination(tenant: string) { return this.deps.store.transact(tenant, s => structuredClone((s as State).financial?.effects ?? [])); }
   async replay(tenant: string) { return this.deps.store.transact(tenant, s => ({ events: structuredClone(s.events), valid: verifySwarmReplay(s.events, tenant), head: s.events.at(-1)?.digest ?? null, count: s.events.length })); }
-  async snapshot(tenant: string) { return this.deps.store.transact(tenant, s => ({ events: structuredClone(s.events), effects: structuredClone((s as State).financial?.effects ?? []), valid: verifySwarmReplay(s.events, tenant), head: s.events.at(-1)?.digest ?? null, count: s.events.length })); }
+  async snapshot(tenant: string) { return this.deps.store.transact(tenant, s => ({ events: structuredClone(s.events), effects: structuredClone((s as State).financial?.effects ?? []), receipts: structuredClone((s as State).financial?.receipts ?? {}), valid: verifySwarmReplay(s.events, tenant), head: s.events.at(-1)?.digest ?? null, count: s.events.length })); }
 }

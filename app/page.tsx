@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicRequestLocale } from "@/lib/i18n/request-locale";
 import { publicPageAlternates } from "@/lib/i18n/public-locales";
+import { CipherOverview } from "@/components/cipher-overview";
 import { KyaHomepageSection } from "@/components/kya-homepage-section";
 
 const flowSteps = {
@@ -132,6 +133,7 @@ export default async function Home() {
       </section>
 
       <KyaHomepageSection locale={locale} />
+      <CipherOverview locale={locale} />
 
       <section className="border-b border-zinc-800">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">

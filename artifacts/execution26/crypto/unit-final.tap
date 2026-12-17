@@ -1,0 +1,1189 @@
+TAP version 13
+# Subtest: unqualified public exact-tool requests remain REVIEW and never reach the legacy relay
+ok 1 - unqualified public exact-tool requests remain REVIEW and never reach the legacy relay
+  ---
+  duration_ms: 536.8751
+  type: 'test'
+  ...
+# Subtest: TENENTE valid current authority allows and exposes traversable canonical graph
+ok 2 - TENENTE valid current authority allows and exposes traversable canonical graph
+  ---
+  duration_ms: 69.1713
+  type: 'test'
+  ...
+# Subtest: TENENTE denies revoked parent
+ok 3 - TENENTE denies revoked parent
+  ---
+  duration_ms: 16.2659
+  type: 'test'
+  ...
+# Subtest: TENENTE denies expired parent
+ok 4 - TENENTE denies expired parent
+  ---
+  duration_ms: 11.6064
+  type: 'test'
+  ...
+# Subtest: TENENTE denies revoked delegation
+ok 5 - TENENTE denies revoked delegation
+  ---
+  duration_ms: 11.9216
+  type: 'test'
+  ...
+# Subtest: TENENTE denies expired delegation
+ok 6 - TENENTE denies expired delegation
+  ---
+  duration_ms: 15.8974
+  type: 'test'
+  ...
+# Subtest: TENENTE denies suspended delegation
+ok 7 - TENENTE denies suspended delegation
+  ---
+  duration_ms: 21.6727
+  type: 'test'
+  ...
+# Subtest: TENENTE denies pending delegation
+ok 8 - TENENTE denies pending delegation
+  ---
+  duration_ms: 21.3758
+  type: 'test'
+  ...
+# Subtest: TENENTE denies wrong resource
+ok 9 - TENENTE denies wrong resource
+  ---
+  duration_ms: 20.3781
+  type: 'test'
+  ...
+# Subtest: TENENTE denies wrong tool
+ok 10 - TENENTE denies wrong tool
+  ---
+  duration_ms: 35.873
+  type: 'test'
+  ...
+# Subtest: TENENTE denies wrong environment
+ok 11 - TENENTE denies wrong environment
+  ---
+  duration_ms: 14.154
+  type: 'test'
+  ...
+# Subtest: TENENTE denies value above limit
+ok 12 - TENENTE denies value above limit
+  ---
+  duration_ms: 21.4497
+  type: 'test'
+  ...
+# Subtest: TENENTE denies NaN amount
+ok 13 - TENENTE denies NaN amount
+  ---
+  duration_ms: 10.6612
+  type: 'test'
+  ...
+# Subtest: TENENTE denies negative amount
+ok 14 - TENENTE denies negative amount
+  ---
+  duration_ms: 1.1114
+  type: 'test'
+  ...
+# Subtest: TENENTE denies execution count invalid
+ok 15 - TENENTE denies execution count invalid
+  ---
+  duration_ms: 7.2303
+  type: 'test'
+  ...
+# Subtest: TENENTE denies child expansion
+ok 16 - TENENTE denies child expansion
+  ---
+  duration_ms: 1.1508
+  type: 'test'
+  ...
+# Subtest: TENENTE denies prohibited delegation
+ok 17 - TENENTE denies prohibited delegation
+  ---
+  duration_ms: 5.9436
+  type: 'test'
+  ...
+# Subtest: TENENTE denies changed policy
+ok 18 - TENENTE denies changed policy
+  ---
+  duration_ms: 10.4148
+  type: 'test'
+  ...
+# Subtest: TENENTE denies wrong tenant
+ok 19 - TENENTE denies wrong tenant
+  ---
+  duration_ms: 1.1355
+  type: 'test'
+  ...
+# Subtest: TENENTE denies forged principal
+ok 20 - TENENTE denies forged principal
+  ---
+  duration_ms: 14.085
+  type: 'test'
+  ...
+# Subtest: TENENTE denies unconfirmed owner
+ok 21 - TENENTE denies unconfirmed owner
+  ---
+  duration_ms: 1.0677
+  type: 'test'
+  ...
+# Subtest: TENENTE denies future authority
+ok 22 - TENENTE denies future authority
+  ---
+  duration_ms: 1.0262
+  type: 'test'
+  ...
+# Subtest: TENENTE denies unverified actor
+ok 23 - TENENTE denies unverified actor
+  ---
+  duration_ms: 9.6191
+  type: 'test'
+  ...
+# Subtest: TENENTE denies missing parent chain
+ok 24 - TENENTE denies missing parent chain
+  ---
+  duration_ms: 10.9773
+  type: 'test'
+  ...
+# Subtest: TENENTE unknown runtime requests REVIEW
+ok 25 - TENENTE unknown runtime requests REVIEW
+  ---
+  duration_ms: 1.1029
+  type: 'test'
+  ...
+# Subtest: TENENTE checks ancestor revocation and child containment at action time
+ok 26 - TENENTE checks ancestor revocation and child containment at action time
+  ---
+  duration_ms: 10.5039
+  type: 'test'
+  ...
+# Subtest: review scope includes exact tool, parameters, amount, currency and environment
+ok 27 - review scope includes exact tool, parameters, amount, currency and environment
+  ---
+  duration_ms: 24.1782
+  type: 'test'
+  ...
+# Subtest: executable payload rejects secret fields, cycles and invalid values
+ok 28 - executable payload rejects secret fields, cycles and invalid values
+  ---
+  duration_ms: 13.5069
+  type: 'test'
+  ...
+# Subtest: receipt Ed25519 signature is tenant-bound, tamper-evident and requires a pinned trust anchor
+ok 29 - receipt Ed25519 signature is tenant-bound, tamper-evident and requires a pinned trust anchor
+  ---
+  duration_ms: 19.105
+  type: 'test'
+  ...
+# Subtest: DENY and unresolved REVIEW never invoke an execution dependency
+ok 30 - DENY and unresolved REVIEW never invoke an execution dependency
+  ---
+  duration_ms: 12.8554
+  type: 'test'
+  ...
+# Subtest: idempotency cannot substitute a different transaction or payload
+ok 31 - idempotency cannot substitute a different transaction or payload
+  ---
+  duration_ms: 7.3321
+  type: 'test'
+  ...
+# Subtest: authority graph rejects conflicting duplicate grant before execution
+ok 32 - authority graph rejects conflicting duplicate grant before execution
+  ---
+  duration_ms: 15.9959
+  type: 'test'
+  ...
+# Subtest: authority graph rejects principal type substitution before execution
+ok 33 - authority graph rejects principal type substitution before execution
+  ---
+  duration_ms: 11.3978
+  type: 'test'
+  ...
+# Subtest: actual server attachment signs qualification receipt with existing independently pinned Ed25519 verifier
+ok 34 - actual server attachment signs qualification receipt with existing independently pinned Ed25519 verifier
+  ---
+  duration_ms: 297.4163
+  type: 'test'
+  ...
+# Subtest: qualification key rejects Production, foreign tenant, broad credential and incomplete/ambiguous configurations without mount fallback
+ok 35 - qualification key rejects Production, foreign tenant, broad credential and incomplete/ambiguous configurations without mount fallback
+  ---
+  duration_ms: 4.1692
+  type: 'test'
+  ...
+# Subtest: existing Production secret mount and explicit unconfigured behavior remain unchanged
+ok 36 - existing Production secret mount and explicit unconfigured behavior remain unchanged
+  ---
+  duration_ms: 3.3972
+  type: 'test'
+  ...
+# Subtest: explicit Production operator server env signs with the same Ed25519 trust anchor, while public/client keys are ignored
+ok 37 - explicit Production operator server env signs with the same Ed25519 trust anchor, while public/client keys are ignored
+  ---
+  duration_ms: 3.9923
+  type: 'test'
+  ...
+# Subtest: CIPHER reuses SI/SOC read-only role and existing identity/authority proofs without write ports
+ok 38 - CIPHER reuses SI/SOC read-only role and existing identity/authority proofs without write ports
+  ---
+  duration_ms: 27.368
+  type: 'test'
+  ...
+# Subtest: CIPHER denies foreign tenant
+ok 39 - CIPHER denies foreign tenant
+  ---
+  duration_ms: 4.9033
+  type: 'test'
+  ...
+# Subtest: CIPHER denies foreign inventory
+ok 40 - CIPHER denies foreign inventory
+  ---
+  duration_ms: 3.8569
+  type: 'test'
+  ...
+# Subtest: CIPHER denies revoked parent
+ok 41 - CIPHER denies revoked parent
+  ---
+  duration_ms: 3.4574
+  type: 'test'
+  ...
+# Subtest: CIPHER denies expired authority
+ok 42 - CIPHER denies expired authority
+  ---
+  duration_ms: 3.4132
+  type: 'test'
+  ...
+# Subtest: CIPHER denies unauthorized mutation tool
+ok 43 - CIPHER denies unauthorized mutation tool
+  ---
+  duration_ms: 1.6491
+  type: 'test'
+  ...
+# Subtest: CIPHER denies untrusted description
+ok 44 - CIPHER denies untrusted description
+  ---
+  duration_ms: 1.5146
+  type: 'test'
+  ...
+# Subtest: CIPHER denies forged agent proof
+ok 45 - CIPHER denies forged agent proof
+  ---
+  duration_ms: 2.8379
+  type: 'test'
+  ...
+# Subtest: CIPHER denies wrong principal
+ok 46 - CIPHER denies wrong principal
+  ---
+  duration_ms: 3.1221
+  type: 'test'
+  ...
+# Subtest: CIPHER denies caller-supplied key
+ok 47 - CIPHER denies caller-supplied key
+  ---
+  duration_ms: 23.3904
+  type: 'test'
+  ...
+# Subtest: migration extends canonical authority lineage without duplicate core subsystems
+ok 48 - migration extends canonical authority lineage without duplicate core subsystems
+  ---
+  duration_ms: 4.5322
+  type: 'test'
+  ...
+# Subtest: delegation storage retains every required signed and bounded field
+ok 49 - delegation storage retains every required signed and bounded field
+  ---
+  duration_ms: 1.5374
+  type: 'test'
+  ...
+# Subtest: signed delegation and Beta acceptance payloads reuse Ed25519 verification
+ok 50 - signed delegation and Beta acceptance payloads reuse Ed25519 verification
+  ---
+  duration_ms: 0.8978
+  type: 'test'
+  ...
+# Subtest: subset algorithm covers every non-amplification dimension
+ok 51 - subset algorithm covers every non-amplification dimension
+  ---
+  duration_ms: 1.7847
+  type: 'test'
+  ...
+# Subtest: lineage evaluator delegates to the existing canonical Authority Graph and Trust Transaction
+ok 52 - lineage evaluator delegates to the existing canonical Authority Graph and Trust Transaction
+  ---
+  duration_ms: 0.6006
+  type: 'test'
+  ...
+# Subtest: transaction-safe action gate rechecks current delegation and parent authority
+ok 53 - transaction-safe action gate rechecks current delegation and parent authority
+  ---
+  duration_ms: 1.3257
+  type: 'test'
+  ...
+# Subtest: duplicate Beta acceptance is serialized and fail-closed
+ok 54 - duplicate Beta acceptance is serialized and fail-closed
+  ---
+  duration_ms: 0.7407
+  type: 'test'
+  ...
+# Subtest: RLS permits tenant reads and reserves writes for the service path
+ok 55 - RLS permits tenant reads and reserves writes for the service path
+  ---
+  duration_ms: 3.4232
+  type: 'test'
+  ...
+# Subtest: canonical Evidence Graph gets delegation, acceptance, action and revocation relationships
+ok 56 - canonical Evidence Graph gets delegation, acceptance, action and revocation relationships
+  ---
+  duration_ms: 1.3632
+  type: 'test'
+  ...
+# Subtest: Replay and Trust Memory use existing persisted stores with materiality
+ok 57 - Replay and Trust Memory use existing persisted stores with materiality
+  ---
+  duration_ms: 1.4806
+  type: 'test'
+  ...
+# Subtest: API derives tenant, actor, role and path entity on the server
+ok 58 - API derives tenant, actor, role and path entity on the server
+  ---
+  duration_ms: 2.5099
+  type: 'test'
+  ...
+# Subtest: Operational Entity UI exposes delegated and received authority plus complete why lineage
+ok 59 - Operational Entity UI exposes delegated and received authority plus complete why lineage
+  ---
+  duration_ms: 0.7643
+  type: 'test'
+  ...
+# Subtest: CPTO demo states identity-authority separation and shows allow, deny and parent revocation
+ok 60 - CPTO demo states identity-authority separation and shows allow, deny and parent revocation
+  ---
+  duration_ms: 3.1132
+  type: 'test'
+  ...
+# Subtest: Agent Beta is a distinct canonical AI-agent entity with separate owner and no inherited fixture authority
+ok 61 - Agent Beta is a distinct canonical AI-agent entity with separate owner and no inherited fixture authority
+  ---
+  duration_ms: 0.5233
+  type: 'test'
+  ...
+# Subtest: Product Truth marks local implementation working but not Production-proven
+ok 62 - Product Truth marks local implementation working but not Production-proven
+  ---
+  duration_ms: 0.5555
+  type: 'test'
+  ...
+# Subtest: Living Trust Profile is contextual, multidimensional and derived without a universal score
+ok 63 - Living Trust Profile is contextual, multidimensional and derived without a universal score
+  ---
+  duration_ms: 34.4557
+  type: 'test'
+  ...
+# Subtest: the same entity receives different outcomes in different workflow contexts
+ok 64 - the same entity receives different outcomes in different workflow contexts
+  ---
+  duration_ms: 2.4433
+  type: 'test'
+  ...
+# Subtest: authority attenuates actions, prohibitions and delegation depth
+ok 65 - authority attenuates actions, prohibitions and delegation depth
+  ---
+  duration_ms: 2.7603
+  type: 'test'
+  ...
+# Subtest: agent-to-agent and agent-to-machine delegation work only inside inherited authority
+ok 66 - agent-to-agent and agent-to-machine delegation work only inside inherited authority
+  ---
+  duration_ms: 2.8577
+  type: 'test'
+  ...
+# Subtest: expired and revoked delegation fail closed
+ok 67 - expired and revoked delegation fail closed
+  ---
+  duration_ms: 1.9935
+  type: 'test'
+  ...
+# Subtest: runtime changes trigger reauthorization, threshold approval and action-scope blocking
+ok 68 - runtime changes trigger reauthorization, threshold approval and action-scope blocking
+  ---
+  duration_ms: 1.4236
+  type: 'test'
+  ...
+# Subtest: provider evidence expiry requires step-up
+ok 69 - provider evidence expiry requires step-up
+  ---
+  duration_ms: 0.863
+  type: 'test'
+  ...
+# Subtest: trust decay, recovery and all dimensional changes remain explainable
+ok 70 - trust decay, recovery and all dimensional changes remain explainable
+  ---
+  duration_ms: 0.9298
+  type: 'test'
+  ...
+# Subtest: governed kill switch proof never claims external execution without a receipt
+ok 71 - governed kill switch proof never claims external execution without a receipt
+  ---
+  duration_ms: 1.3181
+  type: 'test'
+  ...
+# Subtest: retention tombstones preserve audit continuity and legal hold blocks removal
+ok 72 - retention tombstones preserve audit continuity and legal hold blocks removal
+  ---
+  duration_ms: 3.9413
+  type: 'test'
+  ...
+# Subtest: tenant isolation and observed-evidence queries fail safely
+ok 73 - tenant isolation and observed-evidence queries fail safely
+  ---
+  duration_ms: 1.6494
+  type: 'test'
+  ...
+# Subtest: compliance mappings expose evidence, gaps, owner, date and certification limitation
+ok 74 - compliance mappings expose evidence, gaps, owner, date and certification limitation
+  ---
+  duration_ms: 1.7267
+  type: 'test'
+  ...
+# Subtest: RC2 reuses protected routes, append-only memory and complete documentation
+ok 75 - RC2 reuses protected routes, append-only memory and complete documentation
+  ---
+  duration_ms: 205.0724
+  type: 'test'
+  ...
+# Subtest: primary and mobile navigation expose the six release-candidate destinations
+ok 76 - primary and mobile navigation expose the six release-candidate destinations
+  ---
+  duration_ms: 250.8439
+  type: 'test'
+  ...
+# Subtest: footer is the secondary discovery index and preserves company and support access
+ok 77 - footer is the secondary discovery index and preserves company and support access
+  ---
+  duration_ms: 58.6254
+  type: 'test'
+  ...
+# Subtest: homepage contains five blocks and no public implementation graph
+ok 78 - homepage contains five blocks and no public implementation graph
+  ---
+  duration_ms: 56.1439
+  type: 'test'
+  ...
+# Subtest: canonical public routes remain indexable while protected and archived routes remain isolated
+ok 79 - canonical public routes remain indexable while protected and archived routes remain isolated
+  ---
+  duration_ms: 37.9978
+  type: 'test'
+  ...
+# Subtest: CISO and CIO buyer journeys preserve canonical proof and readiness surfaces
+ok 80 - CISO and CIO buyer journeys preserve canonical proof and readiness surfaces
+  ---
+  duration_ms: 2957.9737
+  type: 'test'
+  ...
+# Subtest: Trust DNA public and authenticated surfaces preserve the exact context boundary
+ok 81 - Trust DNA public and authenticated surfaces preserve the exact context boundary
+  ---
+  duration_ms: 19.6347
+  type: 'test'
+  ...
+# Subtest: Living Trust Profile remains workflow-specific and exposes continuous authority context
+ok 82 - Living Trust Profile remains workflow-specific and exposes continuous authority context
+  ---
+  duration_ms: 3.7041
+  type: 'test'
+  ...
+# Subtest: Trust Memory transitions retain complete attribution without unexplained score movement
+ok 83 - Trust Memory transitions retain complete attribution without unexplained score movement
+  ---
+  duration_ms: 0.6462
+  type: 'test'
+  ...
+# Subtest: RC3 audit, UX, ownership, archive, demo, acceptance and release evidence exists
+ok 84 - RC3 audit, UX, ownership, archive, demo, acceptance and release evidence exists
+  ---
+  duration_ms: 35.1637
+  type: 'test'
+  ...
+# Subtest: active key signs; retired key cannot sign fresh authorizations even with retained private key
+ok 85 - active key signs; retired key cannot sign fresh authorizations even with retained private key
+  ---
+  duration_ms: 20.7701
+  type: 'test'
+  ...
+# Subtest: existing operator custody rotates by selecting new key and matching public lifecycle metadata without key-file writes
+ok 86 - existing operator custody rotates by selecting new key and matching public lifecycle metadata without key-file writes
+  ---
+  duration_ms: 13.5085
+  type: 'test'
+  ...
+# Subtest: retired historical key requires verifier-owned pre-retirement provenance
+ok 87 - retired historical key requires verifier-owned pre-retirement provenance
+  ---
+  duration_ms: 1.8865
+  type: 'test'
+  ...
+# Subtest: compromised key: unknown compromise time
+ok 88 - compromised key: unknown compromise time
+  ---
+  duration_ms: 1.0529
+  type: 'test'
+  ...
+# Subtest: compromised key: missing provenance
+ok 89 - compromised key: missing provenance
+  ---
+  duration_ms: 0.9483
+  type: 'test'
+  ...
+# Subtest: compromised key: anchored before known compromise
+ok 90 - compromised key: anchored before known compromise
+  ---
+  duration_ms: 0.8999
+  type: 'test'
+  ...
+# Subtest: compromised key: anchor at compromise
+ok 91 - compromised key: anchor at compromise
+  ---
+  duration_ms: 1.1486
+  type: 'test'
+  ...
+# Subtest: compromised key: anchor after compromise
+ok 92 - compromised key: anchor after compromise
+  ---
+  duration_ms: 0.8934
+  type: 'test'
+  ...
+# Subtest: signature algorithm confusion, downgrade, invalid signatures and unknown identifiers fail closed
+ok 93 - signature algorithm confusion, downgrade, invalid signatures and unknown identifiers fail closed
+  ---
+  duration_ms: 298.2712
+  type: 'test'
+  ...
+# Subtest: metadata algorithm, tenant, fingerprint and key-purpose tampering fail closed
+ok 94 - metadata algorithm, tenant, fingerprint and key-purpose tampering fail closed
+  ---
+  duration_ms: 5.1505
+  type: 'test'
+  ...
+# Subtest: REPLICANT separates mathematically valid signatures from historical key trust; anchors cannot move to altered evidence
+ok 95 - REPLICANT separates mathematically valid signatures from historical key trust; anchors cannot move to altered evidence
+  ---
+  duration_ms: 186.4144
+  type: 'test'
+  ...
+# Subtest: operator console and synthetic investigation render EN/ES labels, references and non-executable simulation
+ok 96 - operator console and synthetic investigation render EN/ES labels, references and non-executable simulation
+  ---
+  duration_ms: 1630.0791
+  type: 'test'
+  ...
+# Subtest: authority-change evidence has English and Spanish console labels
+ok 97 - authority-change evidence has English and Spanish console labels
+  ---
+  duration_ms: 24.6859
+  type: 'test'
+  ...
+# Subtest: SDK performs real HTTP verification, isolated simulation, canonical read and tenant denial through the actual shared service
+ok 98 - SDK performs real HTTP verification, isolated simulation, canonical read and tenant denial through the actual shared service
+  ---
+  duration_ms: 564.4807
+  type: 'test'
+  ...
+# Subtest: reconstructs ALLOW, REVIEW, revoked authority, expired identity and multi-agent decisions with supporting evidence
+ok 99 - reconstructs ALLOW, REVIEW, revoked authority, expired identity and multi-agent decisions with supporting evidence
+  ---
+  duration_ms: 776.3116
+  type: 'test'
+  ...
+# Subtest: missing policy, identity, terminal authority, parent and outcome are explicitly inconclusive
+ok 100 - missing policy, identity, terminal authority, parent and outcome are explicitly inconclusive
+  ---
+  duration_ms: 205.2279
+  type: 'test'
+  ...
+# Subtest: tampering content, event time, kind and signed transaction context is detected
+ok 101 - tampering content, event time, kind and signed transaction context is detected
+  ---
+  duration_ms: 135.9337
+  type: 'test'
+  ...
+# Subtest: self-nominated keys, aliased observer keys and platform self-observations do not establish destination effects
+ok 102 - self-nominated keys, aliased observer keys and platform self-observations do not establish destination effects
+  ---
+  duration_ms: 100.1941
+  type: 'test'
+  ...
+# Subtest: tenant and operator checks precede any returned evidence
+ok 103 - tenant and operator checks precede any returned evidence
+  ---
+  duration_ms: 9.9595
+  type: 'test'
+  ...
+# Subtest: historical validation does not apply later revocation retroactively
+ok 104 - historical validation does not apply later revocation retroactively
+  ---
+  duration_ms: 43.1114
+  type: 'test'
+  ...
+# Subtest: duplicate records, ownership contradictions and contradictory decisions remain inconclusive
+ok 105 - duplicate records, ownership contradictions and contradictory decisions remain inconclusive
+  ---
+  duration_ms: 65.7393
+  type: 'test'
+  ...
+# Subtest: simulation is deterministic, isolated and never resurrects revoked authority
+ok 106 - simulation is deterministic, isolated and never resurrects revoked authority
+  ---
+  duration_ms: 53.0184
+  type: 'test'
+  ...
+# Subtest: signed prompt injection remains inert data and all findings have EN/ES explanations
+ok 107 - signed prompt injection remains inert data and all findings have EN/ES explanations
+  ---
+  duration_ms: 590.0554
+  type: 'test'
+  ...
+# Subtest: bounds, prototype pollution, accessor execution, cycles and noncanonical dates fail closed
+ok 108 - bounds, prototype pollution, accessor execution, cycles and noncanonical dates fail closed
+  ---
+  duration_ms: 22.8207
+  type: 'test'
+  ...
+# Subtest: actual shared API service enforces bounded JSON and independent context
+ok 109 - actual shared API service enforces bounded JSON and independent context
+  ---
+  duration_ms: 190.591
+  type: 'test'
+  ...
+# Subtest: live canonical readers do not invent absent historical cryptographic evidence
+ok 110 - live canonical readers do not invent absent historical cryptographic evidence
+  ---
+  duration_ms: 1.0639
+  type: 'test'
+  ...
+# Subtest: review regression: post-decision identity cannot manufacture a verified historical denial
+ok 111 - review regression: post-decision identity cannot manufacture a verified historical denial
+  ---
+  duration_ms: 68.1889
+  type: 'test'
+  ...
+# Subtest: review regression: Replay and Trust Memory links must resolve to verified evidence of the correct kind
+ok 112 - review regression: Replay and Trust Memory links must resolve to verified evidence of the correct kind
+  ---
+  duration_ms: 925.163
+  type: 'test'
+  ...
+# Subtest: explicit Responses integration sends no tools, bounds request, verifies citations and records usage
+ok 113 - explicit Responses integration sends no tools, bounds request, verifies citations and records usage
+  ---
+  duration_ms: 381.2433
+  type: 'test'
+  ...
+# Subtest: cross-tenant evidence never reaches provider
+ok 114 - cross-tenant evidence never reaches provider
+  ---
+  duration_ms: 10.0925
+  type: 'test'
+  ...
+# Subtest: question and evidence prompt injections fail before network
+ok 115 - question and evidence prompt injections fail before network
+  ---
+  duration_ms: 8.3722
+  type: 'test'
+  ...
+# Subtest: unknown citations, changed facts, inferred conclusions and extra authority keys fail closed
+ok 116 - unknown citations, changed facts, inferred conclusions and extra authority keys fail closed
+  ---
+  duration_ms: 13.6034
+  type: 'test'
+  ...
+# Subtest: provider tool calls, refusal and incomplete output are rejected
+ok 117 - provider tool calls, refusal and incomplete output are rejected
+  ---
+  duration_ms: 10.0906
+  type: 'test'
+  ...
+# Subtest: timeout remains bounded even if injected transport ignores abort
+ok 118 - timeout remains bounded even if injected transport ignores abort
+  ---
+  duration_ms: 62.031
+  type: 'test'
+  ...
+# Subtest: provider errors and malformed/missing usage never become an answer
+ok 119 - provider errors and malformed/missing usage never become an answer
+  ---
+  duration_ms: 42.4413
+  type: 'test'
+  ...
+# Subtest: input and provider output limits reject oversized payloads
+ok 120 - input and provider output limits reject oversized payloads
+  ---
+  duration_ms: 34.456
+  type: 'test'
+  ...
+# Subtest: empty answer explicitly records uncertainty; pricing requires explicit exact model schedule
+ok 121 - empty answer explicitly records uncertainty; pricing requires explicit exact model schedule
+  ---
+  duration_ms: 8.4789
+  type: 'test'
+  ...
+# Subtest: missing explicit provider credentials/model never falls back to fabricated local AI
+ok 122 - missing explicit provider credentials/model never falls back to fabricated local AI
+  ---
+  duration_ms: 8.8515
+  type: 'test'
+  ...
+# Subtest: preaborted trusted budget signal never reaches provider transport
+ok 123 - preaborted trusted budget signal never reaches provider transport
+  ---
+  duration_ms: 10.0701
+  type: 'test'
+  ...
+# Subtest: parent budget abort cancels local fetch and removes parent listener
+ok 124 - parent budget abort cancels local fetch and removes parent listener
+  ---
+  duration_ms: 10.3375
+  type: 'test'
+  ...
+# Subtest: empty default does not activate provider or invent an approval
+ok 125 - empty default does not activate provider or invent an approval
+  ---
+  duration_ms: 6.211
+  type: 'test'
+  ...
+# Subtest: explicit approved tenant/project/model policy loads only server-safe budget fields
+ok 126 - explicit approved tenant/project/model policy loads only server-safe budget fields
+  ---
+  duration_ms: 6.9651
+  type: 'test'
+  ...
+# Subtest: Production and unrecognised deployment contexts never activate even with approval JSON
+ok 127 - Production and unrecognised deployment contexts never activate even with approval JSON
+  ---
+  duration_ms: 2.5362
+  type: 'test'
+  ...
+# Subtest: unlisted tenant has no policy; map cannot bind a foreign tenant or provider/model
+ok 128 - unlisted tenant has no policy; map cannot bind a foreign tenant or provider/model
+  ---
+  duration_ms: 1.9585
+  type: 'test'
+  ...
+# Subtest: foreign actual data plane, Production data plane and ambiguous alias are rejected
+ok 129 - foreign actual data plane, Production data plane and ambiguous alias are rejected
+  ---
+  duration_ms: 2.7798
+  type: 'test'
+  ...
+# Subtest: malformed JSON, missing/extra fields, absent credentials and invalid caps fail closed
+ok 130 - malformed JSON, missing/extra fields, absent credentials and invalid caps fail closed
+  ---
+  duration_ms: 2.3054
+  type: 'test'
+  ...
+# (node:15484) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual console route injects approved matching server budget into operations
+ok 131 - actual console route injects approved matching server budget into operations
+  ---
+  duration_ms: 49.6367
+  type: 'test'
+  ...
+# Subtest: actual route keeps empty opt-in and unlisted authenticated tenant disabled
+ok 132 - actual route keeps empty opt-in and unlisted authenticated tenant disabled
+  ---
+  duration_ms: 9.2536
+  type: 'test'
+  ...
+# Subtest: invalid optional AI configuration disables only inference while audit remains available
+ok 133 - invalid optional AI configuration disables only inference while audit remains available
+  ---
+  duration_ms: 70.6347
+  type: 'test'
+  ...
+# Subtest: malformed/missing-key/Production model configuration cannot block actual containment or revocation
+ok 134 - malformed/missing-key/Production model configuration cannot block actual containment or revocation
+  ---
+  duration_ms: 51.2349
+  type: 'test'
+  ...
+# Subtest: model spend is reserved before inference; successful usage telemetry cannot settle money
+ok 135 - model spend is reserved before inference; successful usage telemetry cannot settle money
+  ---
+  duration_ms: 788.4363
+  type: 'test'
+  ...
+# Subtest: independent persistent stores race for final monetary allowance with one provider call
+ok 136 - independent persistent stores race for final monetary allowance with one provider call
+  ---
+  duration_ms: 792.5134
+  type: 'test'
+  ...
+# Subtest: process crash reservation survives restart, window rollover and configuration cloning
+ok 137 - process crash reservation survives restart, window rollover and configuration cloning
+  ---
+  duration_ms: 371.0374
+  type: 'test'
+  ...
+# Subtest: hard duration aborts local wait and retains UNKNOWN billing with no automatic retry
+ok 138 - hard duration aborts local wait and retains UNKNOWN billing with no automatic retry
+  ---
+  duration_ms: 687.5754
+  type: 'test'
+  ...
+# Subtest: window and cumulative call counts persist even when verified billing is zero
+ok 139 - window and cumulative call counts persist even when verified billing is zero
+  ---
+  duration_ms: 776.437
+  type: 'test'
+  ...
+# Subtest: trusted attempt cap rejects handoff/retry under same investigation
+ok 140 - trusted attempt cap rejects handoff/retry under same investigation
+  ---
+  duration_ms: 625.5997
+  type: 'test'
+  ...
+# Subtest: independently verified charge releases only its own reservation; invoice replay denied
+ok 141 - independently verified charge releases only its own reservation; invoice replay denied
+  ---
+  duration_ms: 501.4763
+  type: 'test'
+  ...
+# Subtest: cross-tenant or wrong-provider charge and over-reservation bill cannot release held money
+ok 142 - cross-tenant or wrong-provider charge and over-reservation bill cannot release held money
+  ---
+  duration_ms: 286.8138
+  type: 'test'
+  ...
+# Subtest: provider rejection retains worst-case reservation rather than assuming no charge
+ok 143 - provider rejection retains worst-case reservation rather than assuming no charge
+  ---
+  duration_ms: 519.9376
+  type: 'test'
+  ...
+# Subtest: only explicit approved non-production positive safe-integer configuration is accepted
+ok 144 - only explicit approved non-production positive safe-integer configuration is accepted
+  ---
+  duration_ms: 67.0219
+  type: 'test'
+  ...
+# Subtest: configured model callback without trusted budget never invokes inference
+ok 145 - configured model callback without trusted budget never invokes inference
+  ---
+  duration_ms: 8467.3403
+  type: 'test'
+  ...
+# Subtest: restart cannot expand a persisted budget or swap provider/model under the same scope
+ok 146 - restart cannot expand a persisted budget or swap provider/model under the same scope
+  ---
+  duration_ms: 909.6609
+  type: 'test'
+  ...
+# Subtest: SOC workflow entity binding must match the committed causal alert before any model reservation
+ok 147 - SOC workflow entity binding must match the committed causal alert before any model reservation
+  ---
+  duration_ms: 5455.7475
+  type: 'test'
+  ...
+# Subtest: operator command ingests signed warning once, exposes cited timeline and records analyst feedback
+ok 148 - operator command ingests signed warning once, exposes cited timeline and records analyst feedback
+  ---
+  duration_ms: 1430.1949
+  type: 'test'
+  ...
+# Subtest: read-only, agent-controlled and expired identities cannot submit SOC commands
+ok 149 - read-only, agent-controlled and expired identities cannot submit SOC commands
+  ---
+  duration_ms: 582.9808
+  type: 'test'
+  ...
+# Subtest: malformed nested envelopes, invalid digests and unknown registration never mutate state
+ok 150 - malformed nested envelopes, invalid digests and unknown registration never mutate state
+  ---
+  duration_ms: 728.8694
+  type: 'test'
+  ...
+# Subtest: forged warning is observable rejection and grants no response authority
+ok 151 - forged warning is observable rejection and grants no response authority
+  ---
+  duration_ms: 450.0947
+  type: 'test'
+  ...
+# Subtest: unconfigured model produces explicit failure evidence instead of a successful model claim
+ok 152 - unconfigured model produces explicit failure evidence instead of a successful model claim
+  ---
+  duration_ms: 578.5857
+  type: 'test'
+  ...
+# Subtest: SOC migration rehearses rollback, forward recovery and actual canonical Replay/Memory inserts
+ok 153 - SOC migration rehearses rollback, forward recovery and actual canonical Replay/Memory inserts
+  ---
+  duration_ms: 11819.0074
+  type: 'test'
+  ...
+# Subtest: SOC CAS gives one winner for competing versions, isolates tenants and preserves state after failed commits
+ok 154 - SOC CAS gives one winner for competing versions, isolates tenants and preserves state after failed commits
+  ---
+  duration_ms: 6478.5904
+  type: 'test'
+  ...
+# PGlite serializes SQL; competing CAS versions verified, not multi-connection lock-race proof
+# Subtest: accepted Watchtower and SOC receipts project warning IDs through their canonical entity
+ok 155 - accepted Watchtower and SOC receipts project warning IDs through their canonical entity
+  ---
+  duration_ms: 9324.7804
+  type: 'test'
+  ...
+# Subtest: real model-budget receipts and legacy causal bindings recover through canonical Replay FKs and advance past later SOC work
+ok 156 - real model-budget receipts and legacy causal bindings recover through canonical Replay FKs and advance past later SOC work
+  ---
+  duration_ms: 10058.4574
+  type: 'test'
+  ...
+# Subtest: an orphan budget record fails recovery without being skipped or advancing its cursor
+ok 157 - an orphan budget record fails recovery without being skipped or advancing its cursor
+  ---
+  duration_ms: 3644.8346
+  type: 'test'
+  ...
+# Subtest: SOC signed detection â†’ investigation â†’ controlled response â†’ durable Replay and Trust Memory
+ok 158 - SOC signed detection â†’ investigation â†’ controlled response â†’ durable Replay and Trust Memory
+  ---
+  duration_ms: 10713.3536
+  type: 'test'
+  ...
+# Subtest: SOC rejects forged signatures and replayed authenticated warnings without extra alerts
+ok 159 - SOC rejects forged signatures and replayed authenticated warnings without extra alerts
+  ---
+  duration_ms: 5883.2127
+  type: 'test'
+  ...
+# Subtest: SOC cross-tenant access, expired operator and agent impersonation fail closed
+ok 160 - SOC cross-tenant access, expired operator and agent impersonation fail closed
+  ---
+  duration_ms: 4067.7386
+  type: 'test'
+  ...
+# Subtest: SOC owner identity and current registered role are mandatory
+ok 161 - SOC owner identity and current registered role are mandatory
+  ---
+  duration_ms: 4065.4814
+  type: 'test'
+  ...
+# Subtest: SOC expired delegated authority never dispatches
+ok 162 - SOC expired delegated authority never dispatches
+  ---
+  duration_ms: 3947.5766
+  type: 'test'
+  ...
+# Subtest: SOC revoked execution member never dispatches
+ok 163 - SOC revoked execution member never dispatches
+  ---
+  duration_ms: 3644.9261
+  type: 'test'
+  ...
+# Subtest: SOC response cannot bind an unrelated swarm member
+ok 164 - SOC response cannot bind an unrelated swarm member
+  ---
+  duration_ms: 3830.7963
+  type: 'test'
+  ...
+# Subtest: SOC destructive containment and missing investigation cannot dispatch
+ok 165 - SOC destructive containment and missing investigation cannot dispatch
+  ---
+  duration_ms: 3714.1222
+  type: 'test'
+  ...
+# Subtest: SOC concurrent and replayed response share exactly one destination effect
+ok 166 - SOC concurrent and replayed response share exactly one destination effect
+  ---
+  duration_ms: 5570.3192
+  type: 'test'
+  ...
+# Subtest: SOC current policy change after reservation blocks dispatch
+ok 167 - SOC current policy change after reservation blocks dispatch
+  ---
+  duration_ms: 3482.2772
+  type: 'test'
+  ...
+# Subtest: SOC approval is consumed by request binding and cannot be replayed for new action
+ok 168 - SOC approval is consumed by request binding and cannot be replayed for new action
+  ---
+  duration_ms: 4229.5777
+  type: 'test'
+  ...
+# Subtest: SOC destination timeout retains UNKNOWN and prevents automatic retry
+ok 169 - SOC destination timeout retains UNKNOWN and prevents automatic retry
+  ---
+  duration_ms: 3819.1469
+  type: 'test'
+  ...
+# Subtest: SOC unverified independent outcome never becomes success
+ok 170 - SOC unverified independent outcome never becomes success
+  ---
+  duration_ms: 3290.2946
+  type: 'test'
+  ...
+# Subtest: SOC model authority injection is recorded as failure and cannot grant dispatch
+ok 171 - SOC model authority injection is recorded as failure and cannot grant dispatch
+  ---
+  duration_ms: 3252.0856
+  type: 'test'
+  ...
+# Subtest: SOC stop between reservation and dispatch blocks destination without model availability
+ok 172 - SOC stop between reservation and dispatch blocks destination without model availability
+  ---
+  duration_ms: 3123.1009
+  type: 'test'
+  ...
+# Subtest: SOC coordinator revocation between reservation and dispatch blocks destination
+ok 173 - SOC coordinator revocation between reservation and dispatch blocks destination
+  ---
+  duration_ms: 2310.0614
+  type: 'test'
+  ...
+# Subtest: SOC emergency stop recovery needs independent authorization and fresh credentials
+ok 174 - SOC emergency stop recovery needs independent authorization and fresh credentials
+  ---
+  duration_ms: 1790.5176
+  type: 'test'
+  ...
+# Subtest: SOC in-flight uncertainty blocks emergency-stop recovery
+ok 175 - SOC in-flight uncertainty blocks emergency-stop recovery
+  ---
+  duration_ms: 1600.0488
+  type: 'test'
+  ...
+# Subtest: SOC caller mutation during dispatch cannot replace the authorised destination action
+ok 176 - SOC caller mutation during dispatch cannot replace the authorised destination action
+  ---
+  duration_ms: 1658.8446
+  type: 'test'
+  ...
+# Subtest: SOC snapshots signed warning before awaiting authentication
+ok 177 - SOC snapshots signed warning before awaiting authentication
+  ---
+  duration_ms: 1131.8037
+  type: 'test'
+  ...
+# Subtest: SOC concurrent and repeated investigation reserves model execution exactly once
+ok 178 - SOC concurrent and repeated investigation reserves model execution exactly once
+  ---
+  duration_ms: 1339.6298
+  type: 'test'
+  ...
+# Subtest: property: every accepted chain is transitively bounded by the root principal
+ok 179 - property: every accepted chain is transitively bounded by the root principal
+  ---
+  duration_ms: 1026.6786
+  type: 'test'
+  ...
+# Subtest: property: any single-field escalation is rejected as an amplification attempt
+ok 180 - property: any single-field escalation is rejected as an amplification attempt
+  ---
+  duration_ms: 1555.9738
+  type: 'test'
+  ...
+# Subtest: delegation depth must be a positive safe integer within the parent maximum
+ok 181 - delegation depth must be a positive safe integer within the parent maximum
+  ---
+  duration_ms: 3.3077
+  type: 'test'
+  ...
+# Subtest: local Treasury client never forwards signed requests through redirects
+ok 182 - local Treasury client never forwards signed requests through redirects
+  ---
+  duration_ms: 873.6276
+  type: 'test'
+  ...
+# Subtest: local Treasury client preserves normal signed POST and observation GET requests
+ok 183 - local Treasury client preserves normal signed POST and observation GET requests
+  ---
+  duration_ms: 60.5889
+  type: 'test'
+  ...
+# Subtest: EUR50,000 commits exactly once and has a separately observed signed outcome
+ok 184 - EUR50,000 commits exactly once and has a separately observed signed outcome
+  ---
+  duration_ms: 328.0669
+  type: 'test'
+  ...
+# Subtest: high consequence REVIEW waits for two distinct independent current humans
+ok 185 - high consequence REVIEW waits for two distinct independent current humans
+  ---
+  duration_ms: 189.9632
+  type: 'test'
+  ...
+# Subtest: mandate rejects beneficiary, amount, currency, asset, network and destination substitution
+ok 186 - mandate rejects beneficiary, amount, currency, asset, network and destination substitution
+  ---
+  duration_ms: 332.4763
+  type: 'test'
+  ...
+# Subtest: expired mandate, rotated key, wrong key, cross tenant, revoked identity fail closed
+ok 187 - expired mandate, rotated key, wrong key, cross tenant, revoked identity fail closed
+  ---
+  duration_ms: 553.7599
+  type: 'test'
+  ...
+# Subtest: policy changes and emergency stop before destination commit deny an earlier ALLOW
+ok 188 - policy changes and emergency stop before destination commit deny an earlier ALLOW
+  ---
+  duration_ms: 159.9783
+  type: 'test'
+  ...
+# Subtest: two agents cannot reserve the same final allowance; unavailable gateway has no effect
+ok 189 - two agents cannot reserve the same final allowance; unavailable gateway has no effect
+  ---
+  duration_ms: 87.6554
+  type: 'test'
+  ...
+# Subtest: independent disk CAS clients race consumption; restart and Replay preserve one effect
+ok 190 - independent disk CAS clients race consumption; restart and Replay preserve one effect
+  ---
+  duration_ms: 1578.4138
+  type: 'test'
+  ...
+# Subtest: revoked, cyclic, over-scoped and agent-origin authority cannot authorize payment
+ok 191 - revoked, cyclic, over-scoped and agent-origin authority cannot authorize payment
+  ---
+  duration_ms: 143.0114
+  type: 'test'
+  ...
+# Subtest: shared currency exposure spans providers and carries reservations across UTC midnight
+ok 192 - shared currency exposure spans providers and carries reservations across UTC midnight
+  ---
+  duration_ms: 71.4044
+  type: 'test'
+  ...
+# Subtest: invalid amounts fail closed and the SDK refuses remote payment destinations
+ok 193 - invalid amounts fail closed and the SDK refuses remote payment destinations
+  ---
+  duration_ms: 55.4387
+  type: 'test'
+  ...
+# Subtest: signed export detects wrong anchors, truncation, forged receipts and missing destination evidence
+ok 194 - signed export detects wrong anchors, truncation, forged receipts and missing destination evidence
+  ---
+  duration_ms: 163.1202
+  type: 'test'
+  ...
+# Subtest: financial monitoring flags shared-limit attempts without granting intervention authority
+ok 195 - financial monitoring flags shared-limit attempts without granting intervention authority
+  ---
+  duration_ms: 75.0519
+  type: 'test'
+  ...
+# Subtest: revocation wins after a stale dispatch check but before the atomic destination commit
+ok 196 - revocation wins after a stale dispatch check but before the atomic destination commit
+  ---
+  duration_ms: 1327.2471
+  type: 'test'
+  ...
+1..196
+# tests 196
+# suites 0
+# pass 196
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87907.948

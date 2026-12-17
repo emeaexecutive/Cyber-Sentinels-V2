@@ -6,7 +6,7 @@ import {signAgentMessage} from '../../lib/swarm/agent-message.ts';
 import {watchtowerAudience} from '../../lib/swarm/watchtower-signals.ts';
 import {hashCanonical} from '../../src/lib/trust-core/hash.ts';
 export async function socOperationsFixture(){
- const h=await fixture(),keys=new Map();
+ const h=await fixture({maxMembers:Object.keys(SOC_AGENTS).length+3}),keys=new Map();
  const ops=swarmOperations(h.store,async()=>h.actors.get('operator'),h.deps.now);
  for(const role of ['ALSAMORA','VIACAMP',...Object.values(SOC_AGENTS).map(agent=>agent.id)]){
   await h.add(role);const key=generateKeyPairSync('ed25519');keys.set(role,key);
