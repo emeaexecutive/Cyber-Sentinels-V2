@@ -2,9 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {X509Certificate} from 'node:crypto';
 import {SUPABASE_DATABASE_ROOT_CA} from '../lib/qualification/supabase-root-ca.ts';
-import {scopedApplicationBinding,createScopedApplicationPort} from '../lib/qualification/scoped-application-client.ts';
+import {scopedApplicationBinding,createScopedApplicationPort,scopedDatabaseFailureMetadata} from '../lib/qualification/scoped-application-client.ts';
 import {compareCatalogNames,prepareRelationPins} from '../security/qualification/catalog-pins.mjs';
 const env={QUALIFICATION_SCOPED_APPLICATION:'true',VERCEL_ENV:'preview',VERCEL_PROJECT_ID:'prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk',CYBER_SENTINELS_ENVIRONMENT:'staging',CONTROL_PLANE_STAGING_QUALIFICATION:'true',CYBER_SENTINELS_PUBLIC_ORIGIN:'https://cyber-sentinels-pr58-acceptance.vercel.app',NEXT_PUBLIC_SUPABASE_URL:'https://agpyhygpfmppjkxwcpac.supabase.co',QUALIFICATION_TENANT_ID:'12345678-1234-4234-8234-123456789012',QUALIFICATION_OWNER_ID:'22345678-1234-4234-8234-123456789012',QUALIFICATION_RUN_ID:'qualification:actual-run-01',QUALIFICATION_APPLICATION_DATABASE_URL:'postgresql://qualification31_login:synthetic@db.agpyhygpfmppjkxwcpac.supabase.co/postgres'};
+
+test('database failure diagnostics distinguish fixed denials and TLS errors without exposing credentials',()=>{
+ assert.deepEqual(scopedDatabaseFailureMetadata({code:'42501',message:'SCOPED_EFFECTIVE_PRIVILEGE_DRIFT'}),{code:'42501',reason:'SCOPED_EFFECTIVE_PRIVILEGE_DRIFT'});
+ assert.deepEqual(scopedDatabaseFailureMetadata({code:'CERT_HAS_EXPIRED',message:'synthetic credential-shaped upstream detail'}),{code:'CERT_HAS_EXPIRED',reason:'UNAVAILABLE'});
+ const unknown={code:'SYNTHETIC_SENSITIVE_CODE_NOT_ALLOWED',message:'postgresql://synthetic-private-material@example.test'};
+ assert.deepEqual(scopedDatabaseFailureMetadata(unknown),{code:'SCOPED_DATABASE_UNAVAILABLE',reason:'UNAVAILABLE'});
+ assert.equal(JSON.stringify(scopedDatabaseFailureMetadata(unknown)).includes('synthetic-private'),false);
+});
 
 test('qualification database trust uses the official independently verified Supabase root',()=>{
  const certificate=new X509Certificate(SUPABASE_DATABASE_ROOT_CA);

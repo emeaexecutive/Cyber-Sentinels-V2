@@ -6,6 +6,14 @@ type Json = Record<string, unknown>;
 export type ScopedCommand = { relation?: string; rpc?: string; args?: Json; action?: string; columns?: string; rows?: Json[]; filters?: Json[]; order?: Json[]; limit?: number; single?: string; returning?: boolean; count?: boolean; head?: boolean; conflict?: string };
 export type ScopedResult = { data: any; error: { code: string; message: string } | null; count?: number | null };
 export type ScopedTransport = (command: ScopedCommand) => Promise<ScopedResult>;
+export function scopedDatabaseFailureMetadata(error: unknown) {
+  const failure = error && typeof error === "object" ? error as { code?: unknown; message?: unknown } : {};
+  const nodeCodes = ["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "ETIMEDOUT", "EAI_AGAIN", "SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "CERT_HAS_EXPIRED", "ERR_TLS_CERT_ALTNAME_INVALID"];
+  const code = typeof failure.code === "string" && (/^[0-9A-Z]{5}$/.test(failure.code) || nodeCodes.includes(failure.code)) ? failure.code : "SCOPED_DATABASE_UNAVAILABLE";
+  const denials = ["SCOPED_BINDING_DENIED", "SCOPED_CURRENT_OWNER_APPROVAL_REQUIRED", "SCOPED_CURRENT_OWNER_MEMBERSHIP_REQUIRED", "SCOPED_PRIVILEGE_DENIED", "SCOPED_FUNCTION_DEPENDENCY_DRIFT", "SCOPED_RELATION_DEPENDENCY_DRIFT", "SCOPED_POLICY_DEPENDENCY_DRIFT", "SCOPED_EFFECTIVE_PRIVILEGE_DRIFT", "SCOPED_RPC_DENIED", "SCOPED_RPC_ARGUMENTS_DENIED", "SCOPED_RPC_SHAPE_DENIED", "SCOPED_DATABASE_RESULT_INVALID"];
+  const reason = typeof failure.message === "string" && denials.includes(failure.message) ? failure.message : "UNAVAILABLE";
+  return { code, reason };
+}
 const identifier = /^[a-z][a-z0-9_]{0,79}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const staging = "agpyhygpfmppjkxwcpac";
@@ -100,6 +108,7 @@ export function createScopedApplicationClient(env: Environment = process.env) {
       return result.rows[0].result as ScopedResult;
     } catch (error) {
       const code = String((error as { code?: string }).code ?? "SCOPED_DATABASE_UNAVAILABLE");
+      console.error("Scoped database operation failed.", { operation: command.rpc ?? command.relation, ...scopedDatabaseFailureMetadata(error) });
       return { data: null, error: { code: /^[A-Z0-9_]{5,50}$/.test(code) ? code : "SCOPED_DATABASE_UNAVAILABLE", message: "Scoped application database operation denied or unavailable." } };
     } finally { await client.end(); }
   });
