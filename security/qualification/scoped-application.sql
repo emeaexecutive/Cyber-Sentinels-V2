@@ -197,7 +197,7 @@ begin
  if n='register_native_entity_manifest_v1' and a->>'p_registered_by' is distinct from b.owner_id::text
   and not exists(select 1 from public.api_keys k where k.tenant_id=b.tenant_id and k.created_by=b.owner_id
    and k.client_id::text=a->>'p_registered_by' and k.status='active' and k.revoked_at is null
-   and (k.expires_at is null or k.expires_at>clock_timestamp()) and k.key_prefix like 'cs_test_%'
+   and (k.expires_at is null or k.expires_at>clock_timestamp()) and left(k.key_prefix,8)='cs_test_'
    and 'agents:write'=any(k.scopes)) then raise exception 'SCOPED_RPC_OWNER_DENIED' using errcode='42501'; end if;
  if n='register_native_agent_operational_entity_v1' then
   if a->'p_entity'->>'accountableOwnerId' is distinct from b.owner_id::text or a->'p_entity'->>'entityId' is null then raise exception 'SCOPED_RPC_CREATION_OWNER_DENIED' using errcode='42501'; end if;

@@ -21,6 +21,7 @@ test('real scoped guard rejects the old SDK owner fixture before creation and ac
  await db.query("update public.api_keys set scopes=array['trust:read']");await assert.rejects(invokeManifest(manifest),/SCOPED_RPC_OWNER_DENIED/);
  await db.query("update public.api_keys set scopes=array['agents:write'],expires_at=now()-interval '1 second'");await assert.rejects(invokeManifest(manifest),/SCOPED_RPC_OWNER_DENIED/);
  await db.query("update public.api_keys set expires_at=null,key_prefix='cs_live_fixture'");await assert.rejects(invokeManifest(manifest),/SCOPED_RPC_OWNER_DENIED/);
+ await db.query("update public.api_keys set key_prefix='csXtestYfixture'");await assert.rejects(invokeManifest(manifest),/SCOPED_RPC_OWNER_DENIED/);
  await db.query("update public.api_keys set key_prefix='cs_test_fixture',created_by=$1",[randomUUID()]);await assert.rejects(invokeManifest(manifest),/SCOPED_RPC_ACTOR_REQUIRED/);
  await db.query('update public.api_keys set created_by=$1',[owner]);
 await db.query("update public.api_keys set status='revoked'");await assert.rejects(invoke({...input,p_entity:{...input.p_entity,accountableOwnerId:owner}}),/SCOPED_RPC_ACTOR_REQUIRED/);

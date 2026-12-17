@@ -24,7 +24,8 @@ export async function boundedResponseJson(response, maximumBytes = 1_000_000) {
       const { value, done } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > maximumBytes) { await reader.cancel(); throw Error('Response exceeds limit'); }
+      // A cloned Response is a tee: awaiting this branch's cancellation can deadlock on its unread sibling.
+      if (length > maximumBytes) { void reader.cancel().catch(() => {}); throw Error('Response exceeds limit'); }
       parts.push(value);
     }
   } finally { reader.releaseLock(); }
