@@ -195,7 +195,8 @@
     "test:treasury-lifecycle:postgres": "node --import=tsx --test tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
     "test:mcp-performance:postgres": "node --import=tsx --test tests/agent-mcp-performance-postgres.test.mjs",
     "cipher:discover": "node tools/cipher/discover.mjs",
-    "test:cipher-presentation": "node --import=tsx --test tests/cipher-presentation.test.mjs tests/kya-homepage.test.mjs"
+    "test:cipher-presentation": "node --import=tsx --test tests/cipher-presentation.test.mjs tests/kya-homepage.test.mjs",
+    "test:scoped-database:postgres": "node --import=tsx --test tests/scoped-dependency-pins-postgres.test.mjs tests/scoped-global-registry-postgres.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.4",
