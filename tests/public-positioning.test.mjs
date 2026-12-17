@@ -38,30 +38,24 @@ test("homepage uses the approved category, supporting statement and restrained c
   const home = await read("app/page.tsx");
 
   assert.match(home, /Before an AI agent acts, prove it has the authority to do so\./);
-  assert.match(
-    home,
-    /Cyber Sentinels asks whether the actor has the authority to perform the requested action under the current policy, not whether it is universally trustworthy\./,
-  );
-  assert.match(home, /Keep the evidence behind every decision and reconstruct what happened later\./);
+  assert.match(home, /Cyber Sentinels checks whether AI agents are authorised to act and keeps a record of each decision\./);
+  assert.match(home, /Review who had authority, what was decided and what happened next\./);
   assert.match(home, /Request a demo/);
   assert.match(home, /Explore the API/);
 });
 
-test("public capability vocabulary is grouped into no more than four themes", async () => {
-  const home = await read("app/page.tsx");
-  const contextMatches = home.match(/title: "(?:AI agent|Data|Infrastructure|Human)"/g) ?? [];
-
-  assert.equal(contextMatches.length, 4);
-  for (const description of [
-    "Can this agent approve this €20,000 payment?",
-    "Can this agent export these customer records?",
-    "Can this agent change this Production configuration?",
-    "Can this person approve this action for this organisation?",
+test("homepage links to concise agent and capability summaries", async () => {
+  const directory = await read("components/agent-links.tsx");
+  for (const [name, path] of [
+    ["KYA", "/platform/kya"],
+    ["LOOKOUT", "/tenente-swarm#lookout"],
+    ["TENENTE Swarm", "/tenente-swarm"],
+    ["REPLICANT", "/platform#replicant"],
+    ["CIPHER", "/platform#cipher"],
   ]) {
-    assert.match(home, new RegExp(description.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.ok(directory.includes(`name: "${name}", path: "${path}"`), name);
   }
-
-  assert.doesNotMatch(home, /machine learning|predictive certainty/i);
+  assert.doesNotMatch(directory, /machine learning|predictive certainty/i);
 });
 
 test("investor page uses approved restrained positioning and interest wording", async () => {
