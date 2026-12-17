@@ -19,3 +19,20 @@ test('stage journal distinguishes original registration denial from downstream c
 test('stage journal retains attempted stage on timeout without inventing HTTP or application code',async()=>{const events=[],rows=[];await assert.rejects(executeRecordedRequest('https://acceptance.example.test/api/v1/agents/fixture/credentials',{method:'POST'},rows,async()=>{throw Error('private-detail');},e=>events.push(e)));assert.equal(events[1].stage,'credential_registration');assert.equal(events[1].httpStatus,null);assert.equal(events[1].applicationCode,null);assert.equal(events[1].transportCode,'REQUEST_FAILED_OR_TIMED_OUT');assert.ok(!JSON.stringify(events).includes('private-detail'));});
 
 test('every existing hosted operation receives a specific diagnostic stage',()=>{const routes=JSON.parse(fs.readFileSync(new URL('../tools/qualification/hosted-positive-cases.template.json',import.meta.url)));assert.equal(routes.length,31);for(const route of routes)assert.notEqual(requestStage(route.method,route.path.replace(/\{[^}]+\}/g,'synthetic-reference')),'api_operation');});
+
+
+test('resume uses the persisted agent and fails closed before replacement without supported revocation readback',async()=>{
+ const {verifyResumeCheckpoint,prepareResumeSource,resolveResumedAgent}=await import('../tools/qualification/hosted-sdk-resume.mjs');
+ const source=fs.readFileSync(new URL('../examples/agent-gamma/gamma.mjs',import.meta.url),'utf8'),prepared=prepareResumeSource(source);
+ assert.ok(!prepared.includes('cs.agents.register({'));assert.ok(prepared.includes('RESUMED_EXISTING_AGENT'));assert.ok(prepared.includes('cs.agents.registerCredential(agent.agent_id'));
+ const agentId='agent:1db080b2-c27c-4b11-853b-6e23e983b43f';let reads=0;
+ const resolved=await resolveResumedAgent({agents:{get:async id=>{reads++;assert.equal(id,agentId);return {agent_id:id,operational_entity_id:id,entity_type:'AI_AGENT',accountable_owner_reference:context.ownerId};}}},context,{agentId});assert.equal(reads,1);assert.equal(resolved.manifest_context.enterprise_id,context.tenantId);
+ await assert.rejects(resolveResumedAgent({agents:{get:async()=>({agent_id:agentId,operational_entity_id:agentId,entity_type:'AI_AGENT',accountable_owner_reference:'foreign'})}},context,{agentId}),/BINDING_MISMATCH/);
+ assert.throws(()=>verifyResumeCheckpoint({...context,clientId:'b9908571-ae5e-4ead-b5d1-42fa82cb595f',resume:{agentId}},Buffer.from('{}'),{}),/DIGEST_MISMATCH/);
+ const bytes=fs.readFileSync(new URL('./fixtures/execution26-sdk-failed-receipt.json',import.meta.url));
+ const resumeContext={...context,clientId:'b9908571-ae5e-4ead-b5d1-42fa82cb595f',resume:{agentId}},readback={tenantId:context.tenantId,ownerId:context.ownerId,clientId:resumeContext.clientId,agentId,credentialId:'98d8e319-d186-409b-b13c-919cf84f01e2',credentialStatus:'REVOKED',method:'SUPPORTED_AUTHENTICATED_OWNER_REVOCATION',priorFailureSha256:'57ee1b0ead02e42d8c37b348ce2927e0c45ed166b70e881acbf0d5f054ae12ba',databaseReadbackVerified:true,observedAt:'2026-12-17T15:40:00Z'};
+ // Synthetic readback fixture only: this is not a hosted revocation or human approval record.
+ assert.equal(verifyResumeCheckpoint(resumeContext,bytes,readback).agentId,agentId);
+ for(const field of [{credentialStatus:'ACTIVE'},{ownerId:'foreign'},{credentialId:'foreign'},{method:'DIRECT_SQL_DELETE'},{databaseReadbackVerified:false}])assert.throws(()=>verifyResumeCheckpoint(resumeContext,bytes,{...readback,...field}),/REVOCATION_READBACK_REQUIRED/);
+ assert.throws(()=>prepareResumeSource('changed source'),/SOURCE_SHAPE_CHANGED/);
+});

@@ -95,8 +95,14 @@ begin
  if n='public_api_workload_bindings' and v->>'created_by' is distinct from b.owner_id::text then raise exception 'SCOPED_ROW_WORKLOAD_OWNER_DENIED' using errcode='42501'; end if;
  if n='operational_entity_native_credentials' and v->>'rotated_from_credential_id' is not null and not exists(select 1 from public.operational_entity_native_credentials cr where cr.enterprise_id=b.tenant_id and cr.operational_entity_id=entity and cr.credential_id::text=v->>'rotated_from_credential_id') then raise exception 'SCOPED_ROW_ROTATION_LINK_DENIED' using errcode='42501'; end if;
  if n='operational_entity_native_challenges' then
-  if v->>'manifest_id' is null or not exists(select 1 from public.operational_entity_manifests m where m.enterprise_id=b.tenant_id and m.operational_entity_id=entity and m.manifest_id::text=v->>'manifest_id')
-   or v->>'credential_id' is null or not exists(select 1 from public.operational_entity_native_credentials cr where cr.enterprise_id=b.tenant_id and cr.operational_entity_id=entity and cr.credential_id::text=v->>'credential_id') then raise exception 'SCOPED_ROW_CHALLENGE_LINK_DENIED' using errcode='42501'; end if;
+  if v->>'manifest_digest' is null or v->>'signing_key_id' is null or not exists(
+   select 1 from public.operational_entity_manifests m join public.operational_entity_native_credentials cr
+    on cr.enterprise_id=m.enterprise_id and cr.operational_entity_id=m.operational_entity_id and cr.signing_key_id=m.signing_key_id
+   where m.enterprise_id=b.tenant_id and m.operational_entity_id=entity and m.manifest_digest=v->>'manifest_digest'
+    and m.signing_key_id=v->>'signing_key_id' and m.status='ACTIVE' and m.expires_at>clock_timestamp()
+    and cr.state in ('ACTIVE','PENDING') and cr.revoked_at is null and cr.valid_from<=clock_timestamp()
+    and (cr.expires_at is null or cr.expires_at>clock_timestamp())
+  ) then raise exception 'SCOPED_ROW_CHALLENGE_LINK_DENIED' using errcode='42501'; end if;
  end if;
  if n='operational_entity_owner_bindings' then
   if v->>'accountable_owner_id' is distinct from b.owner_id::text

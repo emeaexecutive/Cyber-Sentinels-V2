@@ -12,3 +12,6 @@ supabase/migrations/20261117135536_fail_closed_email_ownership.sql text eol=lf
 tests/fixtures/ownership-email-baseline.sql text eol=lf
 artifacts/kya-homepage/** -text
 docs/qualification/kya-homepage/** -text
+
+# Preserve public failure-receipt bytes for resume provenance regression.
+tests/fixtures/execution26-sdk-failed-receipt.json -text

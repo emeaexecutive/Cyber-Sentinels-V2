@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {verifyResumeCheckpoint,prepareResumeSource,resolveResumedAgent} from './hosted-sdk-resume.mjs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import crypto from 'node:crypto';
@@ -35,6 +36,15 @@ for(const file of ['examples/agent-gamma/gamma.mjs','packages/cyber-sentinels-sd
 let source=fs.readFileSync(path.join(sourceRoot,'examples/agent-gamma/gamma.mjs'),'utf8');
 const sourceDigest=crypto.createHash('sha256').update(source).digest('hex');
 source=bindQualificationOwner(source,c);
+let resumeCheckpoint=null;
+if(c.resume){
+ const evidenceRoot=path.resolve(sourceRoot,'../../artifacts/execution26-hosted-customer-20261217');
+ const prior=fs.readFileSync(path.join(evidenceRoot,'3f01d4df/sdk-journey-receipt-original-failed-20261217T1534Z.json'));
+ const reconciliation=JSON.parse(fs.readFileSync(path.join(evidenceRoot,'supported-owner-credential-reconciliation.json'),'utf8'));
+ resumeCheckpoint=verifyResumeCheckpoint(c,prior,reconciliation);source=prepareResumeSource(source);
+ globalThis.execution26ResumeAgent=cs=>resolveResumedAgent(cs,c,resumeCheckpoint);
+ diagnostic({phase:'RESUME_VERIFIED',stage:'existing_agent_reconciliation',...resumeCheckpoint});
+}
 source=source.replace('"@cyber-sentinels/sdk"',JSON.stringify(pathToFileURL(path.join(sourceRoot,'packages/cyber-sentinels-sdk/src/index.ts')).href));
 // Qualification cannot turn an automated API call into a claimed human approval.
 const reviewAnchor='const resolvedReview = await timed("review_resolution",';
@@ -56,6 +66,6 @@ globalThis.execution26HumanReview=async(decision,agent)=>{
 
 process.env.CYBER_SENTINELS_API_KEY=apiKey;process.env.CYBER_SENTINELS_BASE_URL=origin.origin;process.env.CYBER_SENTINELS_STAGING_PROJECT_REF='agpyhygpfmppjkxwcpac';process.env.I_CONFIRM_STAGING='I_CONFIRM_STAGING';process.env.GAMMA_RUN_ATTACKS='1';delete process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const stdout=process.stdout.write.bind(process.stdout);const stages=[];process.stdout.write=(data)=>{const label=String(data).match(/^([A-Z_]+): /)?.[1];if(label)stages.push(label);return true;};
-let passed=false;let failure=null;try{await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));passed=true;}catch(error){failure={code:/^[A-Z][A-Z0-9_]{2,79}$/.test(error?.code??'')?error.code:'SDK_JOURNEY_REJECTED',status:Number.isInteger(error?.status)?error.status:null,diagnostic:journeyFailureDiagnostic(receipts)};process.exitCode=1;}finally{process.stdout.write=stdout;globalThis.fetch=nativeFetch;delete process.env.CYBER_SENTINELS_API_KEY;delete globalThis.execution26HumanReview;}
-fs.writeFileSync(receiptPath,JSON.stringify({sourceSha:c.sourceSha,deploymentId:c.deploymentId,exampleSourceDigest:sourceDigest,qualificationTransforms:['BIND_DESIGNATED_CUSTOMER_OWNER','REQUIRE_EXPLICIT_INTERACTIVE_HUMAN_REVIEW','OUTCOME_UNKNOWN_WITHOUT_DESTINATION_PROOF'],customerCredentialNames,serverCredentialsRequired:false,humanReviews,failure,diagnosticPath,status:passed?'SDK_JOURNEY_PASS_NOT_FULL_ACCEPTANCE':'FAIL',stages,requests:receipts,destinationEffects:'not established by SDK HTTP success'},null,2),{flag:'wx'});
+let passed=false;let failure=null;try{await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));passed=true;}catch(error){failure={code:/^[A-Z][A-Z0-9_]{2,79}$/.test(error?.code??'')?error.code:'SDK_JOURNEY_REJECTED',status:Number.isInteger(error?.status)?error.status:null,diagnostic:journeyFailureDiagnostic(receipts)};process.exitCode=1;}finally{process.stdout.write=stdout;globalThis.fetch=nativeFetch;delete process.env.CYBER_SENTINELS_API_KEY;delete globalThis.execution26HumanReview;delete globalThis.execution26ResumeAgent;}
+fs.writeFileSync(receiptPath,JSON.stringify({sourceSha:c.sourceSha,deploymentId:c.deploymentId,exampleSourceDigest:sourceDigest,qualificationTransforms:['BIND_DESIGNATED_CUSTOMER_OWNER','REQUIRE_EXPLICIT_INTERACTIVE_HUMAN_REVIEW','OUTCOME_UNKNOWN_WITHOUT_DESTINATION_PROOF'],customerCredentialNames,serverCredentialsRequired:false,humanReviews,failure,diagnosticPath,resumeCheckpoint,status:passed?'SDK_JOURNEY_PASS_NOT_FULL_ACCEPTANCE':'FAIL',stages,requests:receipts,destinationEffects:'not established by SDK HTTP success'},null,2),{flag:'wx'});
 stdout(passed?'SDK journey assertions passed; independent destination and UI evidence still required.\n':'SDK journey failed; sanitized HTTP receipt written.\n');

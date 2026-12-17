@@ -40,7 +40,9 @@ before(async()=>{
  alter table public.operational_entity_owner_bindings add column owner_binding_id uuid default gen_random_uuid(),add column organization_id text,add column state text,add column approved_by uuid,add column approval_reference text,add column effective_from timestamptz,add column supersedes_owner_binding_id uuid;
  alter table public.operational_entity_native_credentials add column signing_key_id text,add column algorithm text,add column public_jwk jsonb,add column credential_fingerprint text,add column valid_from timestamptz,add column expires_at timestamptz,add column authorized_by uuid,add column authorization_reference text;
  alter table public.operational_entity_native_replay_events add column event_id uuid,add column event_type text,add column actor_reference text,add column attribution text,add column evidence_references jsonb,add column reason_codes jsonb,add column payload jsonb,add column occurred_at timestamptz,add column event_digest text;
- alter table public.native_entity_identity_evidence add column credential_fingerprint text;
+ alter table public.native_entity_identity_evidence add column credential_fingerprint text,add column evidence_id uuid,add column expires_at timestamptz,add column verified_at timestamptz;
+ alter table public.operational_entity_native_challenges add column nonce_hash text,add column audience text,add column issuer text,add column subject text,add column manifest_digest text,add column signing_key_id text,add column issued_at timestamptz,add column expires_at timestamptz,add column issued_by uuid;
+ alter table public.operational_entity_manifests add column manifest_digest text,add column signing_key_id text,add column issued_at timestamptz,add column expires_at timestamptz;
  alter table public.trust_memory_index add column domain_key text,add column memory_type text,add column source_id text,add column occurred_at timestamptz,add column summary jsonb;
  alter table public.trust_architecture_audit_log add column action text,add column actor_reference text,add column target_type text,add column target_id text,add column correlation_id uuid,add column metadata jsonb;`);
 
@@ -100,7 +102,8 @@ mock.module(new URL('../src/lib/consent/repository.ts',import.meta.url).href,{na
 })}});
 mock.module(new URL('../lib/supabase/service-role.ts',import.meta.url).href,{namedExports:{createServiceRoleClient:()=>sourceClient}});
 mock.module(new URL('../src/lib/continuous-trust/signal-service.ts',import.meta.url).href,{namedExports:{ingestContinuousTrustSignal:async()=>{throw Error('NOT_EXERCISED_IN_CREDENTIAL_REGISTRATION');}}});
-const {registerNativeCredential,revokeNativeCredential}=await import('../lib/operational-entities/native-verification-server.ts');
+const {registerNativeCredential,revokeNativeCredential,issueStoredNativeChallenge}=await import('../lib/operational-entities/native-verification-server.ts');
+const {grantExternalAuthority}=await import('../lib/public-api/v1/runtime.ts');
 const {persistConsentChoice}=await import('../src/lib/consent/service.ts');
 const consentSubject='user:'+createHash('sha256').update('consent-user-v1:'+owner).digest('hex');
 const consentContext={enterpriseId:tenant,userId:owner,anonymousToken:randomUUID(),anonymousIdHash:'a'.repeat(64),subjectKey:consentSubject,relatedSubjectKeys:[consentSubject],regionProfile:'GLOBAL_DEFAULT',coarseCountry:null,language:'en',userAgentHash:null};
@@ -218,7 +221,9 @@ test('native verification and evidence cannot be forged or revived through gener
   assert.equal((await db.query('select state from public.operational_entity_native_credentials where credential_id=$1',[pending])).rows[0].state,'PENDING');
   const revokedAt=new Date().toISOString();await sourceClient.from('operational_entity_native_credentials').update({state:'REVOKED',revoked_at:revokedAt,updated_at:revokedAt}).eq('credential_id',pending);
   assert.equal((await db.query('select state from public.operational_entity_native_credentials where credential_id=$1',[pending])).rows[0].state,'REVOKED');
-  const issued={enterprise_id:tenant,operational_entity_id:entity,challenge_id:challenge,manifest_id:manifest,credential_id:ancestor,status:'ISSUED'};
+  await db.query("update public.operational_entity_manifests set manifest_digest=$1,signing_key_id='synthetic-key',status='ACTIVE',expires_at=now()+interval '1 hour' where manifest_id=$2",['a'.repeat(64),manifest]);
+  await db.query("update public.operational_entity_native_credentials set signing_key_id='synthetic-key',valid_from=now()-interval '1 minute' where credential_id=$1",[ancestor]);
+  const issued={enterprise_id:tenant,operational_entity_id:entity,challenge_id:challenge,manifest_digest:'a'.repeat(64),signing_key_id:'synthetic-key',status:'ISSUED'};
   await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').insert({...issued,status:'VERIFIED'}),/SCOPED_RPC_ONLY_WRITE_DENIED/);
   await sourceClient.from('operational_entity_native_challenges').insert(issued);
   await sourceClient.from('operational_entity_native_challenges').update({status:'EXPIRED',consumed_at:new Date().toISOString()}).eq('challenge_id',challenge);
@@ -393,6 +398,12 @@ test('real credential handler reproduces partial commitment and validates bounde
   assert.equal((await db.query('select count(*) from public.operational_entity_native_credentials where operational_entity_id=$1',[target])).rows[0].count,'1');
   assert.equal((await db.query('select count(*) from public.operational_entity_owner_bindings where operational_entity_id=$1',[target])).rows[0].count,'0');
   await assert.rejects(registerNativeCredential(context,target,raw),error=>error.code==='CREDENTIAL_ROTATION_REQUIRED');
+  await sourceClient.from('public_api_agent_bindings').insert({tenant_id:tenant,operational_entity_id:target,client_id:clientId});
+  await assert.rejects(issueStoredNativeChallenge(context,target,'https://acceptance.example.test/api/v1'),error=>error.code==='MANIFEST_NOT_FOUND');
+  const principal={tenantId:tenant,clientId,createdBy:owner,keyId:key,user:{id:clientId},role:'owner',scopes:['authority:write'],authorityManagementBoundary:{actions:['read_repository'],targetPrefixes:['repository:'],purposes:['deployment_evidence_review'],environments:['staging'],maxTtlSeconds:3600}};
+  const contractsBefore=(await db.query('select count(*) from public.trust_contracts')).rows[0].count;
+  await assert.rejects(grantExternalAuthority(principal,target,{action:'read_repository',target:'repository:a',purpose:'deployment_evidence_review',environment:'staging',expires_at:new Date(Date.now()+300000).toISOString()},randomUUID()),error=>error.code==='AUTHORITY_GRANT_FORBIDDEN'&&error.status===409);
+  assert.equal((await db.query('select count(*) from public.trust_contracts')).rows[0].count,contractsBefore);
   // Exercise the supported application reconciliation, without deleting evidence or creating another agent.
   const orphan=(await db.query('select credential_id from public.operational_entity_native_credentials where operational_entity_id=$1',[target])).rows[0];
   const revoked=await revokeNativeCredential({...context,user:{id:owner}},target,orphan.credential_id,'Synthetic qualification partial registration; process signing key unavailable');assert.equal(revoked.status,'REVOKED');
@@ -401,6 +412,22 @@ test('real credential handler reproduces partial commitment and validates bounde
   const created=await registerNativeCredential(context,target,raw);assert.equal(created.state,'ACTIVE');
   assert.deepEqual((await db.query('select accountable_owner_id,approved_by from public.operational_entity_owner_bindings where operational_entity_id=$1',[target])).rows,[{accountable_owner_id:owner,approved_by:clientId}]);
   assert.equal((await db.query('select count(*) from public.operational_entity_native_replay_events where operational_entity_id=$1',[target])).rows[0].count,'3');
+  const manifestId=randomUUID();await db.query("insert into public.operational_entity_manifests(enterprise_id,operational_entity_id,manifest_id,manifest_digest,signing_key_id,status,issued_at,expires_at) values($1,$2,$3,$4,'integration-key','ACTIVE',now(),now()+interval '1 hour')",[tenant,target,manifestId,'b'.repeat(64)]);
+  const oldChallenge=" if n='operational_entity_native_challenges' then\n  if v->>'manifest_id' is null or not exists(select 1 from public.operational_entity_manifests m where m.enterprise_id=b.tenant_id and m.operational_entity_id=entity and m.manifest_id::text=v->>'manifest_id')\n   or v->>'credential_id' is null or not exists(select 1 from public.operational_entity_native_credentials cr where cr.enterprise_id=b.tenant_id and cr.operational_entity_id=entity and cr.credential_id::text=v->>'credential_id') then raise exception 'SCOPED_ROW_CHALLENGE_LINK_DENIED' using errcode='42501'; end if;\n end if;\n";
+  const chStart=definition.indexOf(" if n='operational_entity_native_challenges'"),chEnd=definition.indexOf(" if n='operational_entity_owner_bindings'",chStart);
+  await replace(definition.slice(0,chStart)+oldChallenge+definition.slice(chEnd));
+  await assert.rejects(issueStoredNativeChallenge(context,target,'https://acceptance.example.test/api/v1'),/SCOPED_ROW_CHALLENGE_LINK_DENIED/);
+  assert.equal((await db.query('select count(*) from public.operational_entity_native_challenges where operational_entity_id=$1',[target])).rows[0].count,'0');
+  await replace(definition);const issued=await issueStoredNativeChallenge(context,target,'https://acceptance.example.test/api/v1');assert.equal(issued.status,'ISSUED');
+  const attempt={enterprise_id:tenant,operational_entity_id:target,challenge_id:randomUUID(),manifest_digest:'b'.repeat(64),signing_key_id:'integration-key',status:'ISSUED'};
+  for(const delta of [{manifest_digest:'c'.repeat(64)},{signing_key_id:'foreign-key'},{operational_entity_id:foreignEntity}])await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').insert({...attempt,...delta}),/SCOPED_ROW_/);
+  await db.query("update public.operational_entity_manifests set status='REVOKED' where manifest_id=$1",[manifestId]);await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').insert(attempt),/SCOPED_ROW_CHALLENGE_LINK_DENIED/);
+  await db.query("update public.operational_entity_manifests set status='ACTIVE',expires_at=now()-interval '1 second' where manifest_id=$1",[manifestId]);await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').insert(attempt),/SCOPED_ROW_CHALLENGE_LINK_DENIED/);
+  await db.query("update public.operational_entity_manifests set expires_at=now()+interval '1 hour' where manifest_id=$1",[manifestId]);
+  for(const update of ["expires_at=now()-interval '1 second'","revoked_at=now()","state='REVOKED'"]){
+   await db.query("update public.operational_entity_native_credentials set state='ACTIVE',revoked_at=null,expires_at=null where credential_id=$1",[created.credentialId]);await db.query('update public.operational_entity_native_credentials set '+update+' where credential_id=$1',[created.credentialId]);await assert.rejects(async()=>await sourceClient.from('operational_entity_native_challenges').insert(attempt),/SCOPED_ROW_CHALLENGE_LINK_DENIED/);
+  }
+
   const input={enterprise_id:tenant,operational_entity_id:target,accountable_owner_id:owner,organization_id:'tenant:'+tenant,approved_by:clientId},check=async row=>await sourceClient.from('operational_entity_owner_bindings').insert(row);
   for(const fields of [{accountable_owner_id:randomUUID()},{organization_id:'tenant:foreign'},{approved_by:foreignClient},{operational_entity_id:foreignEntity}])await assert.rejects(check({...input,...fields}),/SCOPED_ROW_/);
   for(const update of ["scopes=array['trust:read']","expires_at=now()-interval '1 second'","key_prefix='cs_live_fixture'","key_prefix='csXtestYfixture'","status='revoked'","revoked_at=now()"]){
