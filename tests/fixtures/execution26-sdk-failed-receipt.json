@@ -1,0 +1,68 @@
+{
+  "sourceSha": "3f01d4dfb8d8836782dcdfa4bc8b93715c428139",
+  "deploymentId": "dpl_9JsndfFq7Yh48zSmoGgeCsrbKnNA",
+  "exampleSourceDigest": "f097458b2dc327e6a29ee3262db2a6740ae55a30247eed052911011afd310c07",
+  "qualificationTransforms": [
+    "BIND_DESIGNATED_CUSTOMER_OWNER",
+    "REQUIRE_EXPLICIT_INTERACTIVE_HUMAN_REVIEW",
+    "OUTCOME_UNKNOWN_WITHOUT_DESTINATION_PROOF"
+  ],
+  "customerCredentialNames": [
+    "ACCEPTANCE_TEST_API_KEY",
+    "VERCEL_OIDC_TOKEN"
+  ],
+  "serverCredentialsRequired": false,
+  "humanReviews": [],
+  "failure": {
+    "code": "READINESS_UNAVAILABLE",
+    "status": 503
+  },
+  "status": "FAIL",
+  "stages": [
+    "READY",
+    "REGISTERED"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/ready",
+      "status": 200,
+      "requestId": "cdg1::iad1::t92rf-1797521650890-52122b1fa9a4",
+      "requestDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "responseDigest": "732bc16cdc835332b8794e2c78ff84cc46bbafe75fa7b582d81a57fdb29d712a",
+      "responseSummary": {
+        "status": "READY"
+      },
+      "elapsedMs": 2824
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/agents",
+      "status": 201,
+      "requestId": "289f9f7d-c1d4-4430-b766-f48d683bded6",
+      "requestDigest": "840203b268d95169b0f8d8e851e49c497851f2afa0c990e1d907bdc563405fc8",
+      "responseDigest": "4575d9e335ab6a2eabf3c7c1f54f3ac3fe6ecba0fb63a0800a90278d9f76eb9f",
+      "responseSummary": {
+        "agent_id": "agent:1db080b2-c27c-4b11-853b-6e23e983b43f",
+        "operational_entity_id": "agent:1db080b2-c27c-4b11-853b-6e23e983b43f",
+        "correlation_id": "251edf8b-ba9f-4f87-9102-04fa7f16bb48",
+        "status": "PENDING_IDENTITY_PROOF"
+      },
+      "elapsedMs": 7567
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/agents/agent%3A1db080b2-c27c-4b11-853b-6e23e983b43f/credentials",
+      "status": 503,
+      "requestId": "962851db-94d0-4660-856d-8dad316e7869",
+      "requestDigest": "57b460188154d2e6ef55d7f8ac5b7136ac8801800b4f3cab406b465f6539ced0",
+      "responseDigest": "cf4bf90d4bae3f052252a2cdc5f75c1107350e2bb9db0d10bbad0a7fdcc38f2f",
+      "responseSummary": {
+        "correlation_id": "9dfba697-b16b-4ea6-987e-2b78e2006418",
+        "error_code": "READINESS_UNAVAILABLE"
+      },
+      "elapsedMs": 9706
+    }
+  ],
+  "destinationEffects": "not established by SDK HTTP success"
+}

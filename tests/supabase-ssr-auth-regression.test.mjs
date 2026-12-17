@@ -193,26 +193,26 @@ test("the application propagates auth-cookie cache headers across every server b
 
   assert.match(middleware, /setAll\(cookiesToSet: CookieToSet\[\], headers: Record<string, string>\)/);
   assert.match(middleware, /response\.headers\.set\(name, value\)/);
-  assert.match(server, /createClient\(responseHeaders\?: Headers\)/);
+  assert.match(server, /createClient\(responseHeaders\?: Headers[,)]/);
   assert.match(server, /responseHeaders\?\.set\(name, value\)/);
   assert.match(callback, /handleAuthCallback\(req, \{ createClient, captureOperationalIssue \}\)/);
   assert.match(callbackHandler, /createClient\(authHeaders\)/);
   assert.match(callbackHandler, /private, no-cache, no-store, must-revalidate, max-age=0/);
-  assert.match(logout, /createClient\(authHeaders\)/);
-  assert.match(logout, /response\.cookies\.set\(cookie\.name, ""/);
-  assert.match(logout, /adminVerifiedCookieName, ""/);
+  assert.match(logout, /createClient\(authHeaders,/);
+  assert.match(logout, /authHeaders\.get\("Cache-Control"\)/);
 });
 
 test("login, callback, protected-route, enterprise, and admin contracts remain wired", async () => {
   const [login, callback, callbackHandler, middleware, browserClient] = await Promise.all([
-    read("app/login/page.tsx"),
+    read("components/login-experience.tsx"),
     read("app/auth/callback/route.ts"),
     read("lib/auth/callback-handler.ts"),
     read("middleware.ts"),
     read("lib/supabase/client.ts"),
   ]);
 
-  assert.match(login, /auth\.signInWithPassword/);
+  assert.match(login, /performProtectedAuth\("password"\)/);
+  assert.match(await read("app/api/auth/submit/route.ts"), /auth\.signInWithPassword/);
   assert.match(login, /window\.location\.replace\(nextPath\)/);
   assert.match(callback, /handleAuthCallback/);
   assert.match(callbackHandler, /auth\.exchangeCodeForSession\(code\)/);

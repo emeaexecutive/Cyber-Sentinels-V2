@@ -1,0 +1,429 @@
+{
+  "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "bundle": {
+    "version": "replicant-bundle-v1",
+    "tenantId": "10000000-0000-4000-8000-000000000001",
+    "transactionId": "c2192902-f933-4c27-9ce8-80a3a830d981",
+    "decidedAt": "2026-12-08T12:47:10.155Z",
+    "actorIds": [
+      "agent:2"
+    ],
+    "action": {
+      "workflowId": "workflow:1",
+      "action": "PAYMENT",
+      "purpose": "TREASURY_PAYMENT",
+      "resource": "supplier:approved"
+    },
+    "evidence": [
+      {
+        "id": "identity",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "IDENTITY",
+        "occurredAt": "2026-12-08T12:47:09.155Z",
+        "payload": {
+          "subjectId": "agent:2",
+          "ownerId": "owner",
+          "verifiedAt": "2026-12-08T12:47:09.155Z",
+          "expiresAt": "2026-12-08T13:47:10.155Z",
+          "revokedAt": null,
+          "credentialFingerprint": "80fb3fe4418ee474bf2c9dbe6acfd212f6207c267da142fe6b9b54aceb05faf4"
+        },
+        "digest": "a221e3ada8a0caa4150e0bcbae0b2da693f6151ff8a9d008c81a21d4a63a0c65",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "platform",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "identity",
+          "payloadDigest": "a221e3ada8a0caa4150e0bcbae0b2da693f6151ff8a9d008c81a21d4a63a0c65",
+          "signature": "KpvdhnxdjdNPaui-pSLish4PD6qwbAuX8olC1bm9eh8apo_jyaLONq-cNWZsuE1ZLCRGKtst4iQxBNL7ezqgBA"
+        }
+      },
+      {
+        "id": "grant:0",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "AUTHORITY",
+        "occurredAt": "2026-12-08T12:47:09.155Z",
+        "payload": {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "grantorId": "owner",
+          "grantorType": "human",
+          "granteeId": "agent:1",
+          "granteeType": "ai_agent",
+          "scope": [
+            "PAYMENT"
+          ],
+          "resourceScope": [
+            "supplier:approved"
+          ],
+          "maxDelegationDepth": 2,
+          "issuedAt": "2026-12-08T12:47:09.155Z",
+          "expiresAt": "2026-12-08T13:47:10.155Z",
+          "revokedAt": null,
+          "financialLimit": 10000000,
+          "executionLimit": 10,
+          "policyVersion": "v2"
+        },
+        "digest": "86e6e44a5570f5edd5d88136ab04e693ff0b74220bf297e21acab1d4891eaa51",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "platform",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "grant:0",
+          "payloadDigest": "86e6e44a5570f5edd5d88136ab04e693ff0b74220bf297e21acab1d4891eaa51",
+          "signature": "YN62sbtifrWqLKd2VywTnegga-rui8v6mYmzjS2wT0JCA434p0dG1gmCxoOQqfntSFua4qCtP8_TF78kcrjJDg"
+        }
+      },
+      {
+        "id": "grant:1",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "AUTHORITY",
+        "occurredAt": "2026-12-08T12:47:09.155Z",
+        "payload": {
+          "id": "delegation:child",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "grantorId": "agent:1",
+          "grantorType": "ai_agent",
+          "granteeId": "agent:2",
+          "granteeType": "ai_agent",
+          "scope": [
+            "PAYMENT"
+          ],
+          "resourceScope": [
+            "supplier:approved"
+          ],
+          "maxDelegationDepth": 0,
+          "issuedAt": "2026-12-08T12:47:09.155Z",
+          "expiresAt": "2026-12-08T13:47:10.155Z",
+          "revokedAt": null,
+          "financialLimit": 10000000,
+          "executionLimit": 10,
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "policyVersion": "v2"
+        },
+        "digest": "57c447d8921945e54ddaf88983dc035bf20f80d884bf31ad2e3a1cf4dc09481c",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "platform",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "grant:1",
+          "payloadDigest": "57c447d8921945e54ddaf88983dc035bf20f80d884bf31ad2e3a1cf4dc09481c",
+          "signature": "j3rNUeRxoHgFc4eLh5ffA5fxdWDR2Wz0p2tmXX9dJfo-UIr0A85NwTAzYgt30CUARZZPlS0QGBUvNFHSxuYFCw"
+        }
+      },
+      {
+        "id": "policy",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "POLICY",
+        "occurredAt": "2026-12-08T12:47:09.155Z",
+        "payload": {
+          "id": "treasury:EUR",
+          "version": "v2",
+          "validFrom": "2026-12-08T12:47:09.155Z",
+          "validUntil": "2026-12-08T13:47:10.155Z",
+          "allowedActions": [
+            "PAYMENT"
+          ],
+          "reviewActions": [],
+          "deniedActions": []
+        },
+        "digest": "b661d2696ffad2f37debc1cba3e9532e06cee7b2381429d83c4cbab103c27bf2",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "platform",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "policy",
+          "payloadDigest": "b661d2696ffad2f37debc1cba3e9532e06cee7b2381429d83c4cbab103c27bf2",
+          "signature": "-geLyvsBVtKqS-t0ZQKXM3rqqSazwhXRk1XrmgXAF49IbON2pzjoL7lfA2wvZadreAP8m_SFrxdJxLdlMWlnCg"
+        }
+      },
+      {
+        "id": "decision",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "DECISION",
+        "occurredAt": "2026-12-08T12:47:10.155Z",
+        "payload": {
+          "transactionId": "c2192902-f933-4c27-9ce8-80a3a830d981",
+          "decidedAt": "2026-12-08T12:47:10.155Z",
+          "actorIds": [
+            "agent:2"
+          ],
+          "action": {
+            "workflowId": "workflow:1",
+            "action": "PAYMENT",
+            "purpose": "TREASURY_PAYMENT",
+            "resource": "supplier:approved"
+          },
+          "policyId": "treasury:EUR",
+          "policyVersion": "v2",
+          "decision": "ALLOW",
+          "requestDigest": "aaa4a81e95bb5d9704adfe6e42bdc52e3fd8b4441571356994da91381741d918",
+          "canonicalRequest": {
+            "tenantId": "10000000-0000-4000-8000-000000000001",
+            "agentId": "agent:2",
+            "requestId": "parallel:payment:0",
+            "amountMinor": 5000000,
+            "currency": "EUR",
+            "asset": "FIAT",
+            "network": "MOCK",
+            "chainId": "",
+            "contract": "",
+            "beneficiary": "supplier:1",
+            "destination": "supplier:approved",
+            "provider": "controlled:sandbox",
+            "policyVersion": "v2",
+            "expiresAt": 1796734090155,
+            "environment": "sandbox",
+            "tool": "PAYMENT"
+          },
+          "executionProfile": "agent-evaluation-v1",
+          "nativeDecisionDigest": "e0dfbb45410d5a01f6719efd3697c4e32328979fff6d05343cf718ae350be876",
+          "treasuryEventDigest": "6dda0fb78280d595084bbd42fe35fe49958f8ffb90a6f08de6d04afde11bb411"
+        },
+        "digest": "f5e74f9d8fe3bf3700d08370cdb233803f9056b1d558646e7a620f2e7cdc43c8",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "platform",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "decision",
+          "payloadDigest": "f5e74f9d8fe3bf3700d08370cdb233803f9056b1d558646e7a620f2e7cdc43c8",
+          "signature": "js99w2r20A9eIsER6qF81aIRmqtWWPX0lKMc8NH2190aYSrs3PEsG-uNB1bgGlTNZ2RyFtEm23-5DfHMZWZjBQ"
+        }
+      },
+      {
+        "id": "outcome",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "OUTCOME",
+        "occurredAt": "2026-12-08T12:47:10.156Z",
+        "payload": {
+          "transactionId": "c2192902-f933-4c27-9ce8-80a3a830d981",
+          "sourceClass": "DESTINATION_OBSERVER",
+          "status": "SUCCEEDED",
+          "effectCount": 1,
+          "requestDigest": "aaa4a81e95bb5d9704adfe6e42bdc52e3fd8b4441571356994da91381741d918",
+          "attemptedAt": "2026-12-08T12:47:10.155Z",
+          "committedAt": "2026-12-08T12:47:10.155Z",
+          "destinationRowDigests": [
+            "1956258d332a81adc1f72f177d442b6be269a1c9c22fee38d3e632760e2b913c"
+          ]
+        },
+        "digest": "935e22ef37fcd95c4f117b129962077bd86445d8f3e161effb6036a69710b148",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "destination",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "outcome",
+          "payloadDigest": "935e22ef37fcd95c4f117b129962077bd86445d8f3e161effb6036a69710b148",
+          "signature": "gosA1TmkvQOBLDkteY0zj2h433bkn7GQtYK1KBd1Cu7Mb0eD7-IPGR95jr2ipNQOewAwFhI0pAx2PxC_Ker8Bg"
+        }
+      },
+      {
+        "id": "replay",
+        "tenantId": "10000000-0000-4000-8000-000000000001",
+        "kind": "REPLAY",
+        "occurredAt": "2026-12-08T12:47:10.156Z",
+        "payload": {
+          "transactionId": "c2192902-f933-4c27-9ce8-80a3a830d981",
+          "decisionRef": "decision",
+          "journalHead": "e9c50e7821872b937d6cb0460bf4abfa9a6f0f663bba12ae076f6ad1e5094bd2"
+        },
+        "digest": "c2f11d5a3ab1c10f9c17127eaa40d0a1244550cbbdfdf2e501f4f6ad196cccf8",
+        "signature": {
+          "version": "authority-receipt-signature-v1",
+          "algorithm": "Ed25519",
+          "keyId": "platform",
+          "tenantId": "10000000-0000-4000-8000-000000000001",
+          "receiptId": "replay",
+          "payloadDigest": "c2f11d5a3ab1c10f9c17127eaa40d0a1244550cbbdfdf2e501f4f6ad196cccf8",
+          "signature": "Xd7eEFZYxeDGBfIWD4RQfAUjY0ostpYYLYJr3Sp4bJbV-4WAZyzU6KCkW-4_9geXvLz_4dXKyBLDlDTpm5q9DA"
+        }
+      }
+    ]
+  },
+  "report": {
+    "version": "replicant-report-v1",
+    "tenantId": "10000000-0000-4000-8000-000000000001",
+    "transactionId": "c2192902-f933-4c27-9ce8-80a3a830d981",
+    "decidedAt": "2026-12-08T12:47:10.155Z",
+    "status": "VERIFIED",
+    "recordedDecision": "ALLOW",
+    "reconstructedDecision": "ALLOW",
+    "findings": [],
+    "integrity": [
+      {
+        "evidenceRef": "identity",
+        "digestValid": true,
+        "signatureValid": true
+      },
+      {
+        "evidenceRef": "grant:0",
+        "digestValid": true,
+        "signatureValid": true
+      },
+      {
+        "evidenceRef": "grant:1",
+        "digestValid": true,
+        "signatureValid": true
+      },
+      {
+        "evidenceRef": "policy",
+        "digestValid": true,
+        "signatureValid": true
+      },
+      {
+        "evidenceRef": "decision",
+        "digestValid": true,
+        "signatureValid": true
+      },
+      {
+        "evidenceRef": "outcome",
+        "digestValid": true,
+        "signatureValid": true
+      },
+      {
+        "evidenceRef": "replay",
+        "digestValid": true,
+        "signatureValid": true
+      }
+    ],
+    "keyTrust": {
+      "mode": "LEGACY_SIGNATURE_ONLY",
+      "metadataDigest": null,
+      "trustedEvidenceRefs": [],
+      "untrustedEvidenceRefs": []
+    },
+    "conclusionEvidenceRefs": [
+      "decision",
+      "grant:0",
+      "grant:1",
+      "identity",
+      "outcome",
+      "policy",
+      "replay"
+    ],
+    "policyEvidenceRefs": [
+      "policy"
+    ],
+    "decisionEvidenceRefs": [
+      "decision"
+    ],
+    "timeline": [
+      {
+        "evidenceRef": "grant:0",
+        "kind": "AUTHORITY",
+        "occurredAt": "2026-12-08T12:47:09.155Z"
+      },
+      {
+        "evidenceRef": "grant:1",
+        "kind": "AUTHORITY",
+        "occurredAt": "2026-12-08T12:47:09.155Z"
+      },
+      {
+        "evidenceRef": "identity",
+        "kind": "IDENTITY",
+        "occurredAt": "2026-12-08T12:47:09.155Z"
+      },
+      {
+        "evidenceRef": "policy",
+        "kind": "POLICY",
+        "occurredAt": "2026-12-08T12:47:09.155Z"
+      },
+      {
+        "evidenceRef": "decision",
+        "kind": "DECISION",
+        "occurredAt": "2026-12-08T12:47:10.155Z"
+      },
+      {
+        "evidenceRef": "outcome",
+        "kind": "OUTCOME",
+        "occurredAt": "2026-12-08T12:47:10.156Z"
+      },
+      {
+        "evidenceRef": "replay",
+        "kind": "REPLAY",
+        "occurredAt": "2026-12-08T12:47:10.156Z"
+      }
+    ],
+    "agents": [
+      {
+        "id": "agent:2",
+        "identityEvidence": [
+          "identity"
+        ],
+        "authorityEvidence": [
+          "grant:0",
+          "grant:1"
+        ],
+        "validAtDecision": true,
+        "chain": [
+          {
+            "id": "10000000-0000-4000-8000-000000000003",
+            "tenantId": "10000000-0000-4000-8000-000000000001",
+            "grantorId": "owner",
+            "grantorType": "human",
+            "granteeId": "agent:1",
+            "granteeType": "ai_agent",
+            "scope": [
+              "PAYMENT"
+            ],
+            "maxDelegationDepth": 2,
+            "issuedAt": "2026-12-08T12:47:09.155Z",
+            "expiresAt": "2026-12-08T13:47:10.155Z",
+            "revokedAt": null,
+            "parentGrantId": null,
+            "financialLimit": 10000000,
+            "executionLimit": 10
+          },
+          {
+            "id": "delegation:child",
+            "tenantId": "10000000-0000-4000-8000-000000000001",
+            "grantorId": "agent:1",
+            "grantorType": "ai_agent",
+            "granteeId": "agent:2",
+            "granteeType": "ai_agent",
+            "scope": [
+              "PAYMENT"
+            ],
+            "maxDelegationDepth": 0,
+            "issuedAt": "2026-12-08T12:47:09.155Z",
+            "expiresAt": "2026-12-08T13:47:10.155Z",
+            "revokedAt": null,
+            "parentGrantId": "10000000-0000-4000-8000-000000000003",
+            "financialLimit": 10000000,
+            "executionLimit": 10
+          }
+        ]
+      }
+    ],
+    "execution": {
+      "status": "SIGNED_DESTINATION_OBSERVATION",
+      "evidenceRefs": [
+        "outcome"
+      ],
+      "observations": [
+        {
+          "evidenceRef": "outcome",
+          "status": "SUCCEEDED"
+        }
+      ],
+      "effectCount": 1,
+      "committed": true,
+      "requestDigest": "aaa4a81e95bb5d9704adfe6e42bdc52e3fd8b4441571356994da91381741d918",
+      "authorityChangedBeforeExecution": false,
+      "authorityChangeEvidenceRefs": []
+    },
+    "readOnly": true,
+    "executable": false,
+    "reportDigest": "4c7fbff7d405f56b3eeaeedf0e691075b22849d0f1ae6089566b1e0ebeeca435"
+  },
+  "publicVerificationKeys": {
+    "platform": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAA70LtD5LuOcX7OPfUQTTGKoSkERezUf3VRTz1YL3rfw=\n-----END PUBLIC KEY-----\n",
+    "destination": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAxtK2HSklb/+FtlRvpI1/ScU8vCpHa2Hzbx6+dhVdhbM=\n-----END PUBLIC KEY-----\n"
+  }
+}

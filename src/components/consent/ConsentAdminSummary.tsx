@@ -3,8 +3,33 @@
 import { useEffect, useState } from "react";
 
 export function ConsentAdminSummary({ enterpriseId }: { enterpriseId: string }) {
-  const [data, setData] = useState<Record<string, unknown> | null>(null); const [error, setError] = useState<string | null>(null);
-  useEffect(() => { if (!enterpriseId) return; fetch("/api/admin/consent/summary", { headers: { "x-enterprise-id": enterpriseId }, cache: "no-store" }).then(async (response) => { const body = await response.json(); if (!response.ok) throw new Error(body.error ?? "Summary unavailable."); setData(body); }).catch((reason) => setError(reason.message)); }, [enterpriseId]);
+  const [data, setData] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!enterpriseId) return;
+    const controller = new AbortController();
+    setData(null);
+    setError(null);
+    void fetch("/api/admin/consent/summary", {
+      headers: { "x-enterprise-id": enterpriseId },
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body || typeof body !== "object" || Array.isArray(body)) {
+          throw new Error("Summary unavailable.");
+        }
+        setData(body as Record<string, unknown>);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Summary unavailable.");
+      });
+
+    return () => controller.abort();
+  }, [enterpriseId]);
+
   if (!enterpriseId) return <p className="text-amber-200">Consent default enterprise configuration is required before aggregate reporting is available.</p>;
   if (error) return <p role="alert" className="text-amber-200">{error}</p>;
   if (!data) return <p className="text-zinc-400">Loading privacy-minimised consent metrics…</p>;

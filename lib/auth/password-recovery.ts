@@ -20,6 +20,13 @@ export function isActivePasswordRecovery(claims: Record<string, unknown> | null 
   );
 }
 
+// Only verified claims may select this path. Expired recovery stays quarantined
+// until the existing logout route closes the browser session; it is never promoted.
+export function recoveryNavigationPath(claims: Record<string, unknown> | null | undefined) {
+  if (!isPasswordRecoverySession(claims)) return null;
+  return isActivePasswordRecovery(claims) ? PASSWORD_RECOVERY_PATH : "/api/auth/logout";
+}
+
 export function isRecoveryWorkflowPath(pathname: string) {
   return [PASSWORD_RECOVERY_PATH, "/auth/callback", "/login", "/api/auth/logout",
     "/api/auth/password-reset/request", "/api/auth/password-reset/complete"].includes(pathname);
@@ -58,6 +65,7 @@ function normalizeConfiguredOrigin(value: string | null | undefined) {
 export function getApprovedAuthOrigin(requestUrl: string) {
   const requestOrigin = new URL(requestUrl).origin;
   const configuredOrigin = normalizeConfiguredOrigin(
+    (process.env.VERCEL_ENV === "preview" ? process.env.CYBER_SENTINELS_PUBLIC_ORIGIN : undefined) ||
     process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL,
   );
 

@@ -1,0 +1,31 @@
+{
+  "product": "REPLICANT",
+  "version": "replicant-bundle-v1",
+  "availability": "Separate feature candidate; not a Production release dependency",
+  "operatorConsole": ["/replicant", "/es/replicant"],
+  "syntheticDemonstrations": ["/demo/replicant", "/es/demo/replicant"],
+  "internalApi": ["POST /api/replicant/investigations", "GET /api/replicant/transactions/{transactionId}"],
+  "externalApi": ["POST /api/v1/replicant/investigations", "GET /api/v1/replicant/transactions/{transactionId}"],
+  "sdk": ["client.replicant.investigate(bundle, optionalSimulation)", "client.replicant.transaction(transactionId)"],
+  "authorization": {
+    "internal": "Existing verified administrator cookie and current authenticated user; read-only session tenant resolution",
+    "external": "Existing current API-key authentication, trust:read scope, owner/admin/reviewer role; canonical readers additionally bind requesting client and tenant",
+    "inputTenant": "Must equal the independently authenticated server context; never derived from imported evidence"
+  },
+  "verification": {
+    "digest": "Existing JCS/SHA-256 of {id,tenantId,kind,occurredAt,payload}; all event metadata is bound",
+    "signature": "Existing authority-receipt-signature-v1 Ed25519 verifier; signed content is the same complete evidence content, tenant and receipt ID",
+    "historicalAuthority": "Existing Authority Graph evaluator at the signed decision timestamp, with identity-owner binding and inherited constraints",
+    "trustAnchors": "REPLICANT_TRUSTED_RECEIPT_PUBLIC_KEYS: operator-controlled JSON map of keyId to Ed25519 PUBLIC KEY PEM; no private key accepted",
+    "destinations": "REPLICANT_DESTINATION_KEY_IDS: comma-separated separately trusted observer key IDs; aliases of authority signing keys cannot prove independence",
+    "missingTrustAnchor": "INCONCLUSIVE; a supplied digest or self-nominated key does not establish authenticity",
+    "canonicalRecordReader": "Preserves existing receipt and Replay claims but returns INCONCLUSIVE when historical signed identity/authority/policy evidence is absent. Signing a receipt when read cannot manufacture historical proof.",
+    "simulation": "Only allowedActions, reviewActions and deniedActions can vary. Historical facts and signatures remain unchanged. No write port, transaction execution, authority revocation or restoration exists."
+  },
+  "limits": {"requestBytes":1000000,"evidenceRecords":128,"actors":32,"jsonDepth":16,"jsonValues":20000,"stringCharacters":8192},
+  "outboundEvidenceHandling": "No evidence instruction is executed, fetched, rendered as HTML or passed to an LLM",
+  "factualSupport": "Reports include per-finding evidence references, identity/authority references, policy/decision references, timeline references and a deterministic report digest",
+  "scenarios": ["authorized", "revoked", "expired", "invalid-lineage", "missing-evidence", "review", "multi-agent"],
+  "qualification": "npm run test:replicant; full typecheck, lint and build; existing SDK regressions",
+  "productionAuthorization": "Separate authorization and qualification required; never merge into PR144 as a launch prerequisite"
+}

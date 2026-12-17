@@ -1,0 +1,65 @@
+{
+  "execution": 26,
+  "reportedMadrid": "2026-12-12T17:34:00+01:00",
+  "incidentDeployment": "dpl_HyA2F1FXPEKX17fNJWd1zPvth1Sm",
+  "approval": {
+    "status": "APPROVED",
+    "timestampUtc": "2026-12-12T16:31:28.101279Z",
+    "auditEntries": 5,
+    "verifiedDistinctFounderActor": true,
+    "reasonMatchesFounderReport": true
+  },
+  "requestEvidence": [
+    {
+      "utc": "2026-12-12T16:33:52.203000+00:00",
+      "path": "/api/auth/submit",
+      "method": "POST",
+      "status": 403,
+      "source": "edge-middleware"
+    },
+    {
+      "utc": "2026-12-12T16:34:08.161000+00:00",
+      "path": "/api/auth/submit",
+      "method": "POST",
+      "status": 403,
+      "source": "edge-middleware"
+    },
+    {
+      "utc": "2026-12-12T16:34:57.737000+00:00",
+      "path": "/api/auth/submit",
+      "method": "POST",
+      "status": 403,
+      "source": "edge-middleware"
+    },
+    {
+      "utc": "2026-12-12T16:35:06.589000+00:00",
+      "path": "/api/auth/submit",
+      "method": "POST",
+      "status": 403,
+      "source": "edge-middleware"
+    }
+  ],
+  "supabaseWindowUtc": [
+    "2026-12-12T16:30:00Z",
+    "2026-12-12T16:37:00Z"
+  ],
+  "passwordTokenRequestsInWindow": 0,
+  "providerCredentialFailureEstablished": false,
+  "recoveryRedirectsObserved": true,
+  "sourceDefect": "Middleware recovery quarantine returns a string PASSWORD_RECOVERY_REQUIRED with HTTP 403. The login form did not classify that response and displayed its generic sign-in failure.",
+  "attributionLimit": "Historical response bodies and browser cookies were not captured; request-layer attribution is supported by middleware HTTP 403 records, adjacent reset-page requests and exact source regression, not inspection of private session values.",
+  "repair": "Recognize only the exact HTTP 403 recovery-quarantine response and navigate through existing local logout; never retry the password/CAPTCHA submission. Middleware quarantine is unchanged.",
+  "validationDegraded": {
+    "source": "lib/core/platform-health.ts:318",
+    "condition": "False-positive and false-negative tracking paths exist, but reviewed production cohort thresholds are not established.",
+    "authenticationFailureIndicator": false,
+    "statusNotForcedHealthy": true
+  },
+  "checks": {
+    "recoveryAndBrowserTestsPassed": 21,
+    "metricsQuery": "payment_required; no purchase or upgrade performed"
+  },
+  "productionChanged": false,
+  "passwordResetRequested": false,
+  "privateValuesIncluded": false
+}

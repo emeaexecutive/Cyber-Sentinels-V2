@@ -1,0 +1,77 @@
+{
+  "environment": "LOCAL_NEXT_APPLICATION_BROWSER_NOT_HOSTED",
+  "results": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "httpStatus": 200,
+      "lang": "en",
+      "heading": "Cryptographic Security Intelligence.",
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "alt": "CIPHER brand graphic: a cyan shield and lock, with MONITOR · VERIFY · PROTECT."
+        },
+        {
+          "loaded": true,
+          "alt": "Cyber Sentinels CIPHER graphic connecting KYA, TENENTE SWARM and REPLICANT under cryptographic security intelligence."
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "httpStatus": 200,
+      "lang": "en",
+      "heading": "Cryptographic Security Intelligence.",
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "alt": "CIPHER brand graphic: a cyan shield and lock, with MONITOR · VERIFY · PROTECT."
+        },
+        {
+          "loaded": true,
+          "alt": "Cyber Sentinels CIPHER graphic connecting KYA, TENENTE SWARM and REPLICANT under cryptographic security intelligence."
+        }
+      ]
+    },
+    {
+      "locale": "es",
+      "width": 1440,
+      "httpStatus": 200,
+      "lang": "es",
+      "heading": "Inteligencia de seguridad criptográfica.",
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "alt": "Gráfico de marca CIPHER: escudo y candado cian con MONITOR · VERIFY · PROTECT."
+        },
+        {
+          "loaded": true,
+          "alt": "Gráfico de Cyber Sentinels CIPHER que conecta KYA, TENENTE SWARM y REPLICANT con la inteligencia de seguridad criptográfica."
+        }
+      ]
+    },
+    {
+      "locale": "es",
+      "width": 390,
+      "httpStatus": 200,
+      "lang": "es",
+      "heading": "Inteligencia de seguridad criptográfica.",
+      "overflow": false,
+      "images": [
+        {
+          "loaded": true,
+          "alt": "Gráfico de marca CIPHER: escudo y candado cian con MONITOR · VERIFY · PROTECT."
+        },
+        {
+          "loaded": true,
+          "alt": "Gráfico de Cyber Sentinels CIPHER que conecta KYA, TENENTE SWARM y REPLICANT con la inteligencia de seguridad criptográfica."
+        }
+      ]
+    }
+  ]
+}

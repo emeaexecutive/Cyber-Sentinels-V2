@@ -1,0 +1,6 @@
+{
+  "source": "https://nodejs.org/dist/latest-v24.x/node-v24.23.0-win-x64.zip",
+  "sha256": "7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772",
+  "verification": "SHA256 compared to official HTTPS SHASUMS256.txt; release signature not independently checked",
+  "scope": "Portable isolated local evaluation only; project runtime and package dependencies unchanged"
+}

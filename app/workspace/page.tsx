@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { scopedApplicationBinding } from "@/lib/qualification/scoped-application-client";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -32,9 +33,9 @@ async function createWorkspace(formData: FormData) {
   if (!name) redirect("/workspace?workspace_error=missing_name");
 
   const slug = `${slugifyWorkspaceName(name)}-${Date.now().toString(36)}`;
-  const workspaceId = crypto.randomUUID();
-  // The tenant read policy resolves ownership from the stored workspace.
-  // Read it only after the insert has completed, not through RETURNING.
+  const binding = scopedApplicationBinding(process.env);
+  if (binding && binding.owner !== user.id) redirect("/workspace?workspace_error=not_authorized");
+  const workspaceId = binding?.tenant ?? crypto.randomUUID();
   const { error: workspaceError } = await supabase
     .from("trust_workspaces")
     .insert({
@@ -46,11 +47,6 @@ async function createWorkspace(formData: FormData) {
     });
 
   if (!workspaceError) {
-    await supabase.from("workspace_members").insert({
-      workspace_id: workspaceId,
-      user_id: user.id,
-      role: "admin",
-    });
     redirect(`/workspace/${workspaceId}`);
   }
 
