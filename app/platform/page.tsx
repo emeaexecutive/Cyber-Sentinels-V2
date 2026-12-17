@@ -79,19 +79,29 @@ export default async function PlatformPage() {
           primary={{ href: localizedPublicHref("/enterprise-access?intent=demo", locale), label: isSpanish ? "Solicitar una demostración empresarial" : "Request Enterprise Demo" }}
         />
 
-        <section id="swarm-security" aria-labelledby="swarm-security-title" className="mt-8 mb-10 rounded-xl border border-cyan-900 p-6">
-          <p className="text-sm font-semibold text-cyan-200">Trust / Swarm Security</p>
-          <h2 id="swarm-security-title" className="mt-3 text-2xl font-semibold">TENENTE Swarm Authority Control</h2>
-          <p className="mt-4 max-w-3xl text-zinc-300">A swarm may distribute work. It may not manufacture authority. Controlled execution checks delegated scope, shared budgets, current decisions and revocation before dispatch.</p>
-          <ul className="mt-4 space-y-2 text-sm text-zinc-300">
-            <li><strong>AVAILABLE:</strong> architecture documentation and public API reference.</li>
-            <li><strong>BETA:</strong> locally tested swarm budgets, receipts and controlled HTTP/MCP enforcement.</li>
-            <li><strong>UNDER DEVELOPMENT:</strong> SI/ASI Swarm Prevention Kit and cooperating-runtime cancellation integrations.</li>
-            <li><strong>NOT YET PRODUCTION-QUALIFIED:</strong> hosted swarm enforcement and emergency-stop operations.</li>
-          </ul>
-          <p className="mt-4 text-sm text-zinc-400">Unintegrated external agents can be blocked at controlled boundaries; remote shutdown is not guaranteed. Local simulated spending tests do not demonstrate real financial execution.</p>
-          <Link href="/about-us#our-story" className="mt-4 inline-block text-cyan-200 underline">Our Story: built in Aragón</Link>
+        <section id="swarm-security" aria-labelledby="swarm-security-title" className="my-8 rounded-xl border border-cyan-900 p-6">
+          <h2 id="swarm-security-title" className="text-2xl font-semibold">TENENTE Swarm</h2>
+          <p className="mt-3 text-zinc-300">{isSpanish
+            ? "Comprueba la autoridad delegada, los límites y la revocación antes de que actúe el agente."
+            : "Checks delegated authority, limits and revocation before an agent acts."}</p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm text-cyan-200">
+            <Link href={isSpanish ? "/es/tenente-swarm" : "/tenente-swarm"} className="underline">{isSpanish ? "Explorar TENENTE Swarm" : "Explore TENENTE Swarm"}</Link>
+            <Link href={isSpanish ? "/es/tenente-swarm#lookout" : "/tenente-swarm#lookout"} className="underline">LOOKOUT</Link>
+          </div>
         </section>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <section id="replicant" className="scroll-mt-28 rounded-xl border border-zinc-800 p-5">
+            <h2 className="text-xl font-semibold">REPLICANT</h2>
+            <p className="mt-2 text-zinc-300">{isSpanish ? "Reconstruye decisiones a partir de las pruebas registradas." : "Reconstructs decisions from recorded evidence."}</p>
+            <Link href={localizedPublicHref("/verification-replay", locale)} className="mt-3 inline-block text-cyan-200 underline">{isSpanish ? "Explorar Replay" : "Explore Replay"}</Link>
+          </section>
+          <section id="cipher" className="scroll-mt-28 rounded-xl border border-zinc-800 p-5">
+            <h2 className="text-xl font-semibold">CIPHER</h2>
+            <p className="mt-2 text-zinc-300">{isSpanish ? "Revisa el inventario criptográfico y los avisos de seguridad." : "Reviews cryptographic inventories and security advisories."}</p>
+            <Link href={localizedPublicHref("/security", locale)} className="mt-3 inline-block text-cyan-200 underline">{isSpanish ? "Explorar seguridad" : "Explore security"}</Link>
+          </section>
+        </div>
 
         <section id="agent-authority" className="mt-8 scroll-mt-28 operational-panel p-6">
           <h2 className="text-2xl font-semibold">{isSpanish ? "Autoridad antes de que actúe un agente de IA" : "Authority before an AI agent acts"}</h2>
