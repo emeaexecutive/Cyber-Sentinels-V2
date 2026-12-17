@@ -12,7 +12,7 @@ import pg from 'pg';
 import {createScopedApplicationPort} from '../lib/qualification/scoped-application-client.ts';
 import {prepareRelationPins} from '../security/qualification/catalog-pins.mjs';
 const port=Number(process.env.NATIVE_CURRENT_PG_PORT??55643);
-assert.ok(port===55643||(port===5432&&process.env.CI==='true'));
+assert.ok(port===55643||(port===55473&&process.env.TENENTE_LOCAL_PG_PORT==='55473')||(port===5432&&process.env.CI==='true'));
 const config={host:'127.0.0.1',port,user:'postgres',password:process.env.NATIVE_CURRENT_PG_PASSWORD,database:'postgres',connectionTimeoutMillis:3000};
 const database='scoped_application_'+randomUUID().replaceAll('-','');
 const bootstrapRole='scoped_bootstrap_'+randomUUID().replaceAll('-','');
@@ -35,6 +35,7 @@ before(async()=>{
   if(scopeColumn)cols.set(scopeColumn,'uuid');
   if(!['consent_receipts','trust_event_chain_heads'].includes(name))await db.query(`create table public.${name}(${[...cols].map(([column,type])=>`${column} ${type}`).join(',')})`);
  }
+ await db.query('alter table public.api_keys add column expires_at timestamptz,add column scopes text[],add column key_prefix text');
  await db.query('alter table public.operational_entity_manifests add column manifest_id uuid; alter table public.operational_entity_native_credentials add column credential_id uuid,add column rotated_from_credential_id uuid,add column state text,add column updated_at timestamptz');
  await db.query('alter table public.operational_entity_native_challenges add column manifest_id uuid,add column credential_id uuid,add column consumed_at timestamptz');
  await db.query('alter table public.evidence_graph_nodes add column node_id uuid; alter table public.evidence_objects add column evidence_id uuid; alter table public.native_entity_identity_evidence add column revocation_reason text');
