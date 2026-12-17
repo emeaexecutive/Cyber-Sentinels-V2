@@ -11,10 +11,11 @@ const c=JSON.parse(fs.readFileSync(args[index+1],'utf8'));
 if(c.projectId!=='prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk'||! /^[a-f0-9]{40}$/.test(c.sourceSha)||c.deploymentSha!==c.sourceSha||!c.executionApproval||!c.backendIsolationVerified||!c.gatewayOrIsolatedBackendReceipt||!c.syntheticFixturesApproved||!c.mutationsApproved||!c.sdkJourneyApproved||c.deploymentId==='dpl_3wen1RKj7B6Ck7Rryk6qnEmTfeUE')throw Error('SDK journey gates absent');
 const origin=new URL(c.origin);if(origin.protocol!=='https:'||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash||!c.verifiedAcceptanceHosts?.includes(origin.hostname)||/cybersentinels\.com$|supabase\.(co|com)$/.test(origin.hostname))throw Error('Target rejected');
 const apiKey=process.env.ACCEPTANCE_TEST_API_KEY;if(!apiKey||!/^cs_test_[A-Za-z0-9_-]{12}\.[A-Za-z0-9_-]{43}$/.test(apiKey))throw Error('Approved synthetic test key required');
-const nativeFetch=globalThis.fetch;let requests=0;const receipts=[];
+const nativeFetch=globalThis.fetch;let requests=0;const receipts=[];const humanReviews=[];
 globalThis.fetch=async(input,init={})=>{
  const u=new URL(typeof input==='string'||input instanceof URL?input:input.url);if(u.origin!==origin.origin||!u.pathname.startsWith('/api/')||++requests>100)throw Error('Request scope rejected');
  const headers=new Headers(init.headers);if(process.env.ACCEPTANCE_VERCEL_SESSION)headers.set('cookie',process.env.ACCEPTANCE_VERCEL_SESSION);
+ if(process.env.VERCEL_OIDC_TOKEN)headers.set('x-vercel-trusted-oidc-idp-token',process.env.VERCEL_OIDC_TOKEN);
  const r=await nativeFetch(input,{...init,headers,redirect:'manual',signal:AbortSignal.timeout(15000)});
  receipts.push({method:init.method??'GET',path:u.pathname,status:r.status,requestId:r.headers.get('x-request-id')??r.headers.get('x-vercel-id')});if(r.status>=300&&r.status<400)throw Error('Redirect rejected');return r;
 };
@@ -27,8 +28,26 @@ for(const file of ['examples/agent-gamma/gamma.mjs','packages/cyber-sentinels-sd
 let source=fs.readFileSync(path.join(sourceRoot,'examples/agent-gamma/gamma.mjs'),'utf8');
 const sourceDigest=crypto.createHash('sha256').update(source).digest('hex');
 source=source.replace('"@cyber-sentinels/sdk"',JSON.stringify(pathToFileURL(path.join(sourceRoot,'packages/cyber-sentinels-sdk/src/index.ts')).href));
+// Qualification cannot turn an automated API call into a claimed human approval.
+const reviewAnchor='const resolvedReview = await timed("review_resolution",';
+if(source.split(reviewAnchor).length!==2||source.split('result: "SUCCEEDED"').length!==2)throw Error('Reviewed SDK example shape changed');
+source=source.replace(reviewAnchor,'await globalThis.execution26HumanReview(reviewDecision, agent);\n'+reviewAnchor)
+ .replace('Customer Zero authorized reviewer approved this exact staging action.','Interactive human operator explicitly approved this exact synthetic staging action.')
+ .replace('result: "SUCCEEDED"','result: "UNKNOWN"');
+globalThis.execution26HumanReview=async(decision,agent)=>{
+ if(!process.stdin.isTTY||!process.stderr.isTTY)throw Error('HUMAN_REVIEW_REQUIRED_INTERACTIVE_OPERATOR_ABSENT');
+ const {createInterface}=await import('node:readline/promises');
+ const terminal=createInterface({input:process.stdin,output:process.stderr});
+ try {
+  process.stderr.write('\nSynthetic Staging review. No destination execution is claimed.\n'+JSON.stringify({reviewReference:decision.review_reference,transactionId:decision.transaction_id,agentId:agent.agent_id,action:'read_repository',target:'repository:a',purpose:'deployment_evidence_review',environment:'staging'})+'\n');
+  const answer=await terminal.question('Review the exact request. To approve, type APPROVE '+decision.review_reference+'. Any other answer leaves it unapproved: ');
+  if(answer.trim()!=='APPROVE '+decision.review_reference)throw Error('HUMAN_REVIEW_NOT_APPROVED');
+  humanReviews.push({reviewReference:decision.review_reference,transactionId:decision.transaction_id,selection:'APPROVED',source:'INTERACTIVE_OPERATOR_EXPLICIT_INPUT',at:new Date().toISOString(),independentTechnicalReleaseApproval:false});
+ } finally {terminal.close();}
+};
+
 process.env.CYBER_SENTINELS_API_KEY=apiKey;process.env.CYBER_SENTINELS_BASE_URL=origin.origin;process.env.CYBER_SENTINELS_STAGING_PROJECT_REF='agpyhygpfmppjkxwcpac';process.env.I_CONFIRM_STAGING='I_CONFIRM_STAGING';process.env.GAMMA_RUN_ATTACKS='1';delete process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const stdout=process.stdout.write.bind(process.stdout);const stages=[];process.stdout.write=(data)=>{const label=String(data).match(/^([A-Z_]+): /)?.[1];if(label)stages.push(label);return true;};
-let passed=false;try{await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));passed=true;}catch{process.exitCode=1;}finally{process.stdout.write=stdout;globalThis.fetch=nativeFetch;delete process.env.CYBER_SENTINELS_API_KEY;}
-fs.writeFileSync(c.sdkReceiptPath??'sdk-journey-receipt.json',JSON.stringify({sourceSha:c.sourceSha,deploymentId:c.deploymentId,exampleSourceDigest:sourceDigest,status:passed?'SDK_JOURNEY_PASS_NOT_FULL_ACCEPTANCE':'FAIL',stages,requests:receipts,destinationEffects:'not established by SDK HTTP success'},null,2));
+let passed=false;try{await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));passed=true;}catch{process.exitCode=1;}finally{process.stdout.write=stdout;globalThis.fetch=nativeFetch;delete process.env.CYBER_SENTINELS_API_KEY;delete globalThis.execution26HumanReview;}
+fs.writeFileSync(c.sdkReceiptPath??'sdk-journey-receipt.json',JSON.stringify({sourceSha:c.sourceSha,deploymentId:c.deploymentId,exampleSourceDigest:sourceDigest,qualificationTransforms:['REQUIRE_EXPLICIT_INTERACTIVE_HUMAN_REVIEW','OUTCOME_UNKNOWN_WITHOUT_DESTINATION_PROOF'],humanReviews,status:passed?'SDK_JOURNEY_PASS_NOT_FULL_ACCEPTANCE':'FAIL',stages,requests:receipts,destinationEffects:'not established by SDK HTTP success'},null,2));
 stdout(passed?'SDK journey assertions passed; independent destination and UI evidence still required.\n':'SDK journey failed; sanitized HTTP receipt written.\n');

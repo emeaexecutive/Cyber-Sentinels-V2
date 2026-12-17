@@ -11,3 +11,7 @@ Post-repair protected preview 9a176ed8cc7453ec375f9947e5718e2f19811edb reports A
 Two real PostgreSQL regressions pass: inaccessible-schema dependency checks (including body/owner/missing-function drift) and registry RLS visibility/write/expiry boundaries. The existing scoped application suite passes 29 tests. These are local results, not 31-operation hosted acceptance.
 
 Original PR154 failures and post-repair qualification artifacts remain separate. No human decisions, confidence scores or destination receipts were fabricated.
+
+## Post-approval hosted readback
+
+The founder approved the exact registry SELECT policies, which were applied without GRANT or role changes. Protected preview returned HTTP 200 READY at 2026-12-17T14:15:54.363Z; source 9a176ed8cc7453ec375f9947e5718e2f19811edb, request cdg1::iad1::f7jfs-1797516951105-316c94acc13b. The founder independently verified client listing at 15:14 Madrid: No external API clients yet. The canonical alias is still 40e0b4fc; no final candidate promotion has occurred.

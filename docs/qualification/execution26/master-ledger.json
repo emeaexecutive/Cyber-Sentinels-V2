@@ -1,749 +1,1565 @@
 {
   "execution": 26,
-  "directiveDate": "2026-12-08",
-  "baseSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
-  "sourceContinuity": "Extends master Execution26; prior evidence retained; no Execution27 or completed-execution reruns.",
-  "productionDecision": "NO_GO",
-  "publication": "PUBLISHED_DRAFT_PR151_REMOTE_CI_PASS_PR152_PRESENTATION_CI_PENDING",
-  "externalProviderChanges": "NONE",
-  "privateValuesIncluded": false,
+  "authoritative": true,
+  "ledgerPolicy": "Only docs/qualification/execution26/master-ledger.json is authoritative; earlier ledgers are retained historical snapshots or redirects.",
+  "updatedAt": "2026-12-17T14:21:00.084662+00:00",
+  "releaseDecision": "NO_GO_MANDATORY_GATES_OPEN",
+  "production": {
+    "projectId": "prj_7v7vbNXHaf7gfAqYjGxRMQEB8FAr",
+    "deploymentId": "dpl_YoeYeu8fhTodtXF2cTMLcqqBgArv",
+    "sourceSha": "4cd1492a11cf77062dab8e642112eea71dc131d5",
+    "provenance": "VERIFIED_3575_UPLOADED_SOURCE_FILES",
+    "mutations": 0,
+    "evidence": "PRODUCTION-PROVENANCE-20261216.md"
+  },
+  "acceptance": {
+    "origin": "https://cyber-sentinels-pr58-acceptance.vercel.app",
+    "projectId": "prj_nLXKcloPF9ZUBsiGAkyVWOJe1OOk",
+    "canonicalDeploymentId": "dpl_n9RzMGFeurb2hPaAgeD4vtUfxskR",
+    "canonicalSha": "40e0b4fce2723e847f2f375a9949f7ebc86a78ff",
+    "canonicalCi": "6_OF_6_PASS",
+    "preservedPr154Sha": "6e771c28502ef9895099cabfc2cbf36b9878e8f4",
+    "customerRegistrationEmailAndApproval": "PRESERVED_APPROVED",
+    "customerBindingExpiresAt": "2026-12-17T16:36:28.313051Z",
+    "administratorCapability": "EXPIRED_NOT_RENEWED",
+    "recoveryQuarantine": "CLEARED_FOUNDER_VERIFIED_20261216T182311_MADRID",
+    "normalCustomerAuthentication": "VERIFIED_FOUNDER_20261217_1430_MADRID_AND_AUTH_SESSION_METADATA",
+    "reservedTenantId": "04d9e415-235b-4e73-b394-4c856a3e51d4",
+    "workspace": "FOUNDER_VERIFIED_CREATED_ACCESSIBLE_20261217_1503_MADRID",
+    "dashboard": "FOUNDER_VERIFIED_PASS_OWNER_ACCESS_20261217_1503_MADRID",
+    "developerApiKeys": "FOUNDER_VERIFIED_PAGE_FORM_AND_EMPTY_CLIENT_LIST_20261217_1514_MADRID",
+    "hostedApiOperationsPassed": 0,
+    "hostedApiOperationsRequired": 31,
+    "internalHostedSdk": "PENDING",
+    "externalHostedSdk": "PENDING",
+    "liveReadiness": {
+      "httpStatus": 200,
+      "reason": "ENTERPRISE_TRUST_ARCHITECTURE_AVAILABLE",
+      "observedAt": "2026-12-17T14:15:54.363Z",
+      "evidence": "hosted-contract-after-guard-repair-20261217.json",
+      "repairPr": 157,
+      "diagnosticSha": "9a176ed8cc7453ec375f9947e5718e2f19811edb",
+      "protectedDiagnosticDeployment": "dpl_CXfjeeVo13itbDTjWoZJTVy7u7Zs",
+      "state": "PROTECTED_PREVIEW_READY_AFTER_APPROVED_GUARD_AND_REGISTRY_REPAIRS",
+      "diagnosticCi": "6_OF_6_PASS_AT_96865769",
+      "rootCause": "Fixed readiness projection contains comma-space separators rejected by strict scoped-client column validation before database transport",
+      "regression": "FAIL_BEFORE_503_PASS_AFTER_200_30_FOCUSED_TESTS_PASS",
+      "repairSha": "f488a0afc769baa28d669df9ed3e33349ffb5e34",
+      "protectedRepairDeployment": "dpl_8BN28YW2GTa453GExEUhfWJUVquG",
+      "repairCi": "2_OF_6_PASS_REMAINDER_RUNNING",
+      "strictParserPermissionsAndTenantGuard": "UNCHANGED",
+      "diagnosticDeployment": "dpl_GyktixDYyYzKvtWDHy3iyQEKw7pR",
+      "remainingFailure": "42501 permission denied for schema auth; qualification31.assert_privileges line 5; 12 matching server log entries",
+      "repairPlan": "Resolve pinned function identities through pg_catalog rather than to_regprocedure; preserve owner/hash checks and all schema privileges",
+      "guardRepair": "APPLIED_EXPLICITLY_APPROVED_TRANSACTION_ACLS_RESTORED",
+      "apiAuthentication": "READY",
+      "canonicalPersistence": "READY",
+      "guardRepairSource": "b16844e3c154b386018b6d14fe7649d01113cfbe",
+      "runtimeSource": "9a176ed8cc7453ec375f9947e5718e2f19811edb",
+      "origin": "https://cyber-sentinels-pr58-acceptance-kbl0jnoj2-keith-speres-projects.vercel.app",
+      "canonicalAliasChanged": false,
+      "registryRepair": "APPLIED_EXACT_FOUNDER_APPROVAL_SELECT_ONLY_BOUND_BY_EXISTING_EXPIRY",
+      "requestId": "cdg1::iad1::f7jfs-1797516951105-316c94acc13b"
+    },
+    "bindingReadbackAt": "2026-12-17T13:20:32Z",
+    "restrictedRoleMetadata": {
+      "loginRoleValidUntil": null,
+      "loginEnabled": true,
+      "ownerLoginEnabled": false,
+      "superuserBypassRlsCreateDbCreateRoleReplicationFlags": false,
+      "credentialsReset": false
+    },
+    "designatedCustomerId": "13e7c241-e918-4bd5-96a2-e6f83a97d757",
+    "lastSignInAt": "2026-12-17T13:28:12.159387Z",
+    "operationalEntities": "FOUNDER_VERIFIED_ACCESSIBLE",
+    "workspaceMetadata": {
+      "tenantId": "04d9e415-235b-4e73-b394-4c856a3e51d4",
+      "name": "Execution 26 Staging Acceptance",
+      "createdBy": "13e7c241-e918-4bd5-96a2-e6f83a97d757",
+      "membershipRole": "owner",
+      "apiClientCount": 0,
+      "source": "READ_ONLY_STAGING_QUERY_20261217"
+    }
+  },
+  "pr146": {
+    "head": "757c1721eec34fc1e44bed0489feb11b1901d4fd",
+    "releaseCriticalForCurrentComposition": false,
+    "disposition": "DEFERRED_SEPARATE_CODEQL_UPGRADE_NOT_REQUIRED_BY_SELECTED_CANDIDATE",
+    "reason": "Selected candidate already contains the CodeQL consistency repair in ancestor fa7e99dd and passed exact-head CodeQL with all stages at 4bfa242a. PR146 selects a different optional release; it is not a dependency of this candidate.",
+    "scannerControls": "UNCHANGED",
+    "proposedFixtureDispositions": "115_EXACT_MATCHES_TO_EXISTING_QUALIFIED_DISPOSITIONS_NOT_APPLIED",
+    "failedChecks": "RETAINED_NOT_WAIVED",
+    "furtherRepair": "STOPPED_PER_CPTO_PRIORITY",
+    "mergeOrClosePerformed": false
+  },
+  "recovery": {
+    "existingReadOnlyRole": "supabase_read_only_user",
+    "roleSuitability": "READ_METADATA_VERIFIED_NO_TABLE_WRITE_GRANTS_CREDENTIAL_LOGIN_UNVERIFIED",
+    "targetProject": "pfjxykeemcyqgmrzbjmc",
+    "targetStatus": "ACTIVE_HEALTHY",
+    "targetRestoreContainment": "BLOCKED_CRON_LAUNCH_ON_PROVIDER_OUTBOUND_CONFIG_AND_BASELINE_PRESERVATION_UNQUALIFIED",
+    "targetBaselinePreservation": "REQUIRED_BEFORE_REPLACEMENT",
+    "backupDirectoryCandidate": "C:\\Users\\emeae\\AppData\\Local\\CyberSentinels\\production-backups\\execution26-recovery-20261217",
+    "encryptionAtRest": "FOUNDER_VERIFIED_20261217_BITLOCKER_C_XTS_AES_128_100_PERCENT_PROTECTION_ON",
+    "directoryAccessRestrictions": "PARENT_INHERITS_CODEXSANDBOXUSERS_READ_ACCESS_NOT_APPROVED_FOR_CAPTURE",
+    "destinationApproval": "EXACT_PRIVATE_LEAF_APPROVAL_PENDING",
+    "productionDataCaptured": false,
+    "freshRestorePerformed": false,
+    "evidence": "RECOVERY-AND-AUTH-CONTINUATION-20261216.md",
+    "productionSupplementalMetadata": {
+      "observedAt": "2026-12-16T18:10:23.527141Z",
+      "authUsers": 5,
+      "storageBuckets": 2,
+      "storageObjects": 1,
+      "vaultSecrets": 0,
+      "storagePayloadBackupRequired": true,
+      "payloadsCaptured": false,
+      "privateStorageObjects": 1
+    },
+    "resolvedParentOnEncryptedDrive": "C:\\",
+    "parentReparsePoint": false,
+    "freeBytesVerified": 393439883264
+  },
+  "humanReview": {
+    "founder30Cases": "IN_PROGRESS_MANUAL_DECISIONS_PRESERVED_NOT_ATTRIBUTED_BY_AGENT",
+    "independentTechnicalReviewer": "UNAPPOINTED_MANDATORY_RELEASE_GATE",
+    "automatedApprovalRecordsCreated": 0
+  },
+  "currentFounderRequest": "Supported Test client issuance pending. Keep secret private for masked local runner entry. No repeat sign-in/workspace/encryption.",
+  "prohibitedShortcuts": [
+    "No Production mutation",
+    "No credential reset or extraction",
+    "No repeated registration or approval",
+    "No security bypass",
+    "No manufactured receipts or human approval",
+    "No new features or Execution 27"
+  ],
+  "candidate": {
+    "sha": "b61f5831c030d6ab1131769ea99b6b4f052b8308",
+    "branch": "codex/execution26-release-closure",
+    "published": false,
+    "hosted": false,
+    "qualification": "PARTIAL",
+    "mergedHeads": [
+      "9a176ed8cc7453ec375f9947e5718e2f19811edb",
+      "ac4b0e767244372945636548f31e7651cc4492e0",
+      "54a3cbb48f7726a951b7602234e54af508fd4a1a"
+    ],
+    "localResults": {
+      "typescript": "PASS",
+      "agentEvaluationPostgres": 33,
+      "treasuryLifecyclePostgres": 4,
+      "cryptoLifecycle": 29,
+      "cipherAndKyaPresentation": 8,
+      "replicant": 17,
+      "apiAndSdkRegression": 150,
+      "canonicalTransactionRegression": 243,
+      "scopedDatabasePostgres": 2,
+      "scopedApplication": 29,
+      "productionBuild": "PASS_224_STATIC_PAGES",
+      "hostedRunnerBoundaries": 6
+    },
+    "limitations": "Not the final release candidate. Backend repair and exact-head CI still required."
+  },
   "requirements": [
     {
       "requirementId": "P0-SMTP",
-      "priority": "P0",
-      "status": "PASS_ACTUAL_CONFIRMATION_EMAIL_DELIVERY",
-      "evidence": [
+      "productCapability": "SMTP",
+      "implementationLocation": [
         "publication/hosted-auth-milestone.json"
       ],
-      "remaining": "Closed by normal founder registration and actual confirmation email delivery; no credential investigation required absent regression. Independent Resend dashboard event not retrieved."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "VERIFIED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "VERIFIED",
+      "testEvidence": [
+        "publication/hosted-auth-milestone.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": null,
+      "nextConcreteAction": "Preserve completed delivery; no investigation absent regression.",
+      "historicalRecord": {
+        "requirementId": "P0-SMTP",
+        "priority": "P0",
+        "status": "PASS_ACTUAL_CONFIRMATION_EMAIL_DELIVERY",
+        "evidence": [
+          "publication/hosted-auth-milestone.json"
+        ],
+        "remaining": "Closed by normal founder registration and actual confirmation email delivery; no credential investigation required absent regression. Independent Resend dashboard event not retrieved."
+      }
     },
     {
       "requirementId": "P0-ONBOARDING",
-      "priority": "P0",
-      "status": "REGISTRATION_EMAIL_CONFIRMATION_PASS_OWNER_APPROVAL_PENDING",
-      "evidence": [
+      "productCapability": "ONBOARDING",
+      "implementationLocation": [
         "publication/hosted-auth-milestone.json"
       ],
-      "remaining": "Existing authorized administrator must approve through /admin/access-approvals with a reason; no self approval. Then qualify Enterprise Workspace and hosted authenticated journeys."
+      "responsibleWorkstream": "A",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "publication/hosted-auth-milestone.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Login, approval, workspace and Dashboard verified. Verify tenant API list and supported credential issuance; preserve session.",
+      "nextConcreteAction": "Login, approval, workspace and Dashboard verified. Verify tenant API list and supported credential issuance; preserve session.",
+      "historicalRecord": {
+        "requirementId": "P0-ONBOARDING",
+        "priority": "P0",
+        "status": "REGISTRATION_EMAIL_CONFIRMATION_PASS_OWNER_APPROVAL_PENDING",
+        "evidence": [
+          "publication/hosted-auth-milestone.json"
+        ],
+        "remaining": "Existing authorized administrator must approve through /admin/access-approvals with a reason; no self approval. Then qualify Enterprise Workspace and hosted authenticated journeys."
+      }
     },
     {
       "requirementId": "P0-API31",
-      "priority": "P0",
-      "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
-      "evidence": [
+      "productCapability": "API31",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
       ],
-      "remaining": "Execute each of 31 operations with authorized hosted principal; preserve request IDs and effect evidence. No local-to-hosted substitution."
+      "responsibleWorkstream": "A",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Resolve hosted registry readiness and tenant client listing, issue credential through supported UI, execute actual hosted matrix.",
+      "nextConcreteAction": "Resolve hosted registry readiness and tenant client listing, issue credential through supported UI, execute actual hosted matrix.",
+      "historicalRecord": {
+        "requirementId": "P0-API31",
+        "priority": "P0",
+        "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+        ],
+        "remaining": "Execute each of 31 operations with authorized hosted principal; preserve request IDs and effect evidence. No local-to-hosted substitution."
+      }
     },
     {
       "requirementId": "P0-SDK-INTERNAL",
-      "priority": "P0",
-      "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
-      "evidence": [
+      "productCapability": "SDK-INTERNAL",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
       ],
-      "remaining": "Internal hosted SDK journey pending; local Treasury SDK checks are narrower."
+      "responsibleWorkstream": "A",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Resolve hosted registry readiness and tenant client listing, issue credential through supported UI, execute actual hosted matrix.",
+      "nextConcreteAction": "Resolve hosted registry readiness and tenant client listing, issue credential through supported UI, execute actual hosted matrix.",
+      "historicalRecord": {
+        "requirementId": "P0-SDK-INTERNAL",
+        "priority": "P0",
+        "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+        ],
+        "remaining": "Internal hosted SDK journey pending; local Treasury SDK checks are narrower."
+      }
     },
     {
       "requirementId": "P0-SDK-EXTERNAL",
-      "priority": "P0",
-      "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
-      "evidence": [
+      "productCapability": "SDK-EXTERNAL",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
       ],
-      "remaining": "External hosted SDK journey pending."
+      "responsibleWorkstream": "A",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Resolve hosted registry readiness and tenant client listing, issue credential through supported UI, execute actual hosted matrix.",
+      "nextConcreteAction": "Resolve hosted registry readiness and tenant client listing, issue credential through supported UI, execute actual hosted matrix.",
+      "historicalRecord": {
+        "requirementId": "P0-SDK-EXTERNAL",
+        "priority": "P0",
+        "status": "BLOCKED_AUTHENTICATED_ONBOARDING",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-authenticated-acceptance-matrix.json"
+        ],
+        "remaining": "External hosted SDK journey pending."
+      }
     },
     {
       "requirementId": "P0-TREASURY",
-      "priority": "P0",
-      "status": "LOCAL_REAL_DB_HTTP_SDK_PASS_HOSTED_NOT_RUN",
-      "evidence": [
+      "productCapability": "TREASURY",
+      "implementationLocation": [
         "tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
         "results.json"
       ],
-      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
+        "results.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "nextConcreteAction": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "historicalRecord": {
+        "requirementId": "P0-TREASURY",
+        "priority": "P0",
+        "status": "LOCAL_REAL_DB_HTTP_SDK_PASS_HOSTED_NOT_RUN",
+        "evidence": [
+          "tests/integrated-treasury-key-lifecycle-postgres.test.mjs",
+          "results.json"
+        ],
+        "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      }
     },
     {
       "requirementId": "P0-INTEGRATED-15B",
-      "priority": "P0",
-      "status": "LOCAL_REAL_POSTGRES_33_PASS_CURRENT_SHA",
-      "evidence": [
+      "productCapability": "INTEGRATED-15B",
+      "implementationLocation": [
         "docs/qualification/execution26-15b/results.json",
         "results.json"
       ],
-      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "docs/qualification/execution26-15b/results.json",
+        "results.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "nextConcreteAction": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "historicalRecord": {
+        "requirementId": "P0-INTEGRATED-15B",
+        "priority": "P0",
+        "status": "LOCAL_REAL_POSTGRES_33_PASS_CURRENT_SHA",
+        "evidence": [
+          "docs/qualification/execution26-15b/results.json",
+          "results.json"
+        ],
+        "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      }
     },
     {
       "requirementId": "P0-RECOVERY",
-      "priority": "P0",
-      "status": "BLOCKED_EXISTING_SECURE_DATABASE_ACCESS",
-      "evidence": [
+      "productCapability": "RECOVERY",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
       ],
-      "remaining": "Retain authorized read-only Production capture + local restore scope. Existing preflight lacks available credential; do not create paid infrastructure or mutate Production."
+      "responsibleWorkstream": "C",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Retain authorized read-only Production capture + local restore scope. Existing preflight lacks available credential; do not create paid infrastructure or mutate Production.",
+      "nextConcreteAction": "Retain authorized read-only Production capture + local restore scope. Existing preflight lacks available credential; do not create paid infrastructure or mutate Production.",
+      "historicalRecord": {
+        "requirementId": "P0-RECOVERY",
+        "priority": "P0",
+        "status": "BLOCKED_EXISTING_SECURE_DATABASE_ACCESS",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
+        ],
+        "remaining": "Retain authorized read-only Production capture + local restore scope. Existing preflight lacks available credential; do not create paid infrastructure or mutate Production."
+      }
     },
     {
       "requirementId": "P0-INDEPENDENT-REVIEW",
-      "priority": "P0",
-      "status": "REQUIRED_NO_HUMAN_APPROVAL_FRESH_READBACK",
-      "evidence": [
+      "productCapability": "INDEPENDENT-REVIEW",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json",
         "release-readback.json"
       ],
-      "remaining": "Independent human review of exact core candidate required; green local tests and generated explanations are not approval."
+      "responsibleWorkstream": "D",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json",
+        "release-readback.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Independent human review of exact core candidate required; green local tests and generated explanations are not approval.",
+      "nextConcreteAction": "Independent human review of exact core candidate required; green local tests and generated explanations are not approval.",
+      "historicalRecord": {
+        "requirementId": "P0-INDEPENDENT-REVIEW",
+        "priority": "P0",
+        "status": "REQUIRED_NO_HUMAN_APPROVAL_FRESH_READBACK",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json",
+          "release-readback.json"
+        ],
+        "remaining": "Independent human review of exact core candidate required; green local tests and generated explanations are not approval."
+      }
     },
     {
       "requirementId": "P0-RELEASE-CLOSURE",
-      "priority": "P0",
-      "status": "NO_GO",
-      "evidence": [
+      "productCapability": "RELEASE-CLOSURE",
+      "implementationLocation": [
         "master-ledger.json"
       ],
-      "remaining": "SMTP/onboarding/API/SDK/recovery/independent review and hosted release gates remain mandatory."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [
+        "master-ledger.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "SMTP/onboarding/API/SDK/recovery/independent review and hosted release gates remain mandatory.",
+      "nextConcreteAction": "SMTP/onboarding/API/SDK/recovery/independent review and hosted release gates remain mandatory.",
+      "historicalRecord": {
+        "requirementId": "P0-RELEASE-CLOSURE",
+        "priority": "P0",
+        "status": "NO_GO",
+        "evidence": [
+          "master-ledger.json"
+        ],
+        "remaining": "SMTP/onboarding/API/SDK/recovery/independent review and hosted release gates remain mandatory."
+      }
     },
     {
       "requirementId": "P1-PR-RECONCILIATION",
-      "priority": "P1",
-      "status": "RETAINED_NOT_REAUDITED",
-      "evidence": [
+      "productCapability": "PR-RECONCILIATION",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
       ],
-      "remaining": "No merge, close or publish. Preserve PR144 core and PR145 REPLICANT separation and unresolved dependency/security-review findings."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "No merge, close or publish. Preserve PR144 core and PR145 REPLICANT separation and unresolved dependency/security-review findings.",
+      "nextConcreteAction": "No merge, close or publish. Preserve PR144 core and PR145 REPLICANT separation and unresolved dependency/security-review findings.",
+      "historicalRecord": {
+        "requirementId": "P1-PR-RECONCILIATION",
+        "priority": "P1",
+        "status": "RETAINED_NOT_REAUDITED",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\artifacts\\execution25-operational-continuation.json"
+        ],
+        "remaining": "No merge, close or publish. Preserve PR144 core and PR145 REPLICANT separation and unresolved dependency/security-review findings."
+      }
     },
     {
       "requirementId": "P1-BRAND",
-      "priority": "P1",
-      "status": "RETAINED_UNQUALIFIED_CURRENT_HOSTED",
-      "evidence": [
+      "productCapability": "BRAND",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
       ],
-      "remaining": "Use already approved brand assets; no new speculative graphics or publication in this workstream."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Use already approved brand assets; no new speculative graphics or publication in this workstream.",
+      "nextConcreteAction": "Use already approved brand assets; no new speculative graphics or publication in this workstream.",
+      "historicalRecord": {
+        "requirementId": "P1-BRAND",
+        "priority": "P1",
+        "status": "RETAINED_UNQUALIFIED_CURRENT_HOSTED",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+        ],
+        "remaining": "Use already approved brand assets; no new speculative graphics or publication in this workstream."
+      }
     },
     {
       "requirementId": "P1-EN-ES-WEBSITE",
-      "priority": "P1",
-      "status": "RETAINED_COMPLETION_AND_REVIEW_GATES",
-      "evidence": [
+      "productCapability": "EN-ES-WEBSITE",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\qualification\\LANGUAGE-ROUTE-MATRIX-20261112.md"
       ],
-      "remaining": "Retain PR133/143 reconciliation and approved EN/ES content gaps; do not claim new hosted website qualification."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\qualification\\LANGUAGE-ROUTE-MATRIX-20261112.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Retain PR133/143 reconciliation and approved EN/ES content gaps; do not claim new hosted website qualification.",
+      "nextConcreteAction": "Retain PR133/143 reconciliation and approved EN/ES content gaps; do not claim new hosted website qualification.",
+      "historicalRecord": {
+        "requirementId": "P1-EN-ES-WEBSITE",
+        "priority": "P1",
+        "status": "RETAINED_COMPLETION_AND_REVIEW_GATES",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\qualification\\LANGUAGE-ROUTE-MATRIX-20261112.md"
+        ],
+        "remaining": "Retain PR133/143 reconciliation and approved EN/ES content gaps; do not claim new hosted website qualification."
+      }
     },
     {
       "requirementId": "P1-KYA",
-      "priority": "P1",
-      "status": "LOCAL_PROOF_REUSED_HOSTED_NOT_RUN",
-      "evidence": [
+      "productCapability": "KYA",
+      "implementationLocation": [
         "tests/fixtures/agent-evaluation.mjs",
         "lib/swarm/agent-message.ts"
       ],
-      "remaining": "Local enrolled-key synthetic identity proof exercised; hosted identity enrollment/continuity still requires qualified tenant access."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "tests/fixtures/agent-evaluation.mjs",
+        "lib/swarm/agent-message.ts"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Local enrolled-key synthetic identity proof exercised; hosted identity enrollment/continuity still requires qualified tenant access.",
+      "nextConcreteAction": "Local enrolled-key synthetic identity proof exercised; hosted identity enrollment/continuity still requires qualified tenant access.",
+      "historicalRecord": {
+        "requirementId": "P1-KYA",
+        "priority": "P1",
+        "status": "LOCAL_PROOF_REUSED_HOSTED_NOT_RUN",
+        "evidence": [
+          "tests/fixtures/agent-evaluation.mjs",
+          "lib/swarm/agent-message.ts"
+        ],
+        "remaining": "Local enrolled-key synthetic identity proof exercised; hosted identity enrollment/continuity still requires qualified tenant access."
+      }
     },
     {
       "requirementId": "P1-SWARM",
-      "priority": "P1",
-      "status": "LOCAL_REGRESSION_RETAINED",
-      "evidence": [
+      "productCapability": "SWARM",
+      "implementationLocation": [
         "tests/integrated-agent-evaluation-postgres.test.mjs"
       ],
-      "remaining": "Current scope/expiry/limit/revocation/shared-budget assertions retained; hosted rollout not authorized here."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "tests/integrated-agent-evaluation-postgres.test.mjs"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Current scope/expiry/limit/revocation/shared-budget assertions retained; hosted rollout not authorized here.",
+      "nextConcreteAction": "Current scope/expiry/limit/revocation/shared-budget assertions retained; hosted rollout not authorized here.",
+      "historicalRecord": {
+        "requirementId": "P1-SWARM",
+        "priority": "P1",
+        "status": "LOCAL_REGRESSION_RETAINED",
+        "evidence": [
+          "tests/integrated-agent-evaluation-postgres.test.mjs"
+        ],
+        "remaining": "Current scope/expiry/limit/revocation/shared-budget assertions retained; hosted rollout not authorized here."
+      }
     },
     {
       "requirementId": "P1-REPLICANT",
-      "priority": "P1",
-      "status": "LOCAL_LIFECYCLE_IMPLEMENTED_SEPARATE_RELEASE",
-      "evidence": [
+      "productCapability": "REPLICANT",
+      "implementationLocation": [
         "lib/replicant/engine.ts",
         "lib/replicant/server.ts"
       ],
-      "remaining": "Qualify operator-owned lifecycle policies/anchors, original evidence and compromise uncertainty; deployment activation and durable external anchors pending."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "lib/replicant/engine.ts",
+        "lib/replicant/server.ts"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Qualify operator-owned lifecycle policies/anchors, original evidence and compromise uncertainty; deployment activation and durable external anchors pending.",
+      "nextConcreteAction": "Qualify operator-owned lifecycle policies/anchors, original evidence and compromise uncertainty; deployment activation and durable external anchors pending.",
+      "historicalRecord": {
+        "requirementId": "P1-REPLICANT",
+        "priority": "P1",
+        "status": "LOCAL_LIFECYCLE_IMPLEMENTED_SEPARATE_RELEASE",
+        "evidence": [
+          "lib/replicant/engine.ts",
+          "lib/replicant/server.ts"
+        ],
+        "remaining": "Qualify operator-owned lifecycle policies/anchors, original evidence and compromise uncertainty; deployment activation and durable external anchors pending."
+      }
     },
     {
       "requirementId": "P1-CRYPTO-INVENTORY",
-      "priority": "P1",
-      "status": "REVIEWED_SOURCE_INVENTORY_21_SURFACES",
-      "evidence": [
+      "productCapability": "CRYPTO-INVENTORY",
+      "implementationLocation": [
         "cryptographic-inventory.json"
       ],
-      "remaining": "Source inventory complete for enumerated scope; live provider/KMS/transport/cipher-suite and backup metadata remain unverified."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "cryptographic-inventory.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Source inventory complete for enumerated scope; live provider/KMS/transport/cipher-suite and backup metadata remain unverified.",
+      "nextConcreteAction": "Source inventory complete for enumerated scope; live provider/KMS/transport/cipher-suite and backup metadata remain unverified.",
+      "historicalRecord": {
+        "requirementId": "P1-CRYPTO-INVENTORY",
+        "priority": "P1",
+        "status": "REVIEWED_SOURCE_INVENTORY_21_SURFACES",
+        "evidence": [
+          "cryptographic-inventory.json"
+        ],
+        "remaining": "Source inventory complete for enumerated scope; live provider/KMS/transport/cipher-suite and backup metadata remain unverified."
+      }
     },
     {
       "requirementId": "P1-LIFECYCLE",
-      "priority": "P1",
-      "status": "LOCAL_ROTATION_AND_HISTORICAL_POLICY_PASS",
-      "evidence": [
+      "productCapability": "LIFECYCLE",
+      "implementationLocation": [
         "lib/trust-receipts/key-lifecycle.ts",
         "tests/receipt-key-lifecycle.test.mjs",
         "results.json"
       ],
-      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "lib/trust-receipts/key-lifecycle.ts",
+        "tests/receipt-key-lifecycle.test.mjs",
+        "results.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "nextConcreteAction": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "historicalRecord": {
+        "requirementId": "P1-LIFECYCLE",
+        "priority": "P1",
+        "status": "LOCAL_ROTATION_AND_HISTORICAL_POLICY_PASS",
+        "evidence": [
+          "lib/trust-receipts/key-lifecycle.ts",
+          "tests/receipt-key-lifecycle.test.mjs",
+          "results.json"
+        ],
+        "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      }
     },
     {
       "requirementId": "P1-CIPHER",
-      "priority": "P1",
-      "status": "LOCAL_READ_ONLY_IDENTITY_AUTHORITY_PASS_62_DISCOVERY_CANDIDATES",
-      "evidence": [
+      "productCapability": "CIPHER",
+      "implementationLocation": [
         "lib/soc/cipher.ts",
         "lib/soc/workflow.ts",
         "tools/cipher/discover.mjs",
         "results.json"
       ],
-      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "lib/soc/cipher.ts",
+        "lib/soc/workflow.ts",
+        "tools/cipher/discover.mjs",
+        "results.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "nextConcreteAction": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "historicalRecord": {
+        "requirementId": "P1-CIPHER",
+        "priority": "P1",
+        "status": "LOCAL_READ_ONLY_IDENTITY_AUTHORITY_PASS_62_DISCOVERY_CANDIDATES",
+        "evidence": [
+          "lib/soc/cipher.ts",
+          "lib/soc/workflow.ts",
+          "tools/cipher/discover.mjs",
+          "results.json"
+        ],
+        "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      }
     },
     {
       "requirementId": "P1-THREAT-CREDENTIAL-PILOT",
-      "priority": "P1",
-      "status": "RETAINED_SCOPE_NO_NEW_LIVE_PILOT",
-      "evidence": [
+      "productCapability": "THREAT-CREDENTIAL-PILOT",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\MASTER-SYSTEM-INVENTORY.md"
       ],
-      "remaining": "Threat intelligence and credential exposure workstream retained; no unapproved new provider/subscription or credential exfiltration."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\MASTER-SYSTEM-INVENTORY.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Threat intelligence and credential exposure workstream retained; no unapproved new provider/subscription or credential exfiltration.",
+      "nextConcreteAction": "Threat intelligence and credential exposure workstream retained; no unapproved new provider/subscription or credential exfiltration.",
+      "historicalRecord": {
+        "requirementId": "P1-THREAT-CREDENTIAL-PILOT",
+        "priority": "P1",
+        "status": "RETAINED_SCOPE_NO_NEW_LIVE_PILOT",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\MASTER-SYSTEM-INVENTORY.md"
+        ],
+        "remaining": "Threat intelligence and credential exposure workstream retained; no unapproved new provider/subscription or credential exfiltration."
+      }
     },
     {
       "requirementId": "P1-SEO-GEO-COMPETITIVE",
-      "priority": "P1",
-      "status": "RETAINED_NOT_REAUDITED",
-      "evidence": [
+      "productCapability": "SEO-GEO-COMPETITIVE",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
       ],
-      "remaining": "Retain existing SEO/GEO/competitive intelligence gates; no new commercial claims."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Retain existing SEO/GEO/competitive intelligence gates; no new commercial claims.",
+      "nextConcreteAction": "Retain existing SEO/GEO/competitive intelligence gates; no new commercial claims.",
+      "historicalRecord": {
+        "requirementId": "P1-SEO-GEO-COMPETITIVE",
+        "priority": "P1",
+        "status": "RETAINED_NOT_REAUDITED",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+        ],
+        "remaining": "Retain existing SEO/GEO/competitive intelligence gates; no new commercial claims."
+      }
     },
     {
       "requirementId": "P1-REGULATORY",
-      "priority": "P1",
-      "status": "RETAINED_EVIDENCE_REVIEW_REQUIRED",
-      "evidence": [
+      "productCapability": "REGULATORY",
+      "implementationLocation": [
         "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
       ],
-      "remaining": "Retain regulatory evidence and specialist approval; no certification/legal compliance claim from cryptographic tests."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Retain regulatory evidence and specialist approval; no certification/legal compliance claim from cryptographic tests.",
+      "nextConcreteAction": "Retain regulatory evidence and specialist approval; no certification/legal compliance claim from cryptographic tests.",
+      "historicalRecord": {
+        "requirementId": "P1-REGULATORY",
+        "priority": "P1",
+        "status": "RETAINED_EVIDENCE_REVIEW_REQUIRED",
+        "evidence": [
+          "C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\docs\\product\\REQUIREMENTS-TRACEABILITY.md"
+        ],
+        "remaining": "Retain regulatory evidence and specialist approval; no certification/legal compliance claim from cryptographic tests."
+      }
     },
     {
       "requirementId": "RESEARCH-PACKT",
-      "priority": "P1",
-      "status": "PINNED_RESEARCH_APPLIED_NO_DEPENDENCIES_ADOPTED",
-      "evidence": [
+      "productCapability": "PACKT",
+      "implementationLocation": [
         "RESEARCH-AND-ROADMAP.md"
       ],
-      "remaining": "MIT attribution requirements and reproducibility issues recorded; no educational code copied."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "RESEARCH-AND-ROADMAP.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "MIT attribution requirements and reproducibility issues recorded; no educational code copied.",
+      "nextConcreteAction": "MIT attribution requirements and reproducibility issues recorded; no educational code copied.",
+      "historicalRecord": {
+        "requirementId": "RESEARCH-PACKT",
+        "priority": "P1",
+        "status": "PINNED_RESEARCH_APPLIED_NO_DEPENDENCIES_ADOPTED",
+        "evidence": [
+          "RESEARCH-AND-ROADMAP.md"
+        ],
+        "remaining": "MIT attribution requirements and reproducibility issues recorded; no educational code copied."
+      }
     },
     {
       "requirementId": "RESEARCH-DEC2026",
-      "priority": "P1",
-      "status": "PRIMARY_GUIDANCE_REVIEWED",
-      "evidence": [
+      "productCapability": "DEC2026",
+      "implementationLocation": [
         "RESEARCH-AND-ROADMAP.md"
       ],
-      "remaining": "Distinguish theoretical attacks, provider announcements and implemented local mitigations; no practical RSA/ECC/Ed25519 break asserted."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "RESEARCH-AND-ROADMAP.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Distinguish theoretical attacks, provider announcements and implemented local mitigations; no practical RSA/ECC/Ed25519 break asserted.",
+      "nextConcreteAction": "Distinguish theoretical attacks, provider announcements and implemented local mitigations; no practical RSA/ECC/Ed25519 break asserted.",
+      "historicalRecord": {
+        "requirementId": "RESEARCH-DEC2026",
+        "priority": "P1",
+        "status": "PRIMARY_GUIDANCE_REVIEWED",
+        "evidence": [
+          "RESEARCH-AND-ROADMAP.md"
+        ],
+        "remaining": "Distinguish theoretical attacks, provider announcements and implemented local mitigations; no practical RSA/ECC/Ed25519 break asserted."
+      }
     },
     {
       "requirementId": "PILOT-MLDSA",
-      "priority": "2027",
-      "status": "ISOLATED_NATIVE_LOCAL_PILOT_PASS_HOSTED_NOT_RUN",
-      "evidence": [
+      "productCapability": "MLDSA",
+      "implementationLocation": [
         "tools/crypto/ml-dsa-pilot.mjs",
         "results.json"
       ],
-      "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "tools/crypto/ml-dsa-pilot.mjs",
+        "results.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "nextConcreteAction": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook.",
+      "historicalRecord": {
+        "requirementId": "PILOT-MLDSA",
+        "priority": "2027",
+        "status": "ISOLATED_NATIVE_LOCAL_PILOT_PASS_HOSTED_NOT_RUN",
+        "evidence": [
+          "tools/crypto/ml-dsa-pilot.mjs",
+          "results.json"
+        ],
+        "remaining": "Hosted activation/qualification, custody/provenance integration and independent review remain separate. See results.json and runbook."
+      }
     },
     {
       "requirementId": "P1-NODE-SECURITY-RELEASE",
-      "priority": "P1",
-      "status": "AUTHORITATIVE_ADVISORY_WATCH",
-      "evidence": [
+      "productCapability": "NODE-SECURITY-RELEASE",
+      "implementationLocation": [
         "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
         "RESEARCH-AND-ROADMAP.md"
       ],
-      "remaining": "Review December9 security-release details for actual Node22/24 deployment applicability, prepare compatible patch and qualification under existing authority; no practical exploit asserted before details."
-    }
-  ],
-  "authenticatedApiOperations": [
-    {
-      "operationId": "openIncident",
-      "method": "POST",
-      "path": "/api/v1/incidents",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getIncident",
-      "method": "GET",
-      "path": "/api/v1/incidents/{incidentId}",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "appendIncidentChronology",
-      "method": "POST",
-      "path": "/api/v1/incidents/{incidentId}/chronology",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "replayIncident",
-      "method": "GET",
-      "path": "/api/v1/incidents/{incidentId}/replay",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "exportIncident",
-      "method": "POST",
-      "path": "/api/v1/incidents/{incidentId}/exports",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "registerAgent",
-      "method": "POST",
-      "path": "/api/v1/agents",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getAgent",
-      "method": "GET",
-      "path": "/api/v1/agents/{agentId}",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "listWorkloadBindings",
-      "method": "GET",
-      "path": "/api/v1/agents/{agentId}/workload-bindings",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "registerWorkloadBinding",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/workload-bindings",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "revokeWorkloadBinding",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/workload-bindings/{bindingId}/revoke",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "registerAgentCredential",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/credentials",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "registerAgentManifest",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/manifest",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "issueAgentChallenge",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/challenge",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "submitAgentHeartbeat",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/heartbeat",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "submitAgentProof",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/proof",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getAgentAuthority",
-      "method": "GET",
-      "path": "/api/v1/agents/{agentId}/authority",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "listAgentAuthorities",
-      "method": "GET",
-      "path": "/api/v1/agents/{agentId}/authorities",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "grantAgentAuthority",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/authorities",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getAgentAuthorityVersion",
-      "method": "GET",
-      "path": "/api/v1/agents/{agentId}/authorities/{authorityId}",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "revokeAgentAuthority",
-      "method": "POST",
-      "path": "/api/v1/agents/{agentId}/authorities/{authorityId}/revoke",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getAgentTrustState",
-      "method": "GET",
-      "path": "/api/v1/agents/{agentId}/trust-state",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "requestTrustDecision",
-      "method": "POST",
-      "path": "/api/v1/trust/decisions",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "requestOpenGraphSiteMetadata",
-      "method": "POST",
-      "path": "/api/v1/tools/opengraph/site",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "requestWorkloadDecision",
-      "method": "POST",
-      "path": "/api/v1/workloads/{agentId}/decisions",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getReview",
-      "method": "GET",
-      "path": "/api/v1/reviews/{reviewReference}",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "resolveReview",
-      "method": "POST",
-      "path": "/api/v1/reviews/{reviewReference}/resolve",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "submitAgentAssertedEvidence",
-      "method": "POST",
-      "path": "/api/v1/evidence",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getTrustTransaction",
-      "method": "GET",
-      "path": "/api/v1/trust/transactions/{transactionId}",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getTrustTransactionReplay",
-      "method": "GET",
-      "path": "/api/v1/trust/transactions/{transactionId}/replay",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "getTrustTransactionReceipt",
-      "method": "GET",
-      "path": "/api/v1/trust/transactions/{transactionId}/receipt",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    },
-    {
-      "operationId": "submitTrustTransactionOutcome",
-      "method": "POST",
-      "path": "/api/v1/trust/transactions/{transactionId}/outcomes",
-      "status": "PENDING_AUTHENTICATED_ONBOARDING",
-      "httpStatus": null,
-      "requestId": null,
-      "authenticatedPrincipalVerified": false,
-      "actualEffectEvidence": null
-    }
-  ],
-  "remainingPullRequests": [
-    {
-      "number": 145,
-      "sha": "54a3cbb48f7726a951b7602234e54af508fd4a1a",
-      "title": "Add read-only REPLICANT historical decision investigation",
-      "draft": true
-    },
-    {
-      "number": 144,
-      "sha": "fa7e99ddb10af1b9ad29db0dc8f69adafe9f5efc",
-      "title": "Release: Cyber Sentinels consolidated candidate",
-      "draft": true
-    },
-    {
-      "number": 143,
-      "sha": "9b58683a63ce71b7f6d48936dfd71f90f52b15c3",
-      "title": "docs: clarify current bilingual website status",
-      "draft": false
-    },
-    {
-      "number": 142,
-      "sha": "c6f84ebefd901725440f602288016c741d004b2c",
-      "title": "Execution 03: integrated shared-quota enforcement and bounded SOC inference",
-      "draft": true
-    },
-    {
-      "number": 141,
-      "sha": "f0b0f3258124212b5f0bda96ecdccef4fb0dd803",
-      "title": "feat(website): add bilingual River Crossing loop-limit simulation",
-      "draft": true
-    },
-    {
-      "number": 139,
-      "sha": "f355f8f729104e0c04440ba3ed6cd35002aaef70",
-      "title": "feat(soc): connect signed detection to governed synthetic response",
-      "draft": true
-    },
-    {
-      "number": 136,
-      "sha": "582acc889afbe59991ea307bc5e4a2b986b11c0e",
-      "title": "feat(website): add bilingual Ribagorza watchtower simulations",
-      "draft": true
-    },
-    {
-      "number": 135,
-      "sha": "202117ae82a48a7f8d536c29d5d700e8fbf11c70",
-      "title": "feat(tenente): authenticate watchtower warnings without granting authority",
-      "draft": true
-    },
-    {
-      "number": 134,
-      "sha": "25f82561435be959e4b14b61873fb454cc1aa51a",
-      "title": "test(tenente): prove River Crossing at a controlled destination",
-      "draft": true
-    },
-    {
-      "number": 133,
-      "sha": "13a3485bb8a6ec8af720ec579bcf6b357003dec6",
-      "title": "website: complete English-Spanish public pages and qualification gates",
-      "draft": true
-    },
-    {
-      "number": 132,
-      "sha": "ad4a0e907a48bdb687351672355cddc5e74e2c00",
-      "title": "security: add atomic single-use approval consumption",
-      "draft": true
-    },
-    {
-      "number": 131,
-      "sha": "44b3c04f7f8431524c8a8d93d2f74751d957c2a4",
-      "title": "fix: require durable single-use approval dispatch claims",
-      "draft": true
-    },
-    {
-      "number": 130,
-      "sha": "e155cd35cf8f12fae94186c1fb3e7c55c86a2be8",
-      "title": "feat(auth): tenant-bound OIDC workload API",
-      "draft": false
-    },
-    {
-      "number": 129,
-      "sha": "6a0c1813abcfadb9dd8d2af2b29baa569f33b8af",
-      "title": "Release approved website changes for 3 November 2026",
-      "draft": true
-    },
-    {
-      "number": 128,
-      "sha": "ab88dbfc848ee09f1ef08d28fd3f1d871981165f",
-      "title": "Prevent high-consequence approval reuse and revalidate before tool dispatch",
-      "draft": true
-    },
-    {
-      "number": 123,
-      "sha": "43af4fcf96481039fcb920ce7871b3bf39842e2b",
-      "title": "test(swarm): delegation property tests, enterprise-context interface and maturity matrix",
-      "draft": true
-    },
-    {
-      "number": 118,
-      "sha": "f144fd079043c72c981a3a29e029cad39e89a3cc",
-      "title": "TENENTE swarm: authority enforcement and authenticated runtime cancellation",
-      "draft": true
-    },
-    {
-      "number": 116,
-      "sha": "1138150889ec1237a848073f352881d93b72484b",
-      "title": "Harden recovery and governance; rehearse Production migrations",
-      "draft": true
-    },
-    {
-      "number": 100,
-      "sha": "3ddf30f61a981ae5c8c12e88e55a4dd9d9db3267",
-      "title": "chore(deps): bump stripe from 22.4.0 to 22.6.2",
-      "draft": false
-    }
-  ],
-  "pullRequestSnapshotQualification": "RETAINED_DECEMBER_5_SOURCE; not asserted current; no closure/merge claimed",
-  "blockedHostedPrerequisites": [
-    "Legitimate owner approval and authorized customer session",
-    "Exact hosted deployment/backend isolation and approved synthetic fixtures for 31 API operations",
-    "Fresh encrypted recovery capture and isolated restore",
-    "Independent human review; no human approval recorded"
-  ],
-  "nextExecutableLocalWork": [],
-  "previousQualification": {
-    "implementationSha": "319ea7e97dce0ab6b0775eabe728f4517376e7ef",
-    "evidenceSha": "2256a27ca5ec289b61aeaf428cb0341b319a0d46",
-    "integratedPassed": 33,
-    "existingRegressionPassed": 105
-  },
-  "supabaseSupportReadback": {
-    "ticket": "SU-584240",
-    "humanResponseFound": false,
-    "readOnlySearchDate": "2026-12-08",
-    "messageSentThisWorkstream": false
-  },
-  "freshReleaseReadback": {
-    "readDate": "2026-12-08",
-    "pullRequests": [
-      {
-        "number": 144,
-        "url": "https://github.com/emeaexecutive/Cyber-Sentinels-V2/pull/144",
-        "headSha": "fa7e99ddb10af1b9ad29db0dc8f69adafe9f5efc",
-        "headBranch": "release/execution19-qualified-candidate",
-        "state": "open",
-        "draft": true,
-        "merged": false
-      },
-      {
-        "number": 145,
-        "url": "https://github.com/emeaexecutive/Cyber-Sentinels-V2/pull/145",
-        "headSha": "54a3cbb48f7726a951b7602234e54af508fd4a1a",
-        "headBranch": "feature/replicant-forensic-verification",
-        "state": "open",
-        "draft": true,
-        "merged": false
+      "responsibleWorkstream": "B/E",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [
+        "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+        "RESEARCH-AND-ROADMAP.md"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Independent technical review of release candidate; founder validation separately",
+      "remainingBlocker": "Review December9 security-release details for actual Node22/24 deployment applicability, prepare compatible patch and qualification under existing authority; no practical exploit asserted before details.",
+      "nextConcreteAction": "Review December9 security-release details for actual Node22/24 deployment applicability, prepare compatible patch and qualification under existing authority; no practical exploit asserted before details.",
+      "historicalRecord": {
+        "requirementId": "P1-NODE-SECURITY-RELEASE",
+        "priority": "P1",
+        "status": "AUTHORITATIVE_ADVISORY_WATCH",
+        "evidence": [
+          "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "RESEARCH-AND-ROADMAP.md"
+        ],
+        "remaining": "Review December9 security-release details for actual Node22/24 deployment applicability, prepare compatible patch and qualification under existing authority; no practical exploit asserted before details."
       }
-    ],
-    "coreReviewSubmissions": 18,
-    "approvedHumanReviews": 0,
-    "mutationsPerformed": false
-  },
-  "implementationSha": "682a980832617c5526c4676e16f9ed26771b0db9",
-  "finalResults": "results.json",
-  "sourceMatchesCommittedApplicationAndTests": true,
-  "localMilestoneComplete": true,
-  "masterExecutionComplete": false,
-  "publicationReceipts": {
-    "integration": {
-      "pr": 151,
-      "sha": "450fec02ea6123b1a86c28c8cf6be9793a1e535c",
-      "remoteWorkflowsPassed": 6
     },
-    "presentation": {
-      "pr": 152,
-      "status": "RC3_DESTINATION_ASSERTION_UPDATED_32_FOCUSED_TESTS_PASS_REMOTE_PENDING"
+    {
+      "requirementId": "P0-AUTH-SESSION",
+      "productCapability": "Approved customer normal authentication",
+      "implementationLocation": [],
+      "responsibleWorkstream": "A",
+      "exactCommit": "40e0b4fce2723e847f2f375a9949f7ebc86a78ff",
+      "status": "VERIFIED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "VERIFIED",
+      "testEvidence": [
+        "docs/qualification/execution26-resume-20261214/founder-operational-receipts-20261217.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": null,
+      "nextConcreteAction": "Preserve authenticated session; logout/relogin only after hosted acceptance."
+    },
+    {
+      "requirementId": "P0-WORKSPACE-DASHBOARD",
+      "productCapability": "Workspace and Dashboard owner access",
+      "implementationLocation": [],
+      "responsibleWorkstream": "A",
+      "exactCommit": "40e0b4fce2723e847f2f375a9949f7ebc86a78ff",
+      "status": "VERIFIED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "VERIFIED",
+      "testEvidence": [
+        "docs/qualification/execution26-resume-20261214/founder-operational-receipts-20261217.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": null,
+      "nextConcreteAction": "Corroborate reserved tenant using read-only metadata."
+    },
+    {
+      "requirementId": "P0-API-CLIENT-LIST",
+      "productCapability": "Tenant API clients and credential issuance",
+      "implementationLocation": [],
+      "responsibleWorkstream": "A",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Client listing passes. Supported Test credential issuance pending.",
+      "nextConcreteAction": "Create exactly one Test client using approved customer UI; use masked local entry for acceptance runner."
+    },
+    {
+      "requirementId": "P0-QUALIFICATION-LIFECYCLE",
+      "productCapability": "Bounded Acceptance authority expiry",
+      "implementationLocation": [],
+      "responsibleWorkstream": "D",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Retain same identity/scope; document lifecycle. Binding expires 17 December 16:36 UTC; no renewal without explicit authorization.",
+      "nextConcreteAction": "Retain same identity/scope; document lifecycle. Binding expires 17 December 16:36 UTC; no renewal without explicit authorization."
+    },
+    {
+      "requirementId": "P0-PROVENANCE",
+      "productCapability": "Production immutable source provenance",
+      "implementationLocation": [],
+      "responsibleWorkstream": "D",
+      "exactCommit": "4cd1492a11cf77062dab8e642112eea71dc131d5",
+      "status": "VERIFIED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "VERIFIED",
+      "testEvidence": [
+        "docs/qualification/execution26-resume-20261214/founder-operational-receipts-20261217.json"
+      ],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": null,
+      "nextConcreteAction": "Preserve 3575-file evidence; Production unchanged."
+    },
+    {
+      "requirementId": "P0-TIMEOUT-EVIDENCE",
+      "productCapability": "Canonical timeout and REPLICANT uncertainty",
+      "implementationLocation": [],
+      "responsibleWorkstream": "D",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Preserve PR154 and original errors; qualify exact consolidated candidate.",
+      "nextConcreteAction": "Preserve PR154 and original errors; qualify exact consolidated candidate."
+    },
+    {
+      "requirementId": "P0-FOUNDER-VALIDATION",
+      "productCapability": "30-case manual founder validation",
+      "implementationLocation": [],
+      "responsibleWorkstream": "D",
+      "exactCommit": null,
+      "status": "PARTIAL",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "PARTIAL",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Continue manual review in retained evidence-backed interface; no automatic decisions.",
+      "nextConcreteAction": "Continue manual review in retained evidence-backed interface; no automatic decisions."
+    },
+    {
+      "requirementId": "P0-RESTORE-CONTAINMENT",
+      "productCapability": "Isolated Recovery Rehearsal",
+      "implementationLocation": [],
+      "responsibleWorkstream": "C",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Verify jobs, outbound integrations, provider credentials and baseline preservation before restore.",
+      "nextConcreteAction": "Verify jobs, outbound integrations, provider credentials and baseline preservation before restore."
+    },
+    {
+      "requirementId": "P0-FINAL-AUTHORIZATION",
+      "productCapability": "Founder Production release authorization",
+      "implementationLocation": [],
+      "responsibleWorkstream": "A",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Present exact candidate after mandatory gates; request final authorization.",
+      "nextConcreteAction": "Present exact candidate after mandatory gates; request final authorization."
+    },
+    {
+      "requirementId": "P0-LOGOUT-RELOGIN",
+      "productCapability": "Final customer session lifecycle",
+      "implementationLocation": [],
+      "responsibleWorkstream": "D",
+      "exactCommit": null,
+      "status": "BLOCKED",
+      "localStatus": "PARTIAL",
+      "publishedStatus": "PARTIAL",
+      "hostedStatus": "BLOCKED",
+      "testEvidence": [],
+      "securityEvidence": [],
+      "humanReviewRequirement": "Founder supplied evidence distinguished from independent review",
+      "remainingBlocker": "Perform supported normal logout and subsequent login only after hosted API and SDK journey.",
+      "nextConcreteAction": "Perform supported normal logout and subsequent login only after hosted API and SDK journey."
     }
-  },
-  "latestMilestone": "Normal hosted registration, email delivery and confirmation passed 2026-12-08; owner approval remains PENDING."
+  ],
+  "pullRequests": [
+    {
+      "baseRefName": "codex/execution26-customer-cookie-scope",
+      "headRefName": "codex/execution26-hosted-readiness",
+      "headRefOid": "b16844e3c154b386018b6d14fe7649d01113cfbe",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 157,
+      "reviewDecision": "",
+      "title": "Execution 26: repair hosted readiness projection for the restricted database client",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "6_OF_6_SUCCESS_AT_b16844e3c154b386018b6d14fe7649d01113cfbe",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "codex/execution26-recovery-state-resolution",
+      "headRefName": "codex/execution26-customer-cookie-scope",
+      "headRefOid": "40e0b4fce2723e847f2f375a9949f7ebc86a78ff",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 156,
+      "reviewDecision": "",
+      "title": "Execution 26: complete logout across authentication cookie scopes",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "docs/aegis-pqc-codex-20261215",
+      "headRefOid": "942d69d3a2000cd8ccc11dfdc75f748ff0da85be",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 155,
+      "reviewDecision": "",
+      "title": "AEGIS \u2014 post-quantum assurance execution Codex",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "codex/execution26-admin-repair",
+      "headRefName": "codex/execution26-recovery-state-resolution",
+      "headRefOid": "6e771c28502ef9895099cabfc2cbf36b9878e8f4",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 154,
+      "reviewDecision": "",
+      "title": "Execution 26: preserve recovery logout and canonical timeout evidence",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "release/execution19-qualified-candidate",
+      "headRefName": "codex/execution26-admin-repair",
+      "headRefOid": "4a41bb66cfbd523afb59f287d94fd3018f75a830",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 153,
+      "reviewDecision": "",
+      "title": "Execution 26: repair restricted Acceptance administrator approval workflow",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "codex/execution26-crypto-assurance",
+      "headRefName": "codex/execution26-cipher-presentation",
+      "headRefOid": "ac4b0e767244372945636548f31e7651cc4492e0",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 152,
+      "reviewDecision": "",
+      "title": "Execution 26: approved CIPHER brand, bilingual role and reviewed discovery",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "release/execution19-qualified-candidate",
+      "headRefName": "codex/execution26-crypto-assurance",
+      "headRefOid": "450fec02ea6123b1a86c28c8cf6be9793a1e535c",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 151,
+      "reviewDecision": "",
+      "title": "Execution 26: integrated assurance qualification \u2014 integration only",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "dependabot/npm_and_yarn/supabase-tooling-94b8187bd2",
+      "headRefOid": "1e97e1f834b4b3fc9750b651f80f50dc5f285380",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 150,
+      "reviewDecision": "",
+      "title": "chore(deps-dev): bump supabase from 2.119.0 to 2.122.1 in the supabase-tooling group",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "dependabot/npm_and_yarn/css-toolchain-4141fc668b",
+      "headRefOid": "00020edbac8a23759d2e69a5f722ce7d82c6cb7b",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 149,
+      "reviewDecision": "",
+      "title": "chore(deps-dev): bump the css-toolchain group with 2 updates",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "dependabot/npm_and_yarn/next-ecosystem-cd9909f0dc",
+      "headRefOid": "868e59ca1fcd47e9b96432fa2d1d977261c262d8",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 148,
+      "reviewDecision": "",
+      "title": "chore(deps): bump the next-ecosystem group with 2 updates",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "dependabot/npm_and_yarn/react-ecosystem-660637b7c4",
+      "headRefOid": "4784f724390c246135d6ccda182b74ec06dc9c83",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 147,
+      "reviewDecision": "",
+      "title": "chore(deps): bump the react-ecosystem group with 4 updates",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "dependabot/github_actions/github/codeql-action/init-3.39.5",
+      "headRefOid": "757c1721eec34fc1e44bed0489feb11b1901d4fd",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 146,
+      "reviewDecision": "",
+      "title": "chore(deps): bump github/codeql-action/init from 3.38.0 to 3.39.5",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "release/execution19-qualified-candidate",
+      "headRefName": "feature/replicant-forensic-verification",
+      "headRefOid": "54a3cbb48f7726a951b7602234e54af508fd4a1a",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 145,
+      "reviewDecision": "",
+      "title": "Add read-only REPLICANT historical decision investigation",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "release/execution19-qualified-candidate",
+      "headRefOid": "fa7e99ddb10af1b9ad29db0dc8f69adafe9f5efc",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 144,
+      "reviewDecision": "",
+      "title": "Release: Cyber Sentinels consolidated candidate",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "codex/execution03-website-20261112",
+      "headRefName": "codex/integrated-website-20261112",
+      "headRefOid": "9b58683a63ce71b7f6d48936dfd71f90f52b15c3",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 143,
+      "reviewDecision": "",
+      "title": "docs: clarify current bilingual website status",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "codex/shared-loop-budget-20261112",
+      "headRefName": "codex/execution03-enforcement-20261112",
+      "headRefOid": "c6f84ebefd901725440f602288016c741d004b2c",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 142,
+      "reviewDecision": "",
+      "title": "Execution 03: integrated shared-quota enforcement and bounded SOC inference",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "website/watchtowers-ribagorza-20261109",
+      "headRefName": "codex/execution03-website-20261112",
+      "headRefOid": "f0b0f3258124212b5f0bda96ecdccef4fb0dd803",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 141,
+      "reviewDecision": "",
+      "title": "feat(website): add bilingual River Crossing loop-limit simulation",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "codex/soc-replay-schema-20261112",
+      "headRefName": "codex/governed-soc-runtime-20261112",
+      "headRefOid": "f355f8f729104e0c04440ba3ed6cd35002aaef70",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 139,
+      "reviewDecision": "",
+      "title": "feat(soc): connect signed detection to governed synthetic response",
+      "classification": "SUPERSEDED_RUNTIME_CONTENT_ALREADY_PRESENT_SCANNER_DIFFERENCES_HELD",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "pr-semantic-inventory-20261217.json: only scanner disposition documentation and fixture-ignore content differ. No scanner-control transfer."
+    },
+    {
+      "baseRefName": "website/spanish-public-completion-20261108",
+      "headRefName": "website/watchtowers-ribagorza-20261109",
+      "headRefOid": "582acc889afbe59991ea307bc5e4a2b986b11c0e",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 136,
+      "reviewDecision": "",
+      "title": "feat(website): add bilingual Ribagorza watchtower simulations",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "feat/tenente-swarm-authority-control",
+      "headRefName": "feat/watchtower-controlled-demos-20261109",
+      "headRefOid": "202117ae82a48a7f8d536c29d5d700e8fbf11c70",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 135,
+      "reviewDecision": "",
+      "title": "feat(tenente): authenticate watchtower warnings without granting authority",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "migration/approval-consumption-20261108",
+      "headRefName": "test/watchtower-river-boundary-20261109",
+      "headRefOid": "25f82561435be959e4b14b61873fb454cc1aa51a",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 134,
+      "reviewDecision": "",
+      "title": "test(tenente): prove River Crossing at a controlled destination",
+      "classification": "SUPERSEDED_BY_CURRENT_NATIVE_DISPATCH_V3_PENDING_REVIEW",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "Runtime files replaced by current v3 controls; old branch evidence remains at exact recorded Git head. Current integrated PostgreSQL suite and 33 agent-evaluation tests cover commit ordering and revocation. No blind branch merge."
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "website/spanish-public-completion-20261108",
+      "headRefOid": "13a3485bb8a6ec8af720ec579bcf6b357003dec6",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 133,
+      "reviewDecision": "",
+      "title": "website: complete English-Spanish public pages and qualification gates",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "fix/approval-single-use-20261106",
+      "headRefName": "migration/approval-consumption-20261108",
+      "headRefOid": "ad4a0e907a48bdb687351672355cddc5e74e2c00",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 132,
+      "reviewDecision": "",
+      "title": "security: add atomic single-use approval consumption",
+      "classification": "SUPERSEDED_BY_CURRENT_NATIVE_DISPATCH_V3_PENDING_REVIEW",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "Runtime files replaced by current v3 controls; old branch evidence remains at exact recorded Git head. Current integrated PostgreSQL suite and 33 agent-evaluation tests cover commit ordering and revocation. No blind branch merge."
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "fix/approval-single-use-20261106",
+      "headRefOid": "44b3c04f7f8431524c8a8d93d2f74751d957c2a4",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 131,
+      "reviewDecision": "",
+      "title": "fix: require durable single-use approval dispatch claims",
+      "classification": "SUPERSEDED_BY_CURRENT_NATIVE_DISPATCH_V3_PENDING_REVIEW",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "Runtime files replaced by current v3 controls; old branch evidence remains at exact recorded Git head. Current integrated PostgreSQL suite and 33 agent-evaluation tests cover commit ordering and revocation. No blind branch merge."
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/tenente-workload-identity-pr-a",
+      "headRefOid": "e155cd35cf8f12fae94186c1fb3e7c55c86a2be8",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 130,
+      "reviewDecision": "",
+      "title": "feat(auth): tenant-bound OIDC workload API",
+      "classification": "STACKED_OIDC_REPAIRS_SUPERSEDED_BY_LATER_OWNER_REVALIDATION_PENDING_REVIEW",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "No missing files; current external-agent regression suite passes 150 tests, including current API/SDK parity boundaries. Independent semantic review remains required."
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "release/website-only-20261103",
+      "headRefOid": "6a0c1813abcfadb9dd8d2af2b29baa569f33b8af",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 129,
+      "reviewDecision": "",
+      "title": "Release approved website changes for 3 November 2026",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "swarm/qualification-hardening",
+      "headRefName": "audit/authority-closure-review",
+      "headRefOid": "ab88dbfc848ee09f1ef08d28fd3f1d871981165f",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 128,
+      "reviewDecision": "",
+      "title": "Prevent high-consequence approval reuse and revalidate before tool dispatch",
+      "classification": "SUPERSEDED_SWARM_IMPLEMENTATION_PENDING_FINAL_SEMANTIC_REVIEW",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "Preserved runtime with later bounded execution changes; historical demo artifacts remain recoverable at exact PR head. No evidence deletion or rerun claimed."
+    },
+    {
+      "baseRefName": "feat/tenente-swarm-authority-control",
+      "headRefName": "swarm/qualification-hardening",
+      "headRefOid": "43af4fcf96481039fcb920ce7871b3bf39842e2b",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 123,
+      "reviewDecision": "",
+      "title": "test(swarm): delegation property tests, enterprise-context interface and maturity matrix",
+      "classification": "SUPERSEDED_SWARM_IMPLEMENTATION_PENDING_FINAL_SEMANTIC_REVIEW",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established",
+      "semanticEvidence": "Preserved runtime with later bounded execution changes; historical demo artifacts remain recoverable at exact PR head. No evidence deletion or rerun claimed."
+    },
+    {
+      "baseRefName": "feat/authority-of-record-tenente",
+      "headRefName": "feat/tenente-swarm-authority-control",
+      "headRefOid": "f144fd079043c72c981a3a29e029cad39e89a3cc",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 118,
+      "reviewDecision": "",
+      "title": "TENENTE swarm: authority enforcement and authenticated runtime cancellation",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/authority-of-record-tenente",
+      "headRefOid": "1138150889ec1237a848073f352881d93b72484b",
+      "isDraft": true,
+      "mergeable": "MERGEABLE",
+      "number": 116,
+      "reviewDecision": "",
+      "title": "Harden recovery and governance; rehearse Production migrations",
+      "classification": "STACKED_REQUIRED_DEPENDENCY_IN_LOCAL_CANDIDATE",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "dependabot/npm_and_yarn/stripe-22.6.2",
+      "headRefOid": "3ddf30f61a981ae5c8c12e88e55a4dd9d9db3267",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "number": 100,
+      "reviewDecision": "",
+      "title": "chore(deps): bump stripe from 22.4.0 to 22.6.2",
+      "classification": "POST_RELEASE_ENHANCEMENT",
+      "mergedIntoMain": false,
+      "checks": "Exact-head refresh required; historical checks are not a waiver",
+      "reviewStatus": "No independent approval established"
+    }
+  ]
 }
