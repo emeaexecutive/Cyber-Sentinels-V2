@@ -40,6 +40,8 @@ before(async()=>{
  alter table public.operational_entity_owner_bindings add column owner_binding_id uuid default gen_random_uuid(),add column organization_id text,add column state text,add column approved_by uuid,add column approval_reference text,add column effective_from timestamptz,add column supersedes_owner_binding_id uuid;
  alter table public.operational_entity_native_credentials add column signing_key_id text,add column algorithm text,add column public_jwk jsonb,add column credential_fingerprint text,add column valid_from timestamptz,add column expires_at timestamptz,add column authorized_by uuid,add column authorization_reference text;
  alter table public.operational_entity_native_replay_events add column event_id uuid,add column event_type text,add column actor_reference text,add column attribution text,add column evidence_references jsonb,add column reason_codes jsonb,add column payload jsonb,add column occurred_at timestamptz,add column event_digest text;
+ alter table public.native_entity_identity_evidence add column credential_fingerprint text;
+ alter table public.trust_memory_index add column domain_key text,add column memory_type text,add column source_id text,add column occurred_at timestamptz,add column summary jsonb;
  alter table public.trust_architecture_audit_log add column action text,add column actor_reference text,add column target_type text,add column target_id text,add column correlation_id uuid,add column metadata jsonb;`);
 
  await db.query('alter table public.operational_entity_manifests add column manifest_id uuid; alter table public.operational_entity_native_credentials add column credential_id uuid,add column rotated_from_credential_id uuid,add column state text,add column updated_at timestamptz');
@@ -98,7 +100,7 @@ mock.module(new URL('../src/lib/consent/repository.ts',import.meta.url).href,{na
 })}});
 mock.module(new URL('../lib/supabase/service-role.ts',import.meta.url).href,{namedExports:{createServiceRoleClient:()=>sourceClient}});
 mock.module(new URL('../src/lib/continuous-trust/signal-service.ts',import.meta.url).href,{namedExports:{ingestContinuousTrustSignal:async()=>{throw Error('NOT_EXERCISED_IN_CREDENTIAL_REGISTRATION');}}});
-const {registerNativeCredential}=await import('../lib/operational-entities/native-verification-server.ts');
+const {registerNativeCredential,revokeNativeCredential}=await import('../lib/operational-entities/native-verification-server.ts');
 const {persistConsentChoice}=await import('../src/lib/consent/service.ts');
 const consentSubject='user:'+createHash('sha256').update('consent-user-v1:'+owner).digest('hex');
 const consentContext={enterpriseId:tenant,userId:owner,anonymousToken:randomUUID(),anonymousIdHash:'a'.repeat(64),subjectKey:consentSubject,relatedSubjectKeys:[consentSubject],regionProfile:'GLOBAL_DEFAULT',coarseCountry:null,language:'en',userAgentHash:null};
@@ -391,11 +393,14 @@ test('real credential handler reproduces partial commitment and validates bounde
   assert.equal((await db.query('select count(*) from public.operational_entity_native_credentials where operational_entity_id=$1',[target])).rows[0].count,'1');
   assert.equal((await db.query('select count(*) from public.operational_entity_owner_bindings where operational_entity_id=$1',[target])).rows[0].count,'0');
   await assert.rejects(registerNativeCredential(context,target,raw),error=>error.code==='CREDENTIAL_ROTATION_REQUIRED');
-  // Local fixture cleanup only. Hosted partial state is preserved.
-  await db.query('delete from public.operational_entity_native_credentials where operational_entity_id=$1',[target]);await replace(definition);
+  // Exercise the supported application reconciliation, without deleting evidence or creating another agent.
+  const orphan=(await db.query('select credential_id from public.operational_entity_native_credentials where operational_entity_id=$1',[target])).rows[0];
+  const revoked=await revokeNativeCredential({...context,user:{id:owner}},target,orphan.credential_id,'Synthetic qualification partial registration; process signing key unavailable');assert.equal(revoked.status,'REVOKED');
+  assert.equal((await db.query('select state from public.operational_entity_native_credentials where credential_id=$1',[orphan.credential_id])).rows[0].state,'REVOKED');
+  await replace(definition);
   const created=await registerNativeCredential(context,target,raw);assert.equal(created.state,'ACTIVE');
   assert.deepEqual((await db.query('select accountable_owner_id,approved_by from public.operational_entity_owner_bindings where operational_entity_id=$1',[target])).rows,[{accountable_owner_id:owner,approved_by:clientId}]);
-  assert.equal((await db.query('select count(*) from public.operational_entity_native_replay_events where operational_entity_id=$1',[target])).rows[0].count,'2');
+  assert.equal((await db.query('select count(*) from public.operational_entity_native_replay_events where operational_entity_id=$1',[target])).rows[0].count,'3');
   const input={enterprise_id:tenant,operational_entity_id:target,accountable_owner_id:owner,organization_id:'tenant:'+tenant,approved_by:clientId},check=async row=>await sourceClient.from('operational_entity_owner_bindings').insert(row);
   for(const fields of [{accountable_owner_id:randomUUID()},{organization_id:'tenant:foreign'},{approved_by:foreignClient},{operational_entity_id:foreignEntity}])await assert.rejects(check({...input,...fields}),/SCOPED_ROW_/);
   for(const update of ["scopes=array['trust:read']","expires_at=now()-interval '1 second'","key_prefix='cs_live_fixture'","key_prefix='csXtestYfixture'","status='revoked'","revoked_at=now()"]){
