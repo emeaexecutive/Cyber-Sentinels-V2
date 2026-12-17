@@ -7,15 +7,26 @@ const runtimeNames=new Set(['PATH','PATHEXT','SYSTEMROOT','WINDIR','COMSPEC','TE
 export function customerExecutionEnvironment(input){const result={};for(const [name,value]of Object.entries(input)){if(runtimeNames.has(name.toUpperCase())||name==='ACCEPTANCE_TEST_API_KEY'||name==='VERCEL_OIDC_TOKEN')result[name]=value;}return result;}
 export function applyCustomerExecutionEnvironment(input=process.env){const retained=customerExecutionEnvironment(input);for(const name of Object.keys(input))if(!Object.hasOwn(retained,name))delete input[name];return Object.keys(retained).filter(n=>n==='ACCEPTANCE_TEST_API_KEY'||n==='VERCEL_OIDC_TOKEN');}
 
-export async function executeRecordedRequest(input,init,receipts,fetchImpl){
+const diagnosticRoutes=[["POST","/api/v1/incidents","openIncident"],["GET","/api/v1/incidents/{incidentId}","getIncident"],["POST","/api/v1/incidents/{incidentId}/chronology","appendIncidentChronology"],["GET","/api/v1/incidents/{incidentId}/replay","replayIncident"],["POST","/api/v1/incidents/{incidentId}/exports","exportIncident"],["POST","/api/v1/agents","registerAgent"],["GET","/api/v1/agents/{agentId}","getAgent"],["GET","/api/v1/agents/{agentId}/workload-bindings","listWorkloadBindings"],["POST","/api/v1/agents/{agentId}/workload-bindings","registerWorkloadBinding"],["POST","/api/v1/agents/{agentId}/workload-bindings/{bindingId}/revoke","revokeWorkloadBinding"],["POST","/api/v1/agents/{agentId}/credentials","registerAgentCredential"],["POST","/api/v1/agents/{agentId}/manifest","registerAgentManifest"],["POST","/api/v1/agents/{agentId}/challenge","issueAgentChallenge"],["POST","/api/v1/agents/{agentId}/heartbeat","submitAgentHeartbeat"],["POST","/api/v1/agents/{agentId}/proof","submitAgentProof"],["GET","/api/v1/agents/{agentId}/authority","getAgentAuthority"],["GET","/api/v1/agents/{agentId}/authorities","listAgentAuthorities"],["POST","/api/v1/agents/{agentId}/authorities","grantAgentAuthority"],["GET","/api/v1/agents/{agentId}/authorities/{authorityId}","getAgentAuthorityVersion"],["POST","/api/v1/agents/{agentId}/authorities/{authorityId}/revoke","revokeAgentAuthority"],["GET","/api/v1/agents/{agentId}/trust-state","getAgentTrustState"],["POST","/api/v1/trust/decisions","requestTrustDecision"],["POST","/api/v1/tools/opengraph/site","requestOpenGraphSiteMetadata"],["POST","/api/v1/workloads/{agentId}/decisions","requestWorkloadDecision"],["GET","/api/v1/reviews/{reviewReference}","getReview"],["POST","/api/v1/reviews/{reviewReference}/resolve","resolveReview"],["POST","/api/v1/evidence","submitAgentAssertedEvidence"],["GET","/api/v1/trust/transactions/{transactionId}","getTrustTransaction"],["GET","/api/v1/trust/transactions/{transactionId}/replay","getTrustTransactionReplay"],["GET","/api/v1/trust/transactions/{transactionId}/receipt","getTrustTransactionReceipt"],["POST","/api/v1/trust/transactions/{transactionId}/outcomes","submitTrustTransactionOutcome"]];
+export function requestStage(method,path){
+ if(path==='/api/ready')return 'readiness';
+ if(path==='/api/v1/agents'&&method==='POST')return 'agent_registration';
+ if(/\/credentials(?:\/[^/]+\/revoke)?$/.test(path))return path.endsWith('/revoke')?'credential_revocation':'credential_registration';
+ if(path.endsWith('/manifest'))return 'manifest_registration';
+ if(path.endsWith('/challenge'))return 'challenge_issuance';
+ if(path.endsWith('/proof'))return 'identity_verification';
+ const actual=path.split('/');const route=diagnosticRoutes.find(([verb,template])=>verb===method&&template.split('/').length===actual.length&&template.split('/').every((part,i)=>part.startsWith('{')||part===actual[i]));return route?.[2]??'api_operation';
+}
+export function journeyFailureDiagnostic(rows){const row=rows.at(-1);return row?{stage:row.stage??requestStage(row.method,row.path),method:row.method,path:row.path,httpStatus:row.status,applicationCode:row.responseSummary?.error_code??null,requestId:row.requestId,partialCommitPossible:row.method!=='GET',reconciliationRequired:rows.some(r=>r.method!=='GET')}:null;}
+export async function executeRecordedRequest(input,init,receipts,fetchImpl,onDiagnostic=()=>{}){
  const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);
  const row={method:init.method??'GET',path:url.pathname,status:null,requestId:null,requestDigest:crypto.createHash('sha256').update(typeof init.body==='string'?init.body:'').digest('hex'),responseDigest:null,responseSummary:{}};
- const started=Date.now();receipts.push(row);
+ row.stage=requestStage(row.method,row.path);const started=Date.now();receipts.push(row);onDiagnostic({phase:"STARTED",stage:row.stage,method:row.method,path:row.path});
  try{
   const response=await fetchImpl(input,init);row.status=response.status;row.requestId=response.headers.get('x-request-id')??response.headers.get('x-vercel-id');
   try{const parsed=await boundedResponseJson(response.clone());row.responseDigest=parsed.digest;row.responseSummary=summarizePublicResponse(parsed.value);}
   catch{row.error='RESPONSE_DECODING_REJECTED';void response.body?.cancel().catch(()=>{});throw Error('RESPONSE_DECODING_REJECTED');}
   return response;
  }catch(error){row.error??='REQUEST_FAILED_OR_TIMED_OUT';throw error;}
- finally{row.elapsedMs=Date.now()-started;}
+ finally{row.elapsedMs=Date.now()-started;onDiagnostic({phase:row.error||row.status>=400?"FAILED":"COMPLETED",...journeyFailureDiagnostic([row]),elapsedMs:row.elapsedMs,transportCode:row.error??null});}
 }

@@ -36,6 +36,12 @@ before(async()=>{
   if(!['consent_receipts','trust_event_chain_heads'].includes(name))await db.query(`create table public.${name}(${[...cols].map(([column,type])=>`${column} ${type}`).join(',')})`);
  }
  await db.query('alter table public.api_keys add column expires_at timestamptz,add column scopes text[],add column key_prefix text');
+ await db.query(`alter table public.operational_entities add column organization_reference text;
+ alter table public.operational_entity_owner_bindings add column owner_binding_id uuid default gen_random_uuid(),add column organization_id text,add column state text,add column approved_by uuid,add column approval_reference text,add column effective_from timestamptz,add column supersedes_owner_binding_id uuid;
+ alter table public.operational_entity_native_credentials add column signing_key_id text,add column algorithm text,add column public_jwk jsonb,add column credential_fingerprint text,add column valid_from timestamptz,add column expires_at timestamptz,add column authorized_by uuid,add column authorization_reference text;
+ alter table public.operational_entity_native_replay_events add column event_id uuid,add column event_type text,add column actor_reference text,add column attribution text,add column evidence_references jsonb,add column reason_codes jsonb,add column payload jsonb,add column occurred_at timestamptz,add column event_digest text;
+ alter table public.trust_architecture_audit_log add column action text,add column actor_reference text,add column target_type text,add column target_id text,add column correlation_id uuid,add column metadata jsonb;`);
+
  await db.query('alter table public.operational_entity_manifests add column manifest_id uuid; alter table public.operational_entity_native_credentials add column credential_id uuid,add column rotated_from_credential_id uuid,add column state text,add column updated_at timestamptz');
  await db.query('alter table public.operational_entity_native_challenges add column manifest_id uuid,add column credential_id uuid,add column consumed_at timestamptz');
  await db.query('alter table public.evidence_graph_nodes add column node_id uuid; alter table public.evidence_objects add column evidence_id uuid; alter table public.native_entity_identity_evidence add column revocation_reason text');
@@ -90,6 +96,9 @@ mock.module(new URL('../src/lib/consent/repository.ts',import.meta.url).href,{na
  async chainHead(enterpriseId){const result=await sourceClient.from('trust_event_chain_heads').select('last_sequence,last_event_hash').eq('enterprise_id',enterpriseId).eq('partition_key','default').maybeSingle();return {sequence:Number(result.data?.last_sequence??0),eventHash:result.data?.last_event_hash??null};},
  async persist(input){lastConsentArgs={p_receipt:input.receipt,p_subject_key:input.subjectKey,p_idempotency_key:input.idempotencyKey,p_request_hash:input.requestHash,p_trust_events:input.trustEvents,p_correlation_id:input.correlationId};const result=await sourceClient.rpc('persist_consent_change_v1',lastConsentArgs);return normalizeConsentPersistResult(result.data);}
 })}});
+mock.module(new URL('../lib/supabase/service-role.ts',import.meta.url).href,{namedExports:{createServiceRoleClient:()=>sourceClient}});
+mock.module(new URL('../src/lib/continuous-trust/signal-service.ts',import.meta.url).href,{namedExports:{ingestContinuousTrustSignal:async()=>{throw Error('NOT_EXERCISED_IN_CREDENTIAL_REGISTRATION');}}});
+const {registerNativeCredential}=await import('../lib/operational-entities/native-verification-server.ts');
 const {persistConsentChoice}=await import('../src/lib/consent/service.ts');
 const consentSubject='user:'+createHash('sha256').update('consent-user-v1:'+owner).digest('hex');
 const consentContext={enterpriseId:tenant,userId:owner,anonymousToken:randomUUID(),anonymousIdHash:'a'.repeat(64),subjectKey:consentSubject,relatedSubjectKeys:[consentSubject],regionProfile:'GLOBAL_DEFAULT',coarseCountry:null,language:'en',userAgentHash:null};
@@ -364,4 +373,33 @@ test('dashboard NOT IS NULL preserves exact counts and cross-tenant isolation',a
  await system.query('begin');try{await system.query(readFileSync('security/qualification/dashboard-not-null.sql','utf8'));await system.query('commit');}catch(error){await system.query('rollback');throw error;}
  const result=await query();assert.equal(result.error,null);assert.equal(result.data,null);assert.equal(result.count,2,'counts include empty text but exclude NULL and foreign tenant');
  await assert.rejects(invoke({relation:'canonical_trust_transactions',action:'select',columns:'transaction_id',filters:[{op:'not_is',column:'trust_memory_reference',value:'null'}]}),/SCOPED_NOT_DENIED/);
+});
+
+
+test('real credential handler reproduces partial commitment and validates bounded client owner attribution',async()=>{
+ const {webcrypto}=await import('node:crypto');const context={enterpriseId:tenant,user:{id:clientId},role:'owner'},target='agent:credential-integration';
+ await db.query('insert into public.operational_entities(enterprise_id,entity_id,accountable_owner_id,organization_reference) values($1,$2,$3,$4)',[tenant,target,owner,'tenant:'+tenant]);
+ await db.query("update public.api_keys set scopes=array['agents:write'],key_prefix='cs_test_fixture' where client_id=$1",[clientId]);
+ const start=bundle.indexOf('create function qualification31.assert_row_scope('),end=bundle.indexOf('\nend $$;',start)+9,definition=bundle.slice(start,end).replace('create function','create or replace function');
+ const oldPredicate="  if v->>'accountable_owner_id' is distinct from b.owner_id::text or v->>'approved_by' is not null and v->>'approved_by' is distinct from b.owner_id::text then raise exception 'SCOPED_ROW_OWNER_BINDING_DENIED' using errcode='42501'; end if;";
+ const a=definition.indexOf("  if v->>'accountable_owner_id'"),z=definition.indexOf("  if v->>'supersedes_owner_binding_id'",a);
+ const replace=async sql=>{await system.query(sql);};
+ const pair=await webcrypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']),jwk=await webcrypto.subtle.exportKey('jwk',pair.publicKey),raw={signingKeyId:'integration-key',authorizationReference:'synthetic-integration',publicJwk:{...jwk,alg:'EdDSA',use:'sig',kid:'integration-key'}};
+ try{
+  await replace(definition.slice(0,a)+oldPredicate+'\n'+definition.slice(z));
+  await assert.rejects(registerNativeCredential(context,target,raw),/SCOPED_ROW_OWNER_BINDING_DENIED|Accountable owner binding/);
+  assert.equal((await db.query('select count(*) from public.operational_entity_native_credentials where operational_entity_id=$1',[target])).rows[0].count,'1');
+  assert.equal((await db.query('select count(*) from public.operational_entity_owner_bindings where operational_entity_id=$1',[target])).rows[0].count,'0');
+  await assert.rejects(registerNativeCredential(context,target,raw),error=>error.code==='CREDENTIAL_ROTATION_REQUIRED');
+  // Local fixture cleanup only. Hosted partial state is preserved.
+  await db.query('delete from public.operational_entity_native_credentials where operational_entity_id=$1',[target]);await replace(definition);
+  const created=await registerNativeCredential(context,target,raw);assert.equal(created.state,'ACTIVE');
+  assert.deepEqual((await db.query('select accountable_owner_id,approved_by from public.operational_entity_owner_bindings where operational_entity_id=$1',[target])).rows,[{accountable_owner_id:owner,approved_by:clientId}]);
+  assert.equal((await db.query('select count(*) from public.operational_entity_native_replay_events where operational_entity_id=$1',[target])).rows[0].count,'2');
+  const input={enterprise_id:tenant,operational_entity_id:target,accountable_owner_id:owner,organization_id:'tenant:'+tenant,approved_by:clientId},check=async row=>await sourceClient.from('operational_entity_owner_bindings').insert(row);
+  for(const fields of [{accountable_owner_id:randomUUID()},{organization_id:'tenant:foreign'},{approved_by:foreignClient},{operational_entity_id:foreignEntity}])await assert.rejects(check({...input,...fields}),/SCOPED_ROW_/);
+  for(const update of ["scopes=array['trust:read']","expires_at=now()-interval '1 second'","key_prefix='cs_live_fixture'","key_prefix='csXtestYfixture'","status='revoked'","revoked_at=now()"]){
+   await db.query("update public.api_keys set scopes=array['agents:write'],expires_at=null,key_prefix='cs_test_fixture',status='active',revoked_at=null where client_id=$1",[clientId]);await db.query('update public.api_keys set '+update+' where client_id=$1',[clientId]);await assert.rejects(check(input),/SCOPED_ROW_OWNER_BINDING_DENIED/);
+  }
+ }finally{await replace(definition);await db.query("update public.api_keys set scopes=array['agents:write'],expires_at=null,key_prefix='cs_test_fixture',status='active',revoked_at=null where client_id=$1",[clientId]);}
 });

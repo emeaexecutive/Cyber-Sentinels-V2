@@ -99,7 +99,15 @@ begin
    or v->>'credential_id' is null or not exists(select 1 from public.operational_entity_native_credentials cr where cr.enterprise_id=b.tenant_id and cr.operational_entity_id=entity and cr.credential_id::text=v->>'credential_id') then raise exception 'SCOPED_ROW_CHALLENGE_LINK_DENIED' using errcode='42501'; end if;
  end if;
  if n='operational_entity_owner_bindings' then
-  if v->>'accountable_owner_id' is distinct from b.owner_id::text or v->>'approved_by' is not null and v->>'approved_by' is distinct from b.owner_id::text then raise exception 'SCOPED_ROW_OWNER_BINDING_DENIED' using errcode='42501'; end if;
+  if v->>'accountable_owner_id' is distinct from b.owner_id::text
+   or v->>'approved_by' is not null and v->>'approved_by' is distinct from b.owner_id::text and not exists(
+    select 1 from public.api_keys k where k.tenant_id=b.tenant_id and k.created_by=b.owner_id
+     and k.client_id::text=v->>'approved_by' and k.status='active' and k.revoked_at is null
+     and (k.expires_at is null or k.expires_at>clock_timestamp()) and left(k.key_prefix,8)='cs_test_'
+     and 'agents:write'=any(k.scopes)
+   ) then raise exception 'SCOPED_ROW_OWNER_BINDING_DENIED' using errcode='42501'; end if;
+  if not exists(select 1 from public.operational_entities e where e.enterprise_id=b.tenant_id and e.entity_id=entity
+   and e.accountable_owner_id=b.owner_id::text and e.organization_reference=v->>'organization_id') then raise exception 'SCOPED_ROW_OWNER_ORGANIZATION_DENIED' using errcode='42501'; end if;
   if v->>'supersedes_owner_binding_id' is not null and not exists(select 1 from public.operational_entity_owner_bindings prior where prior.enterprise_id=b.tenant_id and prior.operational_entity_id=entity and prior.owner_binding_id::text=v->>'supersedes_owner_binding_id') then raise exception 'SCOPED_ROW_OWNER_HISTORY_DENIED' using errcode='42501'; end if;
  end if;
  if n in ('evidence_objects','trust_memory_index') and (v->>'subject_id' is null or not exists(select 1 from public.operational_entities e where e.enterprise_id=b.tenant_id and e.entity_id=v->>'subject_id' and e.accountable_owner_id=b.owner_id::text)) then raise exception 'SCOPED_ROW_SUBJECT_LINK_DENIED' using errcode='42501'; end if;
