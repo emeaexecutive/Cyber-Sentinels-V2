@@ -43,7 +43,7 @@ export function PrivacyPageContent({ locale: initialLocale = "en" }: { locale?: 
         <p className="mt-8 text-sm text-amber-100">{spanish
           ? "Este resumen informativo no es asesoramiento legal ni sustituye los términos contractuales o los avisos legales aplicables."
           : "This informational summary is not legal advice or a substitute for applicable contractual terms or legal notices."}</p>
-        <Link href={spanish ? "/es/contact" : "/contact"} className="mt-8 inline-block text-cyan-200 underline">
+        <Link href={spanish ? "/es/enterprise-access?intent=intro_call" : "/contact"} className="mt-8 inline-block text-cyan-200 underline">
           {spanish ? "Contactar con Cyber Sentinels" : "Contact Cyber Sentinels"}
         </Link>
       </div>
