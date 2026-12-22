@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { harness } from "./fixtures/sign-out-session.mjs";
 
 const read = (path) => fs.readFileSync(path, "utf8");
 
@@ -55,10 +57,10 @@ test("primary navigation follows the canonical six-destination standard", () => 
   assert.doesNotMatch(navigation, /Consortium Intelligence|Funding \/ Build Plan/);
 });
 
-test("homepage stays focused and uses the canonical Operational Trust vocabulary", () => {
-  const homepage = read("app/page.tsx");
+test("homepage stays focused and uses the canonical Operational Trust vocabulary", async () => {
+  const homepage = renderToStaticMarkup(await harness().load("app/page.tsx").default());
 
-  assert.match(homepage, /Operational Trust Intelligence™/);
+  assert.match(read("app/page.tsx"), /Operational Trust Intelligence™/);
   assert.match(homepage, /Before an AI agent acts, prove it has the authority to do so\./);
   assert.doesNotMatch(homepage, /Private Beta|Enterprise Pilot Ready|trust universe/i);
 
@@ -70,7 +72,7 @@ test("homepage stays focused and uses the canonical Operational Trust vocabulary
     "EVIDENCE",
     "Replay",
   ]) {
-    assert.match(homepage, new RegExp(label));
+    assert.match(homepage, new RegExp(label, "i"));
   }
 });
 

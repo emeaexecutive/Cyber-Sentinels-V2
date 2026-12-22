@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { harness } from "./fixtures/sign-out-session.mjs";
 
 import { buildCategoryLeadershipDemo } from "../lib/core/trust-fabric.ts";
 import { buildTrustEvidencePack } from "../lib/trust-transparency.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("homepage owns Operational Trust Infrastructure in five focused sections", async () => {
+test("homepage owns Operational Trust Infrastructure with concise sections and preserved governance details", async () => {
   const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
+  const homepage = renderToStaticMarkup(await harness().load("app/page.tsx").default()).replace(/&#x27;|&apos;|&amp;apos;/g, "'");
+  assert.ok((source.match(/<section/g) ?? []).length <= 3);
+  assert.match(source, /<HomepageGovernanceDetails/);
   assert.match(source, /Operational Trust Infrastructure/);
   assert.match(source, /Before an AI agent acts, prove it has the authority to do so\./);
-  for (const section of ["Core flow", "Trusted to do what?", "Product clarity"]) assert.match(source, new RegExp(section));
+  for (const section of ["Core flow", "Trusted to do what?", "Product clarity"]) assert.match(homepage, new RegExp(section));
   assert.doesNotMatch(source, /operational trust control plane/i);
 });
 

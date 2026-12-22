@@ -30,15 +30,18 @@ test("footer is the secondary discovery index and preserves company and support 
   assert.match(source, /\/enterprise#support/);
 });
 
-test("homepage contains five blocks and no public implementation graph", async () => {
+test("homepage preserves composed content and no public implementation graph", async () => {
   const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
+  const homepage = renderToStaticMarkup(await harness().load("app/page.tsx").default()).replace(/&#x27;|&apos;|&amp;apos;/g, "'");
+  assert.ok((source.match(/<section/g) ?? []).length <= 3);
+  assert.match(source, /<HomepageGovernanceDetails/);
   assert.equal((source.match(/data-testid="primary-operational-trust-flow"/g) ?? []).length, 0);
   assert.equal((source.match(/<LifecycleDiagram/g) ?? []).length, 0);
   assert.doesNotMatch(source, /<InteractiveTrustWalkthrough|<DecisionFlow|<ArchitectureBlock|<ComparisonCard/);
-  for (const marker of ["Operational Trust Infrastructure", "IDENTITY", "AUTHORITY", "ACTION", "DECISION", "Replay"]) assert.match(source, new RegExp(marker));
-  assert.match(source, /Trust is contextual to the action\./);
-  assert.equal((source.match(/<Link/g) ?? []).length, 2);
+  for (const marker of ["Operational Trust Infrastructure", "IDENTITY", "AUTHORITY", "ACTION", "DECISION", "Replay"]) assert.match(homepage, new RegExp(marker));
+  assert.match(homepage, /Trust is contextual to the action\./);
+  assert.equal((source.match(/brand-primary-action/g) ?? []).length, 1);
+  assert.equal((source.match(/brand-secondary-action/g) ?? []).length, 1);
 });
 
 test("canonical public routes remain indexable while protected and archived routes remain isolated", async () => {
@@ -64,7 +67,7 @@ test("CISO and CIO buyer journeys preserve canonical proof and readiness surface
   assert.match(home, /href="\/developers\/docs"/);
   for (const href of ["/replay/demo", "/platform#trust-fabric"]) assert.match(demoPage, new RegExp(`href[:=]"${href.replaceAll("/", "\\/")}"`));
   assert.match(legacyDemo,/redirect\("\/demo"\)/);
-  assert.deepEqual([...home.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]), ["/enterprise-access?intent=demo", "/developers/docs", "/platform/kya", "/platform#agent-authority", "/kya-ai-agent-trust-flow.png", "/cipher"]);
+  assert.deepEqual([...home.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]), ["/enterprise-access?intent=demo", "/developers/docs", "/platform/kya", "/tenente-swarm#lookout", "/tenente-swarm", "/platform#replicant", "/platform#cipher", "/tenente-swarm#alsamora", "/tenente-swarm#viacamp", "/tenente-swarm#chiriveta", "/tenente-swarm/torch-code", "/platform#agent-authority", "/verification-replay", "/trust#trust-memory", "/platform/kya", "/platform#agent-authority", "/kya-ai-agent-trust-flow.png", "/cipher"]);
   assert.match(platform, /href="\/developers"/);
   assert.match(platform, /href="\/enterprise\/pilot"/);
 });

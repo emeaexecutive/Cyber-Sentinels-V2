@@ -6,6 +6,7 @@ import { publicPageAlternates } from "@/lib/i18n/public-locales";
 import { AgentLinks } from "@/components/agent-links";
 import { KyaHomepageSection } from "@/components/kya-homepage-section";
 import { CipherOverview } from "@/components/cipher-overview";
+import { HomepageGovernanceDetails } from "@/components/homepage-governance-details";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getPublicRequestLocale();
@@ -99,6 +100,10 @@ export default async function Home() {
         <details className="rounded-lg border border-zinc-800">
           <summary className="cursor-pointer p-4 text-cyan-200">{isSpanish ? "Más sobre CIPHER" : "More about CIPHER"}</summary>
           <CipherOverview locale={locale} />
+        </details>
+        <details className="rounded-lg border border-zinc-800">
+          <summary className="cursor-pointer p-4 text-cyan-200">{isSpanish ? "Más sobre autoridad, pruebas y gobernanza" : "More about authority, evidence and governance"}</summary>
+          <HomepageGovernanceDetails locale={locale} />
         </details>
       </div>
     </main>

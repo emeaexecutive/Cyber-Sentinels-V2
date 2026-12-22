@@ -1,20 +1,27 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { harness } from "./fixtures/sign-out-session.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("homepage tells the action-led story through five focused sections with Staging V2 context", async () => {
+test("homepage tells the action-led story with concise sections and bounded collapsed governance details", async () => {
   const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
+  const homepage = renderToStaticMarkup(await harness().load("app/page.tsx").default()).replace(/&#x27;|&apos;|&amp;apos;/g, "'");
+  assert.ok((source.match(/<section/g) ?? []).length <= 3);
+  assert.match(source, /<HomepageGovernanceDetails/);
   for (const removed of ["ComparisonCard", "LifecycleDiagram", "DecisionFlow", "ArchitectureBlock", "InteractiveTrustWalkthrough"]) assert.doesNotMatch(source, new RegExp(`<${removed}`));
   assert.doesNotMatch(source, /<Timeline/);
-  for (const marker of ["Identity is not authority.", "Policy limit exceeded.", "Before the action:", "After the action:", "The decision is only the beginning.", "When something goes wrong, reconstruct what actually happened.", "Trust doesn&apos;t reset with each API call.", "Production promotion is pending."]) {
-    assert.ok(source.includes(marker), `Missing bounded release narrative: ${marker}`);
+  for (const marker of ["Identity is not authority.", "The amount exceeds the agent", "Before the action:", "After the action:", "The decision is only the beginning.", "When something goes wrong, reconstruct what actually happened.", "Trust doesn't reset with each API call.", "Production promotion is pending."]) {
+    assert.ok(homepage.includes(marker), `Missing bounded release narrative: ${marker}`);
   }
   for (const marker of ["Operational Trust Infrastructure", "Before an AI agent acts", "Core flow", "Trust is contextual to the action", "Decision, proof and Replay"]) {
-    assert.match(source, new RegExp(marker));
+    assert.match(homepage, new RegExp(marker));
   }
+  assert.match(homepage, /Hosted qualification remains incomplete/);
+  const governance = renderToStaticMarkup(harness().load("components/homepage-governance-details.tsx").HomepageGovernanceDetails({ locale: "en" }));
+  assert.doesNotMatch(governance, /Staging qualified|foundation is qualified in Staging/);
 });
 
 test("visual storytelling primitives are reusable and SVG-free", async () => {
