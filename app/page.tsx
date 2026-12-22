@@ -91,6 +91,9 @@ export default async function Home() {
       <div className="mx-auto max-w-7xl space-y-3 px-4 pb-10 sm:px-6 lg:px-8">
         <details className="rounded-lg border border-zinc-800">
           <summary className="cursor-pointer p-4 text-cyan-200">{isSpanish ? "Más sobre KYA" : "More about KYA"}</summary>
+          <p className="px-4 pb-4 text-sm leading-8 text-zinc-400">
+            <span className="font-semibold text-white">Operational Trust Infrastructure</span> {isSpanish ? "es la categoría. " : "is the category. "}<span className="font-semibold text-white">Operational Trust Intelligence</span> {isSpanish ? "sigue siendo la capa de inteligencia a largo plazo." : "remains the long-term intelligence layer."}
+          </p>
           <KyaHomepageSection locale={locale} anchorPrefix="homepage-details-" />
         </details>
         <details className="rounded-lg border border-zinc-800">
