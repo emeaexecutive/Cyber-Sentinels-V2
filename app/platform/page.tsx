@@ -107,10 +107,28 @@ export default async function PlatformPage() {
           <p className="mt-4 text-sm text-zinc-400">{isSpanish
             ? "Los agentes externos no integrados pueden bloquearse en límites de control conectados; la detención remota no está garantizada. Las pruebas locales de gasto simulado no demuestran ejecución financiera real."
             : "Unintegrated external agents can be blocked at connected control boundaries; remote shutdown is not guaranteed. Local simulated spending tests do not demonstrate real financial execution."}</p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm text-cyan-200">
+            <Link href={isSpanish ? "/es/tenente-swarm" : "/tenente-swarm"} className="underline">{isSpanish ? "Explorar TENENTE Swarm" : "Explore TENENTE Swarm"}</Link>
+            <Link href={isSpanish ? "/es/tenente-swarm#lookout" : "/tenente-swarm#lookout"} className="underline">LOOKOUT</Link>
+          </div>
           <Link href={localizedPublicHref("/about#our-story", locale)} lang={locale} className="mt-4 inline-block text-cyan-200 underline">
             {isSpanish ? "Nuestra historia: construido en Aragón" : "Our Story: Built in Aragón"}
           </Link>
         </section>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <section id="replicant" className="scroll-mt-28 rounded-xl border border-zinc-800 p-5">
+            <h2 className="text-xl font-semibold">REPLICANT</h2>
+            <p className="mt-2 text-zinc-300">{isSpanish ? "Reconstruye decisiones a partir de las pruebas registradas." : "Reconstructs decisions from recorded evidence."}</p>
+            <Link href={localizedPublicHref("/verification-replay", locale)} className="mt-3 inline-block text-cyan-200 underline">{isSpanish ? "Explorar Replay" : "Explore Replay"}</Link>
+          </section>
+          <section id="cipher" className="scroll-mt-28 rounded-xl border border-zinc-800 p-5">
+            <h2 className="text-xl font-semibold">CIPHER</h2>
+            <p className="mt-2 text-zinc-300">{isSpanish ? "Revisa el inventario criptográfico y los avisos de seguridad." : "Reviews cryptographic inventories and security advisories."}</p>
+            <Link href={localizedPublicHref("/security", locale)} className="mt-3 mr-4 inline-block text-cyan-200 underline">{isSpanish ? "Explorar seguridad" : "Explore security"}</Link>
+            <Link href={localizedPublicHref("/cipher", locale)} className="mt-3 inline-block text-cyan-200 underline">{isSpanish ? "Conocer el rol de CIPHER" : "Explore CIPHER"}</Link>
+          </section>
+        </div>
 
         <section id="agent-authority" className="mt-8 scroll-mt-28 operational-panel p-6">
           <h2 className="text-2xl font-semibold">{isSpanish ? "Autoridad antes de que actúe un agente de IA" : "Authority before an AI agent acts"}</h2>

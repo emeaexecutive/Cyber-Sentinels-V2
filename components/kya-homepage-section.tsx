@@ -55,12 +55,12 @@ const content = {
   },
 } as const;
 
-export function KyaHomepageSection({ locale, landing = false }: { locale: PublicLocale; landing?: boolean }) {
+export function KyaHomepageSection({ locale, landing = false, anchorPrefix = "" }: { locale: PublicLocale; landing?: boolean; anchorPrefix?: string }) {
   const copy = content[locale];
   const prefix = locale === "es" ? "/es" : "";
   const Heading = landing ? "h1" : "h2";
   return (
-    <section id="know-your-agent" aria-labelledby="kya-heading" className="scroll-mt-28 border-y border-zinc-800 bg-[#070b12]">
+    <section id={anchorPrefix + "know-your-agent"} aria-labelledby="kya-heading" className="scroll-mt-28 border-y border-zinc-800 bg-[#070b12]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-16">
           <div className="min-w-0">
@@ -114,7 +114,7 @@ export function KyaHomepageSection({ locale, landing = false }: { locale: Public
             />
           </a>
         </figure>
-        <div id="kya-capabilities" className="mt-12 scroll-mt-28 border-t border-zinc-800 pt-8">
+        <div id={anchorPrefix + "kya-capabilities"} className="mt-12 scroll-mt-28 border-t border-zinc-800 pt-8">
           <p className="text-xs font-medium uppercase tracking-widest text-cyan-300">{copy.capabilitiesLabel}</p>
           <dl className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {copy.capabilities.map(([title, detail]) => (

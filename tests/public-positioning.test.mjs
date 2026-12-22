@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import {harness} from "./fixtures/sign-out-session.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -38,30 +39,24 @@ test("homepage uses the approved category, supporting statement and restrained c
   const home = await read("app/page.tsx");
 
   assert.match(home, /Before an AI agent acts, prove it has the authority to do so\./);
-  assert.match(
-    home,
-    /Cyber Sentinels asks whether the actor has the authority to perform the requested action under the current policy, not whether it is universally trustworthy\./,
-  );
-  assert.match(home, /Keep the evidence behind every decision and reconstruct what happened later\./);
+  assert.match(home, /Cyber Sentinels checks whether AI agents are authorised to act and keeps a record of each decision\./);
+  assert.match(home, /Review who had authority, what was decided and what happened next\./);
   assert.match(home, /Request a demo/);
   assert.match(home, /Explore the API/);
 });
 
-test("public capability vocabulary is grouped into no more than four themes", async () => {
-  const home = await read("app/page.tsx");
-  const contextMatches = home.match(/title: "(?:AI agent|Data|Infrastructure|Human)"/g) ?? [];
-
-  assert.equal(contextMatches.length, 4);
-  for (const description of [
-    "Can this agent approve this €20,000 payment?",
-    "Can this agent export these customer records?",
-    "Can this agent change this Production configuration?",
-    "Can this person approve this action for this organisation?",
+test("homepage links to concise agent and capability summaries", async () => {
+  const directory = await read("components/agent-links.tsx");
+  for (const [name, path] of [
+    ["KYA", "/platform/kya"],
+    ["LOOKOUT", "/tenente-swarm#lookout"],
+    ["TENENTE Swarm", "/tenente-swarm"],
+    ["REPLICANT", "/platform#replicant"],
+    ["CIPHER", "/platform#cipher"],
   ]) {
-    assert.match(home, new RegExp(description.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.ok(directory.includes(`name: "${name}", path: "${path}"`), name);
   }
-
-  assert.doesNotMatch(home, /machine learning|predictive certainty/i);
+  assert.doesNotMatch(directory, /machine learning|predictive certainty/i);
 });
 
 test("investor page uses approved restrained positioning and interest wording", async () => {
@@ -195,3 +190,39 @@ test("required no-blueprint documents and truth classification exist", async () 
   assert.match(truthMatrix, /## Public positioning claim register/);
   assert.match(truthMatrix, /public capability vocabulary only/i);
 });
+
+for (const locale of ["en", "es"]) {
+  test(`bilingual agent links resolve to rendered content (${locale})`, async () => {
+    const h = harness({ locale });
+    const prefix = locale === "es" ? "/es" : "";
+    const render = async (path) => renderToStaticMarkup(await h.load(path).default());
+    const app = locale === "es" ? "app/es" : "app";
+    const home = await render(`${app}/page.tsx`);
+    const platform = await render(`${app}/platform/page.tsx`);
+    const swarm = await render(`${app}/tenente-swarm/page.tsx`);
+    const trust = await render(`${app}/trust/page.tsx`);
+
+    assert.match(home, locale === "es" ? /Agentes y capacidades/ : /Agents and capabilities/);
+    for (const [href, destination] of [
+      ["/platform/kya", null],
+      ["/tenente-swarm", null],
+      ["/tenente-swarm#lookout", swarm],
+      ["/tenente-swarm#alsamora", swarm],
+      ["/tenente-swarm#viacamp", swarm],
+      ["/tenente-swarm#chiriveta", swarm],
+      ["/platform#replicant", platform],
+      ["/platform#cipher", platform],
+      ["/platform#agent-authority", platform],
+      ["/trust#trust-memory", trust],
+    ]) {
+      assert.ok(home.includes(`href="${prefix}${href}"`), href);
+      if (destination) {
+        const anchor = href.split("#")[1];
+        assert.equal(destination.split(`id="${anchor}"`).length, 2, href);
+      }
+    }
+    assert.ok(platform.includes(`href="${prefix}/cipher"`));
+    assert.ok(platform.includes(`href="${prefix}/verification-replay"`));
+    assert.match(swarm, locale === "es" ? /pago simulado/ : /simulated payment/);
+  });
+}
