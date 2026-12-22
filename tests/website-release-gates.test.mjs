@@ -42,6 +42,10 @@ test('public privacy page retains controls without asserting an approved privacy
  writeFileSync('artifacts/website-preservation-20261222/privacy-render.html',html);
  assert.match(html,/privacy notice is under review/);assert.match(html,/href="\/privacy\/preferences"/);
  assert.doesNotMatch(html,/processed only|not stored in consent records|privacy@/);
+ currentPath='/es/privacy';
+ const spanish=renderToStaticMarkup(load('app/es/privacy/page.tsx').default());
+ assert.match(spanish,/href="\/es\/enterprise-access\?intent=intro_call"/);
+ assert.doesNotMatch(spanish,/href="\/es\/contact"/);
 });
 test('contact redirects to the existing enquiry path',async()=>{
  const config=(await import('../next.config.mjs')).default;
