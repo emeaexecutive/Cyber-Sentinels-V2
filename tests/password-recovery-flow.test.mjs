@@ -8,13 +8,15 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest } from "next/server";
+import { fixtureDeploymentSource } from "./fixtures/deployment-profile.mjs";
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
 const origin = "http://localhost:3000";
 
-// Execute the actual routes, middleware and components; replace only framework
-// request context and the external Auth/Turnstile service boundaries.
+// Explicit platform-auth unit profile beneath the website publication barrier.
+// Auth branches/assertions remain intact. Actual published website denials are
+// tested separately with the default, unmodified middleware source.
 export function harness() {
   const jar = new Map();
   const calls = [];
@@ -98,7 +100,7 @@ export function harness() {
     if (cache.has(filename)) return cache.get(filename);
     const loaded = { exports: {} };
     cache.set(filename, loaded.exports);
-    const output = ts.transpileModule(readFileSync(filename, "utf8"), {
+    const output = ts.transpileModule(fixtureDeploymentSource(filename, readFileSync(filename, "utf8"), "platform-auth-unit"), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => mocks[name] ?? (name.startsWith("@/") ? load(name.slice(2))

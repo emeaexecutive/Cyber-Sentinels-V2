@@ -69,9 +69,11 @@ test("public resources stay anonymous; private sessions and API boundaries retai
   }
   for (const path of ["/dashboard", "/workspace", "/admin", "/back-office", "/trust-replay"]) {
     const response = await h.guard(path);
-    assert.equal(response.status, 307, path);
+    assert.equal(response.status, 503, path);
     assert.match(response.headers.get("x-robots-tag"), /noindex/, path);
-    assert.equal(new URL(response.headers.get("location")).pathname, "/login", path);
+    assert.equal(response.headers.get("location"), null, path);
+    assert.equal(response.headers.get("x-middleware-next"), null, path);
+    assert.match(await response.text(), /Protected surface unavailable/, path);
   }
   // This surface authenticates inside its Server Component, before loading entities.
   const entityPage = readFileSync("app/operational-entities/page.tsx", "utf8");
