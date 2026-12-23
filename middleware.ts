@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isIndexablePublicRoute } from "@/lib/navigation/route-visibility";
+import { isPublicWebsiteGraphic } from "@/lib/navigation/public-graphics";
 import {
   getAdminEmailsEnv,
   getPublicSupabaseEnv,
@@ -277,7 +278,8 @@ function isEmailVerified(user: unknown) {
   return Boolean(candidate.email_confirmed_at || candidate.confirmed_at);
 }
 
-function isWebsiteReleaseAllowedPath(pathname: string) {
+function isWebsiteReleaseAllowedPath(pathname: string, method: string) {
+  if (isPublicWebsiteGraphic(pathname, method)) return true;
   if (pathname.startsWith("/api/")) {
     return pathname === "/api/consent" || pathname.startsWith("/api/consent/");
   }
@@ -401,7 +403,7 @@ async function applicationMiddleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const spanishRoute = resolveSpanishRequestPath(pathname);
   if (spanishRoute.kind === "translated") {
-    if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname)) {
+    if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname, req.method)) {
       return protectedSurfaceUnavailable(req);
     }
     const requestHeaders = trustedLocaleHeaders(req, "es", spanishRoute.sourcePath);
@@ -425,7 +427,7 @@ async function applicationMiddleware(req: NextRequest) {
     );
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname)) {
+  if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname, req.method)) {
     return protectedSurfaceUnavailable(req);
   }
   const boundary = approvalBoundary(pathname, req.method);
