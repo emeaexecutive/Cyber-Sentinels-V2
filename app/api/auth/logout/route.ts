@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { serializeCookieHeader } from "@supabase/ssr";
 import {
   adminVerifiedCookieName,
   getAdminCookieOptions,
@@ -16,7 +17,18 @@ import {
 
 async function logout(req: Request) {
   const authHeaders = new Headers();
-  const supabase = await createClient(authHeaders);
+  const cookieStore = await cookies();
+  const authCookieNames = new Set(cookieStore.getAll().map(cookie => cookie.name).filter(name => name.startsWith("sb-")));
+  authCookieNames.add(adminVerifiedCookieName);
+  authCookieNames.add(PASSWORD_RECOVERY_COOKIE);
+  const supabase = await createClient(authHeaders, {
+    // Logout owns all expiry headers. Framework cookie merging keys by name and
+    // would otherwise collapse distinct host-only/domain deletion headers.
+    onCookieWrite: writes => writes.forEach(({ name }) => {
+      if (name.startsWith("sb-")) authCookieNames.add(name);
+    }),
+    redirectOnInvalidRefresh: false,
+  });
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -53,27 +65,18 @@ async function logout(req: Request) {
   );
   response.headers.set("Expires", authHeaders.get("Expires") ?? "0");
   response.headers.set("Pragma", authHeaders.get("Pragma") ?? "no-cache");
-  const cookieStore = await cookies();
-
-  cookieStore
-    .getAll()
-    .filter((cookie) => cookie.name.startsWith("sb-"))
-    .forEach((cookie) => {
-      response.cookies.set(cookie.name, "", {
-        path: "/",
-        maxAge: 0,
-      });
-    });
-
-  response.cookies.set(adminVerifiedCookieName, "", {
-    ...getAdminCookieOptions(),
-    maxAge: 0,
-  });
-  response.cookies.set(
-    PASSWORD_RECOVERY_COOKIE,
-    "",
-    passwordRecoveryCookieOptions(0),
-  );
+  const optionsFor = (name: string) => name === PASSWORD_RECOVERY_COOKIE
+    ? passwordRecoveryCookieOptions(0)
+    : name === adminVerifiedCookieName ? { ...getAdminCookieOptions(), maxAge: 0 } : { path: "/", maxAge: 0 };
+  for (const name of authCookieNames) response.cookies.set(name, "", optionsFor(name));
+  const hostname = new URL(req.url).hostname;
+  if (hostname.includes(".") && !/^[0-9.]+$/.test(hostname)) {
+    // Chromium distinguishes host-only and Domain cookies even at the same host.
+    // Append after cookies.set so both scoped expiry headers survive unchanged.
+    for (const name of authCookieNames) response.headers.append("Set-Cookie", serializeCookieHeader(name, "", {
+      ...optionsFor(name), domain: hostname,
+    }));
+  }
 
   return response;
 }

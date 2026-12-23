@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { harness } from "./fixtures/sign-out-session.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -14,11 +17,12 @@ function footerLinks(source) {
   return [...block.matchAll(/\["([^"]+)", "([^"]+)"\]/g)].map((match) => ({ href: match[1], label: match[2] }));
 }
 
-test("public header contains exactly six direct actions and no dropdown discovery", async () => {
+test("public header includes the KYA landing page and no dropdown discovery", async () => {
   const source = await read("lib/navigation/canonical-navigation.ts");
   const component = await read("components/global-navigation.tsx");
   assert.deepEqual(publicHeaderLinks(source), [
     { href: "/platform", label: "Platform" },
+    { href: "/platform/kya", label: "KYA" },
     { href: "/solutions", label: "Solutions" },
     { href: "/developers", label: "Developers" },
     { href: "/enterprise", label: "Enterprise" },
@@ -63,7 +67,7 @@ test("mobile and desktop public navigation render the same shared link set", asy
 
 test("footer exposes the final seven detailed discovery groups accessibly", async () => {
   const source = await read("app/layout.tsx");
-  for (const title of ["Platform", "Trust", "Solutions", "Enterprise", "Developers & Resources", "Company", "Legal & Support"]) assert.match(source, new RegExp(`title: "${title.replace("&", "&")}"`));
+  for (const title of ["Platform", "Trust", "Solutions", "Enterprise", "Developers & Resources", "Company", "Legal & Support"]) assert.ok(source.includes(`title: "${title}"`), title);
   for (const label of [
     "Trust Orchestrator", "Runtime Trust", "Authorization & Enforcement", "Enterprise Trust Fabric™",
     "Living Trust Profile", "Trust DNA™", "Trust Memory", "Replay", "Evidence & Audit", "Governance", "AI Sovereignty", "Validation Transparency",
@@ -74,18 +78,45 @@ test("footer exposes the final seven detailed discovery groups accessibly", asyn
     "About", "Mission", "Our People", "Careers", "Contact", "Media Centre",
     "Help", "Accessibility", "Privacy", "Terms", "Cookies", "Legal", "Modern Slavery", "Status",
   ]) assert.match(source, new RegExp(label));
-  assert.match(source, /aria-label=\{`\$\{section\.title\} footer navigation`\}/);
+  for (const locale of ["en", "es"]) {
+    const root = await harness({ locale }).load("app/layout.tsx").default({ children: React.createElement("main") });
+    const html = renderToStaticMarkup(root);
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+    const labels = [...footer.matchAll(/<nav[^>]+aria-label="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(labels.length, 7, locale);
+    assert.ok(labels.every(label => label.includes(locale === "es" ? "navegación de pie de página" : "footer navigation")));
+  }
   assert.equal((source.match(/<nav key=\{section\.title\}/g) ?? []).length, 1);
-  assert.match(source, /sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7/);
 });
 
-test("homepage preserves the canonical release promise and section ceiling", async () => {
+test("homepage keeps the canonical promise and links to the agent directory", async () => {
   const source = await read("app/page.tsx");
+  const directory = await read("components/agent-links.tsx");
   assert.match(source, /Operational Trust Intelligence™/);
   assert.match(source, /Before an AI agent acts, prove it has the authority to do so\./);
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
   assert.match(source, /Request a demo/);
-  assert.equal((source.match(/<Link/g) ?? []).length, 2);
+  assert.match(source, /<AgentLinks locale=\{locale\}/);
+  assert.ok((source.match(/<section/g) ?? []).length <= 3);
+  assert.match(directory, /id="agents"/);
+  for (const route of ["/platform/kya", "/tenente-swarm#lookout", "/platform#replicant", "/platform#cipher"]) {
+    assert.ok(directory.includes(route), route);
+  }
+});
+
+test("preserves live bilingual KYA fragments and platform agent links", async () => {
+  const [home, kya, platform] = await Promise.all([
+    read("app/page.tsx"),
+    read("components/kya-homepage-section.tsx"),
+    read("app/platform/page.tsx"),
+  ]);
+  assert.match(home, /id="know-your-agent"/);
+  assert.match(home, /id="kya-capabilities"/);
+  assert.match(home, /anchorPrefix="homepage-details-"/);
+  assert.ok(kya.includes('anchorPrefix + "know-your-agent"'));
+  assert.ok(kya.includes('anchorPrefix + "kya-capabilities"'));
+  for (const route of ["/tenente-swarm", "/es/tenente-swarm", "/tenente-swarm#lookout", "/es/tenente-swarm#lookout", "/security", "/cipher"]) {
+    assert.ok(platform.includes('"'+route+'"'), route);
+  }
 });
 
 test("true duplicate routes redirect without touching protected Trust operations", async () => {

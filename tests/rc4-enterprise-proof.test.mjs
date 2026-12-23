@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { harness } from "./fixtures/sign-out-session.mjs";
 
 import {
   getOperationalPerformanceProfile,
@@ -89,14 +91,17 @@ test("operational performance profile preserves six RC4 paths and adds three RC5
   assert.equal(database.slowOperationCount, 1);
 });
 
-test("homepage is action-led with five sections, two bounded CTAs and no blueprint visual", async () => {
+test("homepage is action-led with concise sections, two bounded CTAs and no blueprint visual", async () => {
   const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
-  assert.equal((source.match(/<Link/g) ?? []).length, 2);
+  const homepage = renderToStaticMarkup(await harness().load("app/page.tsx").default()).replace(/&#x27;|&apos;|&amp;apos;/g, "'");
+  assert.ok((source.match(/<section/g) ?? []).length <= 3);
+  assert.match(source, /<HomepageGovernanceDetails/);
+  assert.equal((source.match(/brand-primary-action/g) ?? []).length, 1);
+  assert.equal((source.match(/brand-secondary-action/g) ?? []).length, 1);
   assert.equal((source.match(/<LifecycleDiagram/g) ?? []).length, 0);
   assert.equal((source.match(/<ComparisonCard/g) ?? []).length, 0);
-  for (const outcome of ["Operational Trust Infrastructure", "ALLOW · REVIEW · DENY", "Every decision keeps the evidence needed for audit and Replay", "Trust is contextual to the action"]) {
-    assert.match(source, new RegExp(outcome, "i"));
+  for (const outcome of ["Operational Trust Infrastructure", "ALLOW · REVIEW · DENY", "Keep the proof and Replay trail.", "Trust is contextual to the action"]) {
+    assert.match(homepage, new RegExp(outcome, "i"));
   }
 });
 

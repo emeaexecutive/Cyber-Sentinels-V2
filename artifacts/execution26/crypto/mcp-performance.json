@@ -1,0 +1,76 @@
+{
+  "candidateSha": "682a980832617c5526c4676e16f9ed26771b0db9",
+  "node": "v22.23.1",
+  "openssl": "3.5.7",
+  "environment": "LOCAL_REAL_POSTGRESQL_AUTHENTICATED_LOOPBACK_MCP",
+  "workloads": [
+    {
+      "name": "sequential",
+      "workers": 1,
+      "iterationsPerWorker": 20,
+      "authorization": {
+        "samples": 20,
+        "minMs": 25.208399999999983,
+        "p50Ms": 39.95109999999977,
+        "p95Ms": 81.01270000000022,
+        "p99Ms": 323.52909999999974,
+        "maxMs": 323.52909999999974
+      },
+      "enforcement": {
+        "samples": 20,
+        "minMs": 27.90689999999995,
+        "p50Ms": 50.944200000000365,
+        "p95Ms": 138.9368999999997,
+        "p99Ms": 238.51929999999993,
+        "maxMs": 238.51929999999993
+      },
+      "durationMs": 2767.1184,
+      "throughputEffectsPerSecond": 7.227735538891289,
+      "actualCommittedEffects": 20,
+      "nodeCpuUserMs": 1500,
+      "nodeCpuSystemMs": 78,
+      "nodeRssBytes": 118943744,
+      "maxRssKiB": 125564,
+      "voluntaryContextSwitches": 0,
+      "securityChecksEnabled": true
+    },
+    {
+      "name": "concurrent-independent-workers",
+      "workers": 4,
+      "iterationsPerWorker": 8,
+      "authorization": {
+        "samples": 32,
+        "minMs": 35.119699999999284,
+        "p50Ms": 61.270300000000134,
+        "p95Ms": 126.51679999999942,
+        "p99Ms": 213.84599999999955,
+        "maxMs": 213.84599999999955
+      },
+      "enforcement": {
+        "samples": 32,
+        "minMs": 50.29770000000099,
+        "p50Ms": 102.70379999999932,
+        "p95Ms": 253.23119999999835,
+        "p99Ms": 268.4976999999999,
+        "maxMs": 268.4976999999999
+      },
+      "durationMs": 1654.0929999999998,
+      "throughputEffectsPerSecond": 19.345949713831086,
+      "actualCommittedEffects": 32,
+      "nodeCpuUserMs": 1032,
+      "nodeCpuSystemMs": 62,
+      "nodeRssBytes": 122400768,
+      "maxRssKiB": 125564,
+      "voluntaryContextSwitches": 0,
+      "securityChecksEnabled": true
+    }
+  ],
+  "limitations": [
+    "Small controlled local workload, not hosted load qualification or SLA",
+    "Guarded-path end-to-end latency; not causal marginal overhead against an unguarded baseline",
+    "Shared workstation may have competing qualification processes",
+    "Node CPU/RSS excludes PostgreSQL server resource use",
+    "Database creation and fixture enrollment excluded from timed workload; final read-only reconciliation included",
+    "No cache, signature, authority or destination checks disabled"
+  ]
+}

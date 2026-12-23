@@ -1,0 +1,158 @@
+TAP version 13
+# Subtest: CIPHER en page preserves honest role, assets and localized destinations
+ok 1 - CIPHER en page preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 728.2294
+  type: 'test'
+  ...
+# Subtest: CIPHER en homepage preserves honest role, assets and localized destinations
+ok 2 - CIPHER en homepage preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 391.0925
+  type: 'test'
+  ...
+# Subtest: CIPHER es page preserves honest role, assets and localized destinations
+ok 3 - CIPHER es page preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 168.5501
+  type: 'test'
+  ...
+# Subtest: CIPHER es homepage preserves honest role, assets and localized destinations
+ok 4 - CIPHER es homepage preserves honest role, assets and localized destinations
+  ---
+  duration_ms: 225.2176
+  type: 'test'
+  ...
+# Supabase session precheck failed; route-specific authorization remains enforced. { code: undefined }
+# Supabase middleware auth failed. Error: invalid session
+#     at TestContext.<anonymous> (C:\\Users\\emeae\\Desktop\\cyber-sentinels-swarm-qual-20261021\\tmp\\execution26-cipher-presentation\\tests\\public-i18n.test.mjs:156:54)
+#     at Test.runInAsyncScope (node:async_hooks:214:14)
+#     at Test.run (node:internal/test_runner/test:1047:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+#     at Test.postRun (node:internal/test_runner/test:1173:19)
+#     at Test.run (node:internal/test_runner/test:1101:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Supabase session precheck unavailable; route-specific authorization remains enforced.
+# Subtest: locale foundation preserves English canonicals and advertises only published Spanish pages
+ok 5 - locale foundation preserves English canonicals and advertises only published Spanish pages
+  ---
+  duration_ms: 8.6226
+  type: 'test'
+  ...
+# Subtest: locale lookup does not manufacture equivalents for private, missing, redirected or malformed paths
+ok 6 - locale lookup does not manufacture equivalents for private, missing, redirected or malformed paths
+  ---
+  duration_ms: 2.1657
+  type: 'test'
+  ...
+# Subtest: Spanish URLs resolve only reviewed routes and unavailable pages keep a safe English fallback
+ok 7 - Spanish URLs resolve only reviewed routes and unavailable pages keep a safe English fallback
+  ---
+  duration_ms: 2.5455
+  type: 'test'
+  ...
+# Subtest: middleware selects real Spanish routes without bypassing existing public-route checks
+ok 8 - middleware selects real Spanish routes without bypassing existing public-route checks
+  ---
+  duration_ms: 329.8434
+  type: 'test'
+  ...
+# Subtest: public login survives a stale session precheck while protected routes remain authorized
+ok 9 - public login survives a stale session precheck while protected routes remain authorized
+  ---
+  duration_ms: 313.7474
+  type: 'test'
+  ...
+# Subtest: missing Supabase configuration does not block public login but remains fail-closed elsewhere
+ok 10 - missing Supabase configuration does not block public login but remains fail-closed elsewhere
+  ---
+  duration_ms: 256.6508
+  type: 'test'
+  ...
+# Subtest: the public language choice persists at the unprefixed homepage
+ok 11 - the public language choice persists at the unprefixed homepage
+  ---
+  duration_ms: 5.2714
+  type: 'test'
+  ...
+# Subtest: login and password recovery UI render in English and Spanish
+ok 12 - login and password recovery UI render in English and Spanish
+  ---
+  duration_ms: 399.0888
+  type: 'test'
+  ...
+# Subtest: middleware leaves public static files outside authentication processing
+ok 13 - middleware leaves public static files outside authentication processing
+  ---
+  duration_ms: 6.112
+  type: 'test'
+  ...
+# Subtest: an unsupported locale cannot silently fall back to English metadata
+ok 14 - an unsupported locale cannot silently fall back to English metadata
+  ---
+  duration_ms: 2.5201
+  type: 'test'
+  ...
+# Subtest: resource metadata keeps English URLs and social locale with reciprocal Spanish alternates
+ok 15 - resource metadata keeps English URLs and social locale with reciprocal Spanish alternates
+  ---
+  duration_ms: 35.6427
+  type: 'test'
+  ...
+# Subtest: Spanish privacy and cookie metadata uses the localized URL and social locale
+ok 16 - Spanish privacy and cookie metadata uses the localized URL and social locale
+  ---
+  duration_ms: 141.2329
+  type: 'test'
+  ...
+# Subtest: all 48 canonical public routes have real Spanish page ownership
+ok 17 - all 48 canonical public routes have real Spanish page ownership
+  ---
+  duration_ms: 23.1206
+  type: 'test'
+  ...
+# Subtest: generated translations match the reviewed catalogue and English sources
+ok 18 - generated translations match the reviewed catalogue and English sources
+  ---
+  duration_ms: 2346.082
+  type: 'test'
+  ...
+# Subtest: every English public owner advertises its real reciprocal Spanish route
+ok 19 - every English public owner advertises its real reciprocal Spanish route
+  ---
+  duration_ms: 2841.5749
+  type: 'test'
+  ...
+# Subtest: Spanish API presentation preserves every machine contract field
+ok 20 - Spanish API presentation preserves every machine contract field
+  ---
+  duration_ms: 14.6188
+  type: 'test'
+  ...
+# Subtest: Spanish legal routes translate publication status without publishing hidden drafts
+ok 21 - Spanish legal routes translate publication status without publishing hidden drafts
+  ---
+  duration_ms: 54.3889
+  type: 'test'
+  ...
+# Subtest: Spanish pages retain the same adoption actions instead of dropping the shared rail
+ok 22 - Spanish pages retain the same adoption actions instead of dropping the shared rail
+  ---
+  duration_ms: 16.8736
+  type: 'test'
+  ...
+# Subtest: the original Spanish Platform page also localises its shared architecture diagrams
+ok 23 - the original Spanish Platform page also localises its shared architecture diagrams
+  ---
+  duration_ms: 139.3712
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9371.8794

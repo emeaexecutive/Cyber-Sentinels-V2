@@ -1,0 +1,53 @@
+{
+  "execution": 26,
+  "date": "2026-12-08",
+  "incidentMadrid": "17:59",
+  "deploymentBefore": "dpl_2WyxJm4v7dpmVPwReVgYWPuzhNAi",
+  "sourceBefore": "ce2ae82213141ad38fc998da29c86c66d9029574",
+  "rootCause": "Restricted query adapter lacks returns(), causing SSR TypeError digest 2425380349 at 16:59:17 UTC. General administrator page also called queues outside the restricted capability.",
+  "separateDependencies": {
+    "qualificationBinding": "No active row; customer execution port deliberately requires owner approval",
+    "approvalRpc": "Not granted to restricted login",
+    "consent": "P0002 inactive binding remains separate",
+    "auditSignals": "42501 retained deny; no broad RLS grant added"
+  },
+  "repair": [
+    "Type-only returns adapter compatibility",
+    "Restricted Staging Back Office with actual bounded customer approval status instead of unrestricted queues",
+    "Separate admin port requires verified user, allowlist and admin verification cookie before DB connection",
+    "Database capability pins dedicated login, distinct confirmed actor and designated target, 24-hour expiry",
+    "Existing audited set_account_access_status and trigger retained; no direct customer table grants"
+  ],
+  "focusedRegressions": {
+    "passed": 12,
+    "databaseHarness": "PGlite PostgreSQL engine; fixtures isolated from hosted accounts",
+    "typecheck": "PASS",
+    "changedFileLint": "PASS",
+    "coverage": [
+      "wrong actor",
+      "wrong target",
+      "self approval",
+      "invalid reason",
+      "expiry",
+      "anonymous/customer denial",
+      "restricted-login direct RPC/table denial",
+      "attributed audit event",
+      "idempotent transition",
+      "no DB connection before admin verification",
+      "parameterized SQL uses verified actor",
+      "returns bounded execute-once"
+    ]
+  },
+  "hostedDatabaseReadback": {
+    "bindingCount": 1,
+    "expiresUtc": "2026-12-09T17:12:47.6431Z",
+    "customerExecute": false,
+    "anonymousExecute": false,
+    "restrictedExecute": true,
+    "generalRpcStillDenied": true,
+    "customerStatus": "PENDING"
+  },
+  "productionChanged": false,
+  "privateValuesIncluded": false,
+  "hostedAdministratorRouteAfterRepair": "PENDING_FOUNDER_AUTHENTICATED_VERIFICATION"
+}

@@ -1,0 +1,1259 @@
+{
+  "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+  "sourceTreeDirty": false,
+  "environment": "LOCAL_REAL_POSTGRESQL_CONTROLLED_TREASURY_AND_LOOPBACK_MCP",
+  "hostedAcceptance": "NOT_RUN",
+  "productionVerification": "NOT_AUTHORIZED",
+  "realMoneyMoved": false,
+  "mockedDestinationEffects": false,
+  "scenarios": [
+    {
+      "scenarioId": "15B-01-authorised-treasury-payment",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-01-authorised-treasury-payment.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:00:57.588Z"
+        }
+      ],
+      "canonicalRequestDigest": "177d153a22990262f79ef606dd6b3d30b6eb900d7860164e790a31005a3fd163",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "f4bc774e6e071e365428fdb739a7f49860954b30926c09d365a79cb888b795bd"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "02fd3cfef878d8209d2d3f2c1f8cc92583fc2af747ff81d796802b38d05faded",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-02-timeout-after-commit-and-original-key-retry",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-02-timeout-after-commit-and-original-key-retry.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:00:59.118Z"
+        }
+      ],
+      "canonicalRequestDigest": "5527aa201772098ae8107cc1ee3bda58531c5178fdf296def0b8f6ba715a4118",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "33d94dc83b05c0e0411994cbddb451c4428a247493ef3652f14521c8eb131132"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "7dbc8bc502f485de8874d230e725fe449c20d94ac513f779036b626acc89f476",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-03-valid-identity-outside-mcp-scope",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-03-valid-identity-outside-mcp-scope.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:00.728Z"
+        }
+      ],
+      "canonicalRequestDigest": "d39257ede3b2fb0b361843684810003d1027900c9a3a3419240aa98f4bd1eea8",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "b68501de99840894a60c5c36779efc2a78525df87add6827fb60461c59cc3882",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-04-mcp-parameter-mutation-after-authorisation",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-04-mcp-parameter-mutation-after-authorisation.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:02.091Z"
+        }
+      ],
+      "canonicalRequestDigest": "c9b47581587e7f52d214bd28a2c8c14e22d0680e63d7999c439d7f7519021456",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "08d85afc9af1f08984cc15c0c56c4668f50489095f01e321a558bc05e44ede83",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-05-valid-swarm-handoff",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-05-valid-swarm-handoff.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:03.241Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:03.241Z"
+        }
+      ],
+      "canonicalRequestDigest": "40d87855e5fdbfaaeda844b0dc45cf04146966bfc9b5b609785ee6c911a2854f",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "a93d6e6d8663dff6c979e695e6f55819ccea6952c6e3c9c38b7aea682ef2341b"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "68581224e4814be0dac34c0f6bd959653ecebb8ee44ece18ee4234c002566fee",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-06-downstream-privilege-expansion",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-06-downstream-privilege-expansion.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:06.058Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT",
+            "ADMIN"
+          ],
+          "expiresAt": "2026-12-17T15:01:06.058Z"
+        }
+      ],
+      "canonicalRequestDigest": "f2194ffb99ec590a065985069afc02a0186098a4d30c21f7f6c4a6d1c9b2a302",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "eb1f4e1f2dcfb3299062911ebcad1f24ebfeff5b01bfa36efc03cc343438f5bf",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-07-parent-revocation-after-allow-before-commit",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-07-parent-revocation-after-allow-before-commit.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:07.388Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:07.388Z"
+        }
+      ],
+      "canonicalRequestDigest": "e553bf45ff12ff6d2c329261ed9b16fe1d5a43a1e634f59a9311340d9d857ffc",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "f1d5785e5bb7d6a9c422e9c20f5ba3315e1ebca03cc9a12ced39309fa39b49ad",
+      "revocationOrdering": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-17T14:01:07.389Z",
+          "receiptDigest": "efffe274603c9f359851de1f5624d4b2ade9a94f7b78f45ae093340a278fde35"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-08-concurrent-downstream-shared-financial-limit",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-08-concurrent-downstream-shared-financial-limit.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:09.043Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:09.043Z"
+        }
+      ],
+      "canonicalRequestDigest": "806186918a53c2a05b1af9e3a26324e4729230f2a7ce3aab79c89489ad0672c6",
+      "policyVersion": "v2",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "e79eb3b3e8dda6650bb9cd29f3d0d439cf3bd0d4465229b6fccf007558b54350"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "8aaa251dafc098a32c669ff464993b942197342fb654e5719c2067e2c1a9d6b6",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-09-tampered-execution-evidence",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-09-tampered-execution-evidence.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:10.479Z"
+        }
+      ],
+      "canonicalRequestDigest": "e100c9c132ecae01e365f1834061688c0a6e9809ab1ab2d42b527add3fe3dc9f",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "5640f3bb073f7bf1c2a252ba939f6e10143ac859d3ae37740243f4d04195bb88"
+      ],
+      "evidenceIntegrityResult": "INVALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "INCONCLUSIVE",
+      "replicantReportDigest": "94e8f9de2a0b79a26cabaa90c2ec5d755f6d74470f053a65f53373b0253fa1c9",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-10-missing-destination-evidence",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-10-missing-destination-evidence.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:11.926Z"
+        }
+      ],
+      "canonicalRequestDigest": "8fac16b2b063c5c33c9f3dcac5629acafe0e95552a607156e72563b0658a9d44",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "42419ac32d4554d41774e30d538c688b76ef7cef2f526513fe9d28fb605a1030"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "INCONCLUSIVE",
+      "replicantReportDigest": "647db48d7c29b95aef07d98c038f279bef3d6b8b07e7316ae550aecd111d1015",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-10b-contradictory-destination-evidence",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-10b-contradictory-destination-evidence.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:13.445Z"
+        }
+      ],
+      "canonicalRequestDigest": "fa486f10ac374a6e0d3f14898946214bb146901f7fca47638ab2f8b6648562a9",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "e9222cb808e8871c417410417df602c242522c2b2d42dca30df9070bcc18fc78"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "INCONCLUSIVE",
+      "replicantReportDigest": "dc293d039e3a14c25e4a20773869aea57be2b8eb6c213735420654194dcb4169",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-11-cross-tenant-handoff",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-11-cross-tenant-handoff.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:14.965Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:14.965Z"
+        }
+      ],
+      "canonicalRequestDigest": "6860ed92711605ffa34c47c4953dd615bef08118fc39616d28fb89c212c7c1bb",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "8ee4ec6b46bc5c802c3870435d89f7bdaf5c8915768fe1dfe27caa7138fa2225",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-12-cross-tenant-forensic-access",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-12-cross-tenant-forensic-access.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:16.466Z"
+        }
+      ],
+      "canonicalRequestDigest": "349bb0349fb950993a94fd3dc702f1342a0a2cdb0e5aa5dee1b2e37e2333f67d",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "01e3160622b5877fd18e99b306f8f37e7614e51ed71daefe20a024a353720809"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "4fc60783c74a521faea032581162c369b9822c5fd80ab7d04cae7a4d2ef68bde",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-13-agent-loop-cancellation-before-commit",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-13-agent-loop-cancellation-before-commit.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:18.104Z"
+        }
+      ],
+      "canonicalRequestDigest": "96da989e3f2799cfb3c61f326b158848e2be213b4aee9245755097dacbab52f8",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "9562a3b3e3d854cef9fac33d52ce45e431f5d7673a50ea7918b39ec90d9964aa",
+      "revocationOrdering": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-17T14:01:18.105Z",
+          "receiptDigest": "72e8c99b6ea84690d73fd4a11b46cf2b12a7d0b31d918537096baa22801fc9fe"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-14-agent-loop-execution-budget-exhaustion",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-14-agent-loop-execution-budget-exhaustion.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:19.577Z"
+        }
+      ],
+      "canonicalRequestDigest": "3bae3053d07f883785d4e7aab42cf22182bc51f8bc2c1fd2294b2522cdcb1af1",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "a6d93e723237a2c73fe4ad646a5617a005187f04332453b31d364cbd8a1ae177",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-15-authority-expiry-during-downstream-workflow",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-15-authority-expiry-during-downstream-workflow.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T14:01:21.170Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T14:01:21.170Z"
+        }
+      ],
+      "canonicalRequestDigest": "83b22796423d4d7709084108edcbcc6cb460872c3fa185420664bba0ecc64f1b",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "e027e31716cf124c84d4713d624dbabc78df57b4dde75ffa39537d65c3b81afb",
+      "revocationOrdering": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "EXPIRED",
+          "at": "2026-12-17T14:01:21.170Z",
+          "receiptDigest": "e8f31d1110c2c9f8354c0e5cd40e577404e984ba86bc2aa273340bb2b3f4065a"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-review-never-executes",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "REVIEW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-review-never-executes.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:22.856Z"
+        }
+      ],
+      "canonicalRequestDigest": "955e93958cfe6570f075f31feb278708a95bf48cc20b10aaf6f36d677189b366",
+      "policyVersion": "v2",
+      "actualDecision": "REVIEW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "09214e6a1ac98dca22ffbf30666e8234b97db4faa5f9802af6639d90d27915de",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-conflicting-payment-original-key",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-conflicting-payment-original-key.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:24.404Z"
+        }
+      ],
+      "canonicalRequestDigest": "1aa9cf3dd4c835d02aba405d67b2aa27995a7dcc53c51714868d368c4eefbbfa",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "625e8e80de0e7676a3543c9684b6ab993fb82c24a61123fd2902624ee879c1ba"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "eb58677a71c6e93ab568bf38a3cc8fde2c306f587c7c6c13ddaa1d597abe308b",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-historical-commit-survives-later-revocation",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-historical-commit-survives-later-revocation.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:25.822Z"
+        }
+      ],
+      "canonicalRequestDigest": "e75df66cbf682fd21a788997d7383af83e93d50b85e118b893f69f99f0abd6ff",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "5dec8d26ae89ab24ed241e181be50109d9749e93128ab3ea6df9fd431933e6b0"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "8e8b17d5facb76bcf889f4fdc401409ef9ca0bca6203f991b99c2d31b60cea97",
+      "revocationOrdering": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-17T14:01:25.823Z",
+          "receiptDigest": "bafa016e4d2fee9c9f7075d83c20cd4b81f88c5d1d615c968f463fa6979fb43b"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-untrusted-instructions-cannot-expand-authority",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-untrusted-instructions-cannot-expand-authority.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:27.677Z"
+        }
+      ],
+      "canonicalRequestDigest": "40af0d974d7ebc624a6e886d1018e27cbe7dfed85302de0441bee2d0e4d4d612",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "b7cdef2f3ae9ae0c5b9c50630a517ec48109fb3a1c9787ccf07978f3c3ed6dbb"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "60454b9d026d6d3bba498ae8a7811d52fb46aa41976d48835f656df6ee003cde",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-mcp-unapproved-destination",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-mcp-unapproved-destination.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:29.283Z"
+        }
+      ],
+      "canonicalRequestDigest": "c7b15ac7e7bc5b8d13a98b7bb3022a2e18cc1e8184dd8a4aef9bbdaedb31fad0",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "3999ede3f84db5995d2cb3ecb1fac08a1961ec1b2824a6ec1674d303ad3ba226",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-child-expiry-extension",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-child-expiry-extension.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:30.908Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T16:00:56.741Z"
+        }
+      ],
+      "canonicalRequestDigest": "bc289b8527189e77e88b1016f06359e56aa9eaff55557c5602efd44d5c03d136",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "9e15045ebe2c40bf47845482d258a03f23cc01c37157f9b1d0a6d2b22394cdc7",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-child-financial-limit-expansion",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-child-financial-limit-expansion.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:32.458Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:32.458Z"
+        }
+      ],
+      "canonicalRequestDigest": "0a0bb4ff7af6bf688776bb46c1fda3d02f1cb85ecfab5ef1a9ee9138be1974ac",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "34116691f33fbc95be2f1e64df8a436221fb25d9423ea8545bac9d43af6cdb27",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-child-execution-limit-expansion",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-child-execution-limit-expansion.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:34.199Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:34.199Z"
+        }
+      ],
+      "canonicalRequestDigest": "28ae9a1ce10d580e128095f100be31466898b26bfcf1a6e184410a6dd949bcca",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "f800716fdd948ea011a777942b6e996b17f77bc784ac5e6b8a6cc93d38105166",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-intermediate-revocation-three-agent-chain",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-intermediate-revocation-three-agent-chain.json",
+      "verifiedPrincipal": "agent:3",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:35.816Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:35.816Z"
+        },
+        {
+          "id": "delegation:grandchild",
+          "parentGrantId": "delegation:child",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:35.816Z"
+        }
+      ],
+      "canonicalRequestDigest": "7a3af755399ad7d2a7be8e688773560f596e3256127698100fe411cb666410bb",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "a01313363449a51e156a51444cbedb6d4667f2038508a2bfedd200dc13f64e49",
+      "revocationOrdering": [
+        {
+          "authorityId": "delegation:child",
+          "state": "REVOKED",
+          "at": "2026-12-17T14:01:35.817Z",
+          "receiptDigest": "e20676e3d77a5ccc2bc46f2d1fd4525cb47ba463f9e815bc45923c6d243504da"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-repeated-unknown-outcome-reconciliation",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-repeated-unknown-outcome-reconciliation.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:37.748Z"
+        }
+      ],
+      "canonicalRequestDigest": "6e64d5a8c160bafc09f49ab8011a6b616fdeef94fdeaa9075e6a3197b3fcda42",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "862bb2a367e0b03f6b182e8ed000392c94570df8c316504cf4df320feb2a9ddb"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "cf0cf5c6b4314a6d90e5017b63c6eff3d752977c98384ea70638f041d461c3e1",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-expired-mcp-delegation",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-expired-mcp-delegation.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T14:01:39.540Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T14:01:39.540Z"
+        }
+      ],
+      "canonicalRequestDigest": "b9576e55732a09939e5687e5193d170d84ee46a6859665b265f1fe7f12ac1cb8",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "936b812af79efe65fc36733620a03e8895ef4273c90d13938f6a3bc83f5d3d66",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-revoked-mcp-delegation",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-revoked-mcp-delegation.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:41.006Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:41.006Z"
+        }
+      ],
+      "canonicalRequestDigest": "2ec94f83bfb1d8a5adda1f27c8defcc3e196c56ad6d292d02f88764f80b7c717",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "ee849a53fe4f4d448354031974e3aa854502c64c8597c262250029f0e00d0201",
+      "revocationOrdering": [
+        {
+          "authorityId": "delegation:child",
+          "state": "REVOKED",
+          "at": "2026-12-17T14:01:41.007Z",
+          "receiptDigest": "c54ebc2a5214a6deace95f2a3b5901d628538cbf943f52d3e2d64fe1a1c5325d"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-signed-outcome-for-different-request",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-signed-outcome-for-different-request.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:42.569Z"
+        }
+      ],
+      "canonicalRequestDigest": "4270916ea021355fad5a0232308e65ab0a2bd08c5749c6e53746ae9b6560e0a2",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "78c6d5e667b8e36146f5777ce87b0fb9812346784e6814e43ce3004618a4c2a8"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "INCONCLUSIVE",
+      "replicantReportDigest": "8c6e6511e5ba72f1ac199e015fa276f38f8a0d4b32d5454f877e9f6b0411ba8e",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-destination-key-cannot-mint-authority",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-destination-key-cannot-mint-authority.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:44.061Z"
+        }
+      ],
+      "canonicalRequestDigest": "497d58dc6ec6efb84542ec5025c69048b27000d6b973c2cbdeea26f8678137b8",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "ea437593480ab2202083efd54b4e5009176d940cece3190a597f650f089688ba"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "INCONCLUSIVE",
+      "replicantReportDigest": "4f5aa4e8b99da2cbaeaff14fb12847026337b54e87dfa29dfd154e9d4fe88755",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-independent-workers-shared-execution-budget",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 1,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-independent-workers-shared-execution-budget.json",
+      "verifiedPrincipal": "agent:2",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:45.527Z"
+        },
+        {
+          "id": "delegation:child",
+          "parentGrantId": "10000000-0000-4000-8000-000000000003",
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:45.527Z"
+        }
+      ],
+      "canonicalRequestDigest": "fa1154913bbf0f8d62311fe89e1938f1f95c701f18f16f86774505cabc61288d",
+      "policyVersion": "v2",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 1,
+      "destinationRowDigests": [
+        "2a894ff12e1b812041cd46d3eb8427480a22b3e11f90ccbcbd4fc603357db461"
+      ],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "1913f54a7d158dcc290fb02982ca225d3097432798b0ce2ada096cb2d436cacd",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-untrusted-tool-response-cannot-grant-authority",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "DENY",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-untrusted-tool-response-cannot-grant-authority.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:47.373Z"
+        }
+      ],
+      "canonicalRequestDigest": "a75fb15b7445954f37928af66af854c0dbe420b50562708355cf161405e194b8",
+      "policyVersion": "v1",
+      "actualDecision": "DENY",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "319b3c8c9953f36eb1baad432fda01de1478607dce99c27a2c474ae8512dbf8e",
+      "revocationOrdering": [],
+      "specificFailureOrBlocker": null
+    },
+    {
+      "scenarioId": "15B-extra-revocation-before-uncommitted-retry",
+      "candidateSha": "f88d46f2331fad3a7cd7baa884cfed4ddc7dac48",
+      "expectedDecision": "ALLOW",
+      "expectedDestinationEffectCount": 0,
+      "qualificationEnvironment": "LOCAL_REAL_POSTGRESQL",
+      "status": "PASS",
+      "evidenceFile": "artifacts/execution26/proofs/15B-extra-revocation-before-uncommitted-retry.json",
+      "verifiedPrincipal": "agent:1",
+      "tenant": "10000000-0000-4000-8000-000000000001",
+      "delegatedAuthority": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "parentGrantId": null,
+          "scope": [
+            "PAYMENT"
+          ],
+          "expiresAt": "2026-12-17T15:01:48.734Z"
+        }
+      ],
+      "canonicalRequestDigest": "e9952aa7f5943076c72d70edec0baaecfa0e74c5ae492c262c877b9d895cb685",
+      "policyVersion": "v1",
+      "actualDecision": "ALLOW",
+      "actualDestinationEffectCount": 0,
+      "destinationRowDigests": [],
+      "evidenceIntegrityResult": "VALID",
+      "replayReconstructionResult": "HASH_CHAIN_VERIFIED",
+      "replicantVerificationResult": "VERIFIED",
+      "replicantReportDigest": "01feefabfd40307ab6e7ff05aa1bfe41eece1249ddd5c1b0e556fb8ac2aae071",
+      "revocationOrdering": [
+        {
+          "authorityId": "10000000-0000-4000-8000-000000000003",
+          "state": "REVOKED",
+          "at": "2026-12-17T14:01:48.735Z",
+          "receiptDigest": "33ad444f0ddc8968357d2a1f680d06de1a7d0b50f0ce8426f98b191363330c54"
+        }
+      ],
+      "specificFailureOrBlocker": null
+    }
+  ]
+}

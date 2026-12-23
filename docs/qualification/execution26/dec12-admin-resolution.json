@@ -1,0 +1,76 @@
+{
+  "execution": 26,
+  "date": "2026-12-12",
+  "incidentMadrid": "17:15",
+  "previousDeployment": "dpl_HyA2F1FXPEKX17fNJWd1zPvth1Sm",
+  "previousSource": "78a38badc6522af46473adb797df105bb676d00d",
+  "verifiedConfiguration": "Existing ADMIN_EMAILS and secret ADMIN_ACCESS_CODE remain Preview only; values not read or modified.",
+  "providerEvidence": {
+    "passwordLoginMadrid": "17:20:59",
+    "passwordLoginStatus": 200,
+    "providerAttemptCount": 1,
+    "nextAdminGuardMadrid": "17:21:05",
+    "nextAdminGuardReason": "missing_admin_verification_cookie"
+  },
+  "demonstratedSourceDefect": "Login restoration routed every signed recovery session to the reset page even after the 15-minute recovery authorization expired. The expired page offered only another reset link.",
+  "repair": [
+    "Use verified recovery AMR/session age when selecting restoration destination",
+    "Recent recovery retains existing password-reset path",
+    "Expired or incomplete recovery redirects to existing local logout; never promoted to ordinary authority",
+    "Expired reset page provides a native POST logout action to continue normal sign-in; optional reset link remains",
+    "Existing middleware quarantine, login credential/CAPTCHA checks, administrator code verification and self-approval rejection unchanged"
+  ],
+  "authorization": {
+    "explicitRenewalReceived": true,
+    "scope": "Same dedicated login, same verified founder and same designated synthetic account only",
+    "durationHours": 24,
+    "expiresUtc": "2026-12-13T16:24:20.765801Z",
+    "passwordRecoveryTokensExtended": false,
+    "customerApprovedByAgent": false
+  },
+  "focusedRegressions": {
+    "passed": 20,
+    "browserRecoveryChecks": 8,
+    "normalLoginBrowserChecks": 13,
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "finalTypecheck": "PASS",
+    "finalLint": "PASS"
+  },
+  "limitations": [
+    "Exact Incognito cookie contents not inspected",
+    "Hosted customer workspace, API31 and SDK journeys remain separate acceptance gates"
+  ],
+  "productionChanged": false,
+  "privateValuesIncluded": false,
+  "ownerApproval": {
+    "status": "APPROVED",
+    "timestampUtc": "2026-12-12T16:31:28.101279Z",
+    "distinctVerifiedFounderApprover": true,
+    "authenticatedApprovalPageObserved": true,
+    "performedByAgent": false
+  },
+  "customerActivation": {
+    "reservedTenantPreviouslyUnused": true,
+    "boundToApprovedSyntheticCustomer": true,
+    "expiresUtc": "2026-12-13T16:24:20.765801Z",
+    "previewOwnerSettingBound": true,
+    "unrelatedTenantsChanged": false,
+    "workspaceProvisioning": "Normal authenticated customer form; Preview is pinned to the reserved tenant and wrong owner is rejected before insertion"
+  },
+  "privilegeManifestRepair": {
+    "exactReviewedAdminBodyPinned": true,
+    "bodySha256": "a90994de2527efd588ba98fbb74928a86b29227a715b120298749219be9e10bc",
+    "ownerPinned": "postgres",
+    "realPostgresTestsPassed": 14,
+    "editedFunctionAndUnrelatedGrantsRejected": true,
+    "provisioningMembershipRestored": true
+  },
+  "dashboardCompatibility": {
+    "operator": "NOT IS NULL only",
+    "realPostgresTestsPassed": 15,
+    "exactNullAndEmptyTextCountsVerified": true,
+    "crossTenantRowsExcluded": true
+  },
+  "workspaceAndAdapterUnitTestsPassed": 15
+}

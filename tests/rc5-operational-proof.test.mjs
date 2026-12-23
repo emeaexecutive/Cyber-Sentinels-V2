@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { harness } from "./fixtures/sign-out-session.mjs";
 
 import { publicEndpointContracts } from "../lib/api/public-endpoint-inventory.ts";
 import { buildEvidenceGraphDemo, validateEvidenceGraphContinuity } from "../lib/evidence-graph/evidence-graph.ts";
@@ -56,13 +58,16 @@ test("Provider Operations uses the five RC5 classifications and normalized healt
   assert.match(readiness, /export function providerRealityState/);
 });
 
-test("homepage contains five restrained sections and two bounded CTAs", async () => {
+test("homepage contains restrained sections and collapsed governance details and two bounded CTAs", async () => {
   const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
-  assert.equal((source.match(/<Link\s/g) ?? []).length, 2);
+  const homepage = renderToStaticMarkup(await harness().load("app/page.tsx").default()).replace(/&#x27;|&apos;|&amp;apos;/g, "'");
+  assert.ok((source.match(/<section/g) ?? []).length <= 3);
+  assert.match(source, /<HomepageGovernanceDetails/);
+  assert.equal((source.match(/brand-primary-action/g) ?? []).length, 1);
+  assert.equal((source.match(/brand-secondary-action/g) ?? []).length, 1);
   assert.equal((source.match(/<LifecycleDiagram/g) ?? []).length, 0);
   assert.equal((source.match(/<ComparisonCard/g) ?? []).length, 0);
-  for (const phrase of ["Operational Trust Infrastructure", "Identity", "Authority", "Action", "Decision", "Replay"]) assert.match(source, new RegExp(phrase, "i"));
+  for (const phrase of ["Operational Trust Infrastructure", "Identity", "Authority", "Action", "Decision", "Replay"]) assert.match(homepage, new RegExp(phrase, "i"));
 });
 
 test("public API contract is versioned, traceable, paginated and duplicate registry POST is removed", async () => {

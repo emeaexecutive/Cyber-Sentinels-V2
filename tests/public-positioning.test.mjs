@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import {harness} from "./fixtures/sign-out-session.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -37,30 +39,24 @@ test("homepage uses the approved category, supporting statement and restrained c
   const home = await read("app/page.tsx");
 
   assert.match(home, /Before an AI agent acts, prove it has the authority to do so\./);
-  assert.match(
-    home,
-    /Cyber Sentinels checks who or what is acting, what it is trying to do, and whether it has authority under the current policy\./,
-  );
-  assert.match(home, /Every decision keeps the evidence needed for audit and Replay\./);
+  assert.match(home, /Cyber Sentinels checks whether AI agents are authorised to act and keeps a record of each decision\./);
+  assert.match(home, /Review who had authority, what was decided and what happened next\./);
   assert.match(home, /Request a demo/);
   assert.match(home, /Explore the API/);
 });
 
-test("public capability vocabulary is grouped into no more than four themes", async () => {
-  const home = await read("app/page.tsx");
-  const contextMatches = home.match(/title: "(?:AI agent|Data|Infrastructure|Human)"/g) ?? [];
-
-  assert.equal(contextMatches.length, 4);
-  for (const description of [
-    "Can this agent approve this €20,000 payment?",
-    "Can this agent export these customer records?",
-    "Can this agent change this Production configuration?",
-    "Can this person approve this action for this organisation?",
+test("homepage links to concise agent and capability summaries", async () => {
+  const directory = await read("components/agent-links.tsx");
+  for (const [name, path] of [
+    ["KYA", "/platform/kya"],
+    ["LOOKOUT", "/tenente-swarm#lookout"],
+    ["TENENTE Swarm", "/tenente-swarm"],
+    ["REPLICANT", "/platform#replicant"],
+    ["CIPHER", "/platform#cipher"],
   ]) {
-    assert.match(home, new RegExp(description.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.ok(directory.includes(`name: "${name}", path: "${path}"`), name);
   }
-
-  assert.doesNotMatch(home, /machine learning|predictive certainty/i);
+  assert.doesNotMatch(directory, /machine learning|predictive certainty/i);
 });
 
 test("investor page uses approved restrained positioning and interest wording", async () => {
@@ -76,9 +72,8 @@ test("investor page uses approved restrained positioning and interest wording", 
 });
 
 test("About and Platform use approved TENENTE wording and state qualification limits", async () => {
-  const [about, aboutMetadata, platform, metadata] = await Promise.all([
+  const [about, platform, metadata] = await Promise.all([
     read("app/about-us/page.tsx"),
-    read("app/about/page.tsx"),
     read("app/platform/page.tsx"),
     read("lib/search/metadata.ts"),
   ]);
@@ -90,7 +85,7 @@ test("About and Platform use approved TENENTE wording and state qualification li
   assert.match(about, /TENENTE is the product direction within Cyber Sentinels/);
   assert.doesNotMatch(about, /Hiring Security, Session Integrity/);
   assert.match(about, /href="\/platform#agent-authority"/);
-  assert.match(aboutMetadata, /alternates: \{ canonical: "\/about" \}/);
+  assert.equal(harness().load("app/about/page.tsx").metadata.alternates.canonical, "/about");
 
   assert.match(
     platform,
@@ -99,11 +94,14 @@ test("About and Platform use approved TENENTE wording and state qualification li
   assert.match(platform, /ALLOW · REVIEW · DENY/);
   assert.match(platform, /Replay/);
   assert.match(platform, /Trust Memory™/);
-  assert.match(platform, /local test coverage, which does not establish hosted or Production readiness/);
-  assert.match(platform, /Swarm cancellation and emergency containment remain under qualification and are not Production-qualified/);
+  assert.match(platform, /Local test coverage does not establish hosted or Production readiness/);
+  assert.match(platform, /Hosted swarm enforcement and emergency-stop operations are subject to release validation/);
+  assert.match(platform, /La aplicación alojada de controles de enjambre y las operaciones de parada de emergencia están sujetas a la validación de lanzamiento/);
   assert.match(platform, /Capabilities are qualified individually/);
-  assert.match(platform, /alternates: \{ canonical: "\/platform" \}/);
-  assert.match(platform, /title: platformTitle/);
+  const generated=await harness().load("app/platform/page.tsx").generateMetadata();
+  assert.equal(generated.alternates.canonical,"/platform");
+  assert.deepEqual(generated.alternates.languages,{en:"/platform",es:"/es/platform","x-default":"/platform"});
+  assert.ok(typeof generated.title === "string" && generated.title.includes("Cyber Sentinels"));
   assert.match(metadata, /Cyber Sentinels helps organisations determine whether AI agents are authorised to act under current policy and preserve evidence of the decision\./);
 });
 
@@ -192,3 +190,39 @@ test("required no-blueprint documents and truth classification exist", async () 
   assert.match(truthMatrix, /## Public positioning claim register/);
   assert.match(truthMatrix, /public capability vocabulary only/i);
 });
+
+for (const locale of ["en", "es"]) {
+  test(`bilingual agent links resolve to rendered content (${locale})`, async () => {
+    const h = harness({ locale });
+    const prefix = locale === "es" ? "/es" : "";
+    const render = async (path) => renderToStaticMarkup(await h.load(path).default());
+    const app = locale === "es" ? "app/es" : "app";
+    const home = await render(`${app}/page.tsx`);
+    const platform = await render(`${app}/platform/page.tsx`);
+    const swarm = await render(`${app}/tenente-swarm/page.tsx`);
+    const trust = await render(`${app}/trust/page.tsx`);
+
+    assert.match(home, locale === "es" ? /Agentes y capacidades/ : /Agents and capabilities/);
+    for (const [href, destination] of [
+      ["/platform/kya", null],
+      ["/tenente-swarm", null],
+      ["/tenente-swarm#lookout", swarm],
+      ["/tenente-swarm#alsamora", swarm],
+      ["/tenente-swarm#viacamp", swarm],
+      ["/tenente-swarm#chiriveta", swarm],
+      ["/platform#replicant", platform],
+      ["/platform#cipher", platform],
+      ["/platform#agent-authority", platform],
+      ["/trust#trust-memory", trust],
+    ]) {
+      assert.ok(home.includes(`href="${prefix}${href}"`), href);
+      if (destination) {
+        const anchor = href.split("#")[1];
+        assert.equal(destination.split(`id="${anchor}"`).length, 2, href);
+      }
+    }
+    assert.ok(platform.includes(`href="${prefix}/cipher"`));
+    assert.ok(platform.includes(`href="${prefix}/verification-replay"`));
+    assert.match(swarm, locale === "es" ? /pago simulado/ : /simulated payment/);
+  });
+}
