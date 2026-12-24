@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { StructuredData } from "@/components/search/structured-data";
 import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID, publicSocialMetadata } from "@/lib/search/metadata";
 import { RESOURCE_ROOT, conceptDestinations, securityResources } from "@/lib/search/resources";

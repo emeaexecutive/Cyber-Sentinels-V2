@@ -2,7 +2,7 @@
 import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metadata";
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { PublicDisclosure } from "@/components/public-disclosure";
 import { ArchitectureBlock, TrustFlow, VisualFrame } from "@/components/i18n/es/enterprise-visuals";
 import { StructuredData } from "@/components/search/structured-data";

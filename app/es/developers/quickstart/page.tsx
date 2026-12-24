@@ -2,7 +2,7 @@
 import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metadata";
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import type { Metadata } from "next";
 
 const spanishPageMetadata: Metadata = {
@@ -20,7 +20,7 @@ export default function DeveloperQuickstartPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-cyan-200">{"API de confianza de agentes externos · V1"}</p>
       <h1 className="mt-3 text-4xl font-semibold">{"Agent Alpha: decisión, recibo y reconstrucción"}</h1>
       <p className="mt-4 max-w-3xl text-zinc-400">{"Este recorrido ejecutable fuera de producción crea un agente vinculado al cliente de API, demuestra la posesión de una clave Ed25519, concede autoridad acotada y con caducidad mediante un administrador autorizado y solicita ALLOW y DENY al Trust Fabric canónico. Registrarse no prueba la identidad ni concede autoridad; cada acción de impacto posterior exige una evaluación nueva."}</p>
-      <div className="mt-5 flex gap-4 text-sm"><Link className="underline" href="/developers/api-keys">{"Crear una clave de API"}</Link><Link className="underline" href={"/es/developers/api-reference"}>{"Referencia de OpenAPI"}</Link><a className="underline" href="/api/v1/openapi.json">{"Ver el JSON original de OpenAPI"}</a></div>
+      <div className="mt-5 flex gap-4 text-sm"><Link className="underline" href="/developers/api-keys">{"Crear una clave de API"}</Link><Link className="underline" href={"/es/developers/api-reference"}>{"Referencia de OpenAPI"}</Link><a className="underline" href="/documents/cyber-sentinels-public-api.openapi.json">{"Ver el JSON original de OpenAPI"}</a></div>
 
       <ol className="mt-10 grid gap-8">
         <li><h2 className="text-xl font-semibold">{"1. Obtener una clave de API"}</h2><p className="mt-2 text-sm text-zinc-400">{"Inicie sesión, abra Desarrolladores → Claves de API y aplique mínimo privilegio. El agente necesita agents:write, agents:verify, authority:read, trust:request, trust:read y outcomes:write. La gestión de autoridad y la revisión supervisada usan claves separadas de propietario o administrador con authority:write y review:read/review:write. Mantenga las claves de una sola visualización en variables del servidor. Si pierde una, rótela: no puede volver a mostrarse. El script rechaza claves reales y servidores de producción."}</p></li>

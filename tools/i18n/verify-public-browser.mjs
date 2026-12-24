@@ -3,6 +3,7 @@ import {mkdirSync,writeFileSync,readFileSync,readdirSync,existsSync} from 'node:
 import {chromium} from '@playwright/test';
 import {canonicalPublicRoutes,protectedRoutePrefixes,routeMatchesPrefix} from '../../lib/navigation/route-visibility.ts';
 import {getPublishedPublicEquivalents} from '../../lib/i18n/public-locales.ts';
+import {additionalPublicPages} from '../../lib/navigation/website-publication.ts';
 
 const origin=process.env.PUBLIC_BROWSER_ORIGIN??'http://127.0.0.1:4340';
 assert.ok(/^http:\/\/(127\.0\.0\.1|localhost):4340$/.test(origin),'Local read-only public browser qualification only');
@@ -74,6 +75,27 @@ try{
       if(screenshots.has(path))await page.screenshot({path:`${out}/${viewport}-${path.replaceAll('/','-')}.png`,fullPage:true});
       assert.equal(await page.evaluate(()=>innerWidth),width);
       report.browser.push({viewport,width,height,path,lang:expected,overflow,heading});
+    }
+    await page.close();
+  }
+  // Additional exact, non-indexed informational pages retain their source copy.
+  // Explicit English fallback is verified rather than asserted to be translated.
+  for(const [viewport,width,height] of [['mobile',390,844],['desktop',1440,1000]]){
+    const page=await context.newPage({viewport:{width,height}});
+    page.on('pageerror',error=>report.pageErrors.push({viewport,message:error.message}));
+    for(const source of additionalPublicPages)for(const locale of ['en','es']){
+      const path=(locale==='es'?'/es':'')+source;
+      const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+      assert.equal(response.status(),200,path);await page.locator('main h1').first().waitFor();
+      const fallback=locale==='es'&&source!=='/privacy/cookies';
+      assert.equal(new URL(page.url()).pathname,fallback?'/es/unavailable':path);
+      assert.equal(await page.locator('html').getAttribute('lang'),locale,path);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,path);
+      if(fallback)assert.equal(await page.getByRole('link',{name:'Continuar en inglés',exact:true}).getAttribute('href'),source);
+      for(const href of await page.locator('main a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))))if(href?.startsWith('/')&&!href.startsWith('//'))targets.add(href);
+      const body=await page.content();html.set(new URL(page.url()).pathname,body);
+      if(viewport==='mobile')report.http.push({path,status:response.status(),finalPath:new URL(page.url()).pathname,scope:fallback?'EXPLICIT_ENGLISH_FALLBACK':'EXACT_PUBLIC_INFORMATION'});
+      report.browser.push({viewport,width,height,path,lang:locale,fallback,overflow:false,heading:await page.locator('main h1').first().innerText()});
     }
     await page.close();
   }

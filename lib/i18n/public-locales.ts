@@ -9,7 +9,7 @@ export const publicLocales = {
 } as const;
 
 export type PublicLocale = keyof typeof publicLocales;
-type CanonicalPublicPath = (typeof canonicalPublicRoutes)[number];
+type CanonicalPublicPath = (typeof canonicalPublicRoutes)[number] | "/privacy/cookies";
 
 const publishedSpanishPages: Readonly<Partial<Record<CanonicalPublicPath, `/es${string}`>>> = {
   "/tenente-swarm": "/es/tenente-swarm",
@@ -27,6 +27,7 @@ const publishedSpanishPages: Readonly<Partial<Record<CanonicalPublicPath, `/es${
   "/careers": "/es/careers",
   "/accessibility": "/es/accessibility",
   "/privacy": "/es/privacy",
+  "/privacy/cookies": "/es/privacy/cookies",
   "/terms": "/es/terms",
   "/cookies": "/es/cookies",
   "/legal": "/es/legal",
@@ -64,6 +65,7 @@ const publishedEnglishResourcePaths = new Set(
   securityResources.map(({ slug }) => `${RESOURCE_ROOT}/${slug}`),
 );
 const englishOnlyFallbackPaths = new Set([
+  "/trust-principles",
   "/login",
   "/demo",
   "/verify/candidate",
@@ -81,7 +83,7 @@ for (const [source, translated] of Object.entries(publishedSpanishPages)) {
 }
 
 export function getPublishedPublicEquivalents(sourcePath: string): Partial<Record<PublicLocale, string>> {
-  if (!canonicalPaths.has(sourcePath)) return {};
+  if (!canonicalPaths.has(sourcePath) && sourcePath !== "/privacy/cookies") return {};
   const spanishPath = publishedSpanishPages[sourcePath as CanonicalPublicPath];
   return {
     en: sourcePath,
