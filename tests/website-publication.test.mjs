@@ -60,4 +60,5 @@ test('shared privacy-policy view has a reviewed locale mapping; English-only pag
  for(const p of ['/trust-principles','/verification-receipts'])assert.equal(i.resolveSpanishRequestPath('/es'+p).kind,'unavailable');
  assert.equal(i.publicEnglishFallbackHref('/trust-principles'),'/trust-principles');
  assert.equal(i.publicEnglishFallbackHref('//untrusted.example'),'/');
+ assert.equal(i.localizedPublicHref('/contact?source=kept#contact','es'),'/es/enterprise-access?source=kept&intent=intro_call#contact');
 });

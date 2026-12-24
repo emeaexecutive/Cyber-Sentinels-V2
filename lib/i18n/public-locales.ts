@@ -140,6 +140,10 @@ export function localizedPublicHref(href: string, locale: PublicLocale) {
     return locale === "en" ? publicEnglishFallbackHref(parsed.searchParams.get("path")) : href;
   }
   const sourcePath = getSpanishSourcePath(parsed.pathname) ?? parsed.pathname;
+  if (sourcePath === "/contact") {
+    parsed.searchParams.set("intent","intro_call");
+    return `${locale === "es" ? "/es" : ""}/enterprise-access${parsed.search}${parsed.hash}`;
+  }
   if (locale === "en") return `${sourcePath}${parsed.search}${parsed.hash}`;
 
   const translatedPath = getPublishedPublicEquivalents(sourcePath).es;

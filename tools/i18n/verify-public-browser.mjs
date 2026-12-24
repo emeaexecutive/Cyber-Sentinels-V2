@@ -130,11 +130,22 @@ try{
   report.browser.push({name:'Language navigation retains intent/hash across document reload',passed:true});
   const form=page.locator('main form').filter({has:page.locator('input[name="work_email"]')});
   let submissions=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/enterprise-access'))submissions++;});
-  const submit=form.locator('button[type=submit]');if(await submit.isEnabled())await submit.click();
-  assert.equal(submissions,0,'Empty required fields must not dispatch a form request');
-  report.browser.push({name:'Invalid empty Contact form causes zero API submissions',passed:true});
+  const formProfile=readFileSync('app/enterprise-access/page.tsx','utf8').match(/const enterpriseFormEnabled = (true|false);/);
+  assert.ok(formProfile,'Contact publication profile must be explicit');
+  if(formProfile[1]==='true'){
+    const submit=form.locator('button[type=submit]');if(await submit.isEnabled())await submit.click();
+    assert.equal(submissions,0,'Empty required fields must not dispatch a form request');
+    report.browser.push({name:'Invalid empty Contact form causes zero API submissions',passed:true});
+  }else{
+    assert.equal(await form.count(),0,'Unpublished form must not become an active control');
+    await page.getByText('El formulario seguro no está habilitado en esta edición pública.',{exact:false}).waitFor();
+    assert.match(await page.getByRole('link',{name:'Escribir a la dirección',exact:true}).getAttribute('href'),/^mailto:emeaexecutive@icloud\.com\?/);
+    assert.equal(submissions,0);
+    report.browser.push({name:'Explicit website Contact profile retains unavailable notice/mailto and zero API submissions',passed:true,formValidation:'NOT_RUN_FORM_NOT_PUBLISHED'});
+  }
   const spoof=await context.request.get(origin+'/platform',{headers:{'x-public-locale':'es','x-public-source-path':'/admin'}});assert.match(await spoof.text(),/<html[^>]*lang="en"/);
-  const fallback=await context.request.get(origin+'/es/demo');assert.match(fallback.url(),/\/es\/unavailable/);assert.match(await fallback.text(),/Continuar en ingl/);
+  const fallback=await context.request.get(origin+'/es/demo');assert.match(fallback.url(),/\/es\/unavailable/);const fallbackBody=await fallback.text();assert.match(fallbackBody,/Continuar en ingl/);
+  assert.doesNotMatch(fallbackBody,/<a\b[^>]*href="\/demo"/);assert.match(fallbackBody,/tampoco está publicado/);
   report.browser.push({name:'Spoofed locale headers denied; untranslated account/demo route has explicit fallback',passed:true});
   report.passedPublicRendering=report.pageErrors.length===0&&report.assetFailures.length===0;
   report.hostedWorkflowQualified=false;
