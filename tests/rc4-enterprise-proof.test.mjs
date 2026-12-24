@@ -1,3 +1,4 @@
+import { assertConciseWebsiteHome } from "./fixtures/concise-website-home.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -89,15 +90,9 @@ test("operational performance profile preserves six RC4 paths and adds three RC5
   assert.equal(database.slowOperationCount, 1);
 });
 
-test("homepage is action-led with five sections, two bounded CTAs and no blueprint visual", async () => {
-  const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
-  assert.equal((source.match(/<Link/g) ?? []).length, 2);
-  assert.equal((source.match(/<LifecycleDiagram/g) ?? []).length, 0);
-  assert.equal((source.match(/<ComparisonCard/g) ?? []).length, 0);
-  for (const outcome of ["Operational Trust Infrastructure", "ALLOW · REVIEW · DENY", "Keep the proof and Replay trail.", "Trust is contextual to the action"]) {
-    assert.match(source, new RegExp(outcome, "i"));
-  }
+test("approved concise website homepage retains bounded decisions, agent links and evidence navigation", async () => {
+  await assertConciseWebsiteHome();
+
 });
 
 test("demo presents one canonical fourteen-question cross-Epic Enterprise Trust journey", async () => {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { ArchitectureBlock as EnglishArchitectureBlock, DecisionFlow as EnglishDecisionFlow, VisualFrame as EnglishVisualFrame } from "@/components/enterprise-visuals";
 import { ArchitectureBlock as SpanishArchitectureBlock, DecisionFlow as SpanishDecisionFlow, VisualFrame as SpanishVisualFrame } from "@/components/i18n/es/enterprise-visuals";
 import { ExecutiveSummary } from "@/components/executive-summary";

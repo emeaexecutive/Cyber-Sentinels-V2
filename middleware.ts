@@ -1,6 +1,8 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isIndexablePublicRoute } from "@/lib/navigation/route-visibility";
+import { isPublicWebsiteGraphic } from "@/lib/navigation/public-graphics";
+import {additionalPublicPages,isExactPublicDocument} from "@/lib/navigation/website-publication";
 import {
   getAdminEmailsEnv,
   getPublicSupabaseEnv,
@@ -277,7 +279,12 @@ function isEmailVerified(user: unknown) {
   return Boolean(candidate.email_confirmed_at || candidate.confirmed_at);
 }
 
-function isWebsiteReleaseAllowedPath(pathname: string) {
+function isWebsiteReleaseAllowedPath(pathname: string, method: string) {
+  if (isPublicWebsiteGraphic(pathname, method)) return true;
+  if (isExactPublicDocument(pathname,method)) return true;
+  if (additionalPublicPages.some(path => path === pathname || `/es${path}` === pathname)) {
+    return method === "GET" || method === "HEAD";
+  }
   if (pathname.startsWith("/api/")) {
     return pathname === "/api/consent" || pathname.startsWith("/api/consent/");
   }
@@ -399,9 +406,24 @@ export async function middleware(req: NextRequest) {
 
 async function applicationMiddleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  if (WEBSITE_RELEASE_ONLY) {
+    const consentEndpoint = pathname === "/api/consent" || pathname.startsWith("/api/consent/");
+    if (!["GET","HEAD"].includes(req.method) && !consentEndpoint) return protectedSurfaceUnavailable(req);
+    const sourcePath = pathname.startsWith("/es/") ? pathname.slice(3) : pathname;
+    if (additionalPublicPages.some(path => path === sourcePath) && !["GET","HEAD"].includes(req.method)) {
+      return protectedSurfaceUnavailable(req);
+    }
+    if (["/contact","/es/contact"].includes(pathname)) {
+      if (!["GET","HEAD"].includes(req.method)) return protectedSurfaceUnavailable(req);
+      const destination = new URL(req.nextUrl.href);
+      destination.pathname = pathname.startsWith("/es/") ? "/es/enterprise-access" : "/enterprise-access";
+      destination.searchParams.set("intent","intro_call");
+      return NextResponse.redirect(destination);
+    }
+  }
   const spanishRoute = resolveSpanishRequestPath(pathname);
   if (spanishRoute.kind === "translated") {
-    if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname)) {
+    if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname, req.method)) {
       return protectedSurfaceUnavailable(req);
     }
     const requestHeaders = trustedLocaleHeaders(req, "es", spanishRoute.sourcePath);
@@ -425,7 +447,7 @@ async function applicationMiddleware(req: NextRequest) {
     );
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname)) {
+  if (WEBSITE_RELEASE_ONLY && !isWebsiteReleaseAllowedPath(pathname, req.method)) {
     return protectedSurfaceUnavailable(req);
   }
   const boundary = approvalBoundary(pathname, req.method);

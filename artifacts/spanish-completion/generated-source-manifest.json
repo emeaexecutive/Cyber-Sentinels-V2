@@ -18,7 +18,7 @@
       "source": "components/enterprise-cta-group.tsx",
       "destination": "components/i18n/es/enterprise-cta-group.tsx",
       "displayEdits": 2,
-      "sourceHash": "6479ca31986ba588a27f95e6d22991ba806442da89bb9e23066ced09fc702005"
+      "sourceHash": "7cfc8940b056ac78a52e8924fe3e322f18c0f0fcf3fbc9e10da825a3ac30bc65"
     },
     {
       "source": "components/search/security-resource.tsx",
@@ -42,103 +42,103 @@
       "source": "app/solutions/page.tsx",
       "destination": "app/es/solutions/page.tsx",
       "displayEdits": 39,
-      "sourceHash": "328ac3d25df826c3e7c04484cb9af62103aa82282c90a9b16b863b67a7b0851d"
+      "sourceHash": "a09bd84e3db8c1c27b9bf866492176d68c37d5731028894dd14583734618f13b"
     },
     {
       "source": "app/trust/page.tsx",
       "destination": "app/es/trust/page.tsx",
       "displayEdits": 111,
-      "sourceHash": "87d32ebd2051f69941c9f4849ba7ed46ea02b64537652c07fd7884f5ef9381c6"
+      "sourceHash": "98b0c649fd60f544e8b1f60ca762ccc011ef146b6559dd812f632156d8501281"
     },
     {
       "source": "app/trust/data-sovereignty/page.tsx",
       "destination": "app/es/trust/data-sovereignty/page.tsx",
-      "displayEdits": 51,
+      "displayEdits": 52,
       "sourceHash": "61784c59e28b26092039d3e479837dc6659fe970d158581fab2063dc85b66085"
     },
     {
       "source": "app/verification-replay/page.tsx",
       "destination": "app/es/verification-replay/page.tsx",
       "displayEdits": 78,
-      "sourceHash": "f49cea80f4898d81029a9e9f76094da6e4cf10de0bc03bd53dc890b7af57d6e1"
+      "sourceHash": "30ab9b765693c85546d937d71f4bc0eb8a03c5f8a92bb9801f9a91b62ed39d57"
     },
     {
       "source": "app/enterprise/page.tsx",
       "destination": "app/es/enterprise/page.tsx",
       "displayEdits": 60,
-      "sourceHash": "420ff441770ad2243080b825f8c40b3190fd6d6552f8f2fbee6c259f38bf06f6"
+      "sourceHash": "d274e42d99d4fa366266cacf054062948ad417a1055afb7feae4dd4c6fe6a044"
     },
     {
       "source": "app/enterprise/agent-governance/page.tsx",
       "destination": "app/es/enterprise/agent-governance/page.tsx",
       "displayEdits": 34,
-      "sourceHash": "0802e16358ec4fb2d8d91b6bc9706b7abb1b4b50083207249ab0c320f1fb8102"
+      "sourceHash": "99e5b7336ac17b604a0747b82ef58be3f578bcb067d19d10233fe5b6f0358630"
     },
     {
       "source": "app/enterprise/buyer-documentation/page.tsx",
       "destination": "app/es/enterprise/buyer-documentation/page.tsx",
       "displayEdits": 90,
-      "sourceHash": "6649849aeff3afd2b7d20b7eceb7c8a2bcbf8c64dc529763ebbfa7f8387b6629"
+      "sourceHash": "9e243e3131f40ef7d1c48cd4290e0588da046577f013a1d523f85e7f1c386342"
     },
     {
       "source": "app/enterprise/hiring-security/page.tsx",
       "destination": "app/es/enterprise/hiring-security/page.tsx",
       "displayEdits": 44,
-      "sourceHash": "f3afb87a477800e3ef24d46b6f600e024e51bed8de4103654aa5a8295f9859c4"
+      "sourceHash": "dc02abeda645c54ea8944e6e38e356f61ea6d3d12e4872037e7a67daae8866df"
     },
     {
       "source": "app/enterprise/pilot/page.tsx",
       "destination": "app/es/enterprise/pilot/page.tsx",
       "displayEdits": 106,
-      "sourceHash": "32741d299248fcaca132293d3ecc07bf75bce1b4a48f93838a69b2b0d6fd6d1f"
+      "sourceHash": "a449bbf00fdb7d1cca2f90d33fdd7fe24275938ea1e198593a5eafb9b8afc966"
     },
     {
       "source": "app/enterprise/pilot-checklist/page.tsx",
       "destination": "app/es/enterprise/pilot-checklist/page.tsx",
       "displayEdits": 62,
-      "sourceHash": "61083cce7f65787549b0e656e5c0a0afa58d6660fbdad001f6c426d5cf6deefc"
+      "sourceHash": "9728df116871698c20ec54d7f1b0e688d2c73a33829c3a67a36e8bd2b3d66ef0"
     },
     {
       "source": "app/developers/page.tsx",
       "destination": "app/es/developers/page.tsx",
-      "displayEdits": 69,
-      "sourceHash": "32ce53c2c4972abd1785029c6374931fe36782f05dcc8dcecf3cb87d03f25767"
+      "displayEdits": 70,
+      "sourceHash": "2d3925801d802742c200e1db9cdd25baff67708a6601d00ea2a4005879aef8a5"
     },
     {
       "source": "app/developers/docs/page.tsx",
       "destination": "app/es/developers/docs/page.tsx",
       "displayEdits": 52,
-      "sourceHash": "e35a2e12ef268cc6e012cc386500ee1e1b509f9aa5cc9f1fe2ce266f4e11f55d"
+      "sourceHash": "9f2484d2841a83ab251c6d8aced000d5fe445e273944825e0da03ee6451d20ef"
     },
     {
       "source": "app/developers/authentication/page.tsx",
       "destination": "app/es/developers/authentication/page.tsx",
       "displayEdits": 33,
-      "sourceHash": "8a7ac2117643d20bda1125c0b1d11a771cfd600af6e391b9af5a26a3cb62c2d1"
+      "sourceHash": "f7988eddf066c8c8f4933394b1d0895aff0ffaa6bfd5cbeec5ec010436beb1fa"
     },
     {
       "source": "app/developers/api-reference/page.tsx",
       "destination": "app/es/developers/api-reference/page.tsx",
       "displayEdits": 35,
-      "sourceHash": "9f38cde063eb2cfa7963055e346cb743e4aeea1d45e5d4c21a6f78a224f58953"
+      "sourceHash": "4d418b076b4f69ecbfbec2dd9dbc07f8c7c33689bfe362f2a3d636fb31fb8083"
     },
     {
       "source": "app/developers/quickstart/page.tsx",
       "destination": "app/es/developers/quickstart/page.tsx",
       "displayEdits": 44,
-      "sourceHash": "8e9cd617a0f7f3fb6a77238b1bdd95bfde678c1d1f6ce9e8b9e4f1eb2ca0400d"
+      "sourceHash": "b5a8ed6ac3a84a8de364245ea304c46495a2a26f4bc6d490a0325654510207f1"
     },
     {
       "source": "app/governance/page.tsx",
       "destination": "app/es/governance/page.tsx",
-      "displayEdits": 26,
-      "sourceHash": "652bc143016c0098d97581efe06838c9258dc74d2ef070fc00f5223747bdc2b0"
+      "displayEdits": 27,
+      "sourceHash": "707faee2297f7843cc5ade6cfa7daae1d945fbaab8e8738fbf4d9422172ea4dc"
     },
     {
       "source": "app/resources/agent-security/page.tsx",
       "destination": "app/es/resources/agent-security/page.tsx",
       "displayEdits": 26,
-      "sourceHash": "8fa92692d422ce8de10afa7082e3dcf495f2c0334b6856f493348db774400353"
+      "sourceHash": "73458973719ad636f84b456d3824ae0d33915703fd0db69a8bdb7b63e464c66c"
     },
     {
       "source": "app/resources/agent-security/[slug]/page.tsx",
@@ -150,37 +150,37 @@
       "source": "app/documents/page.tsx",
       "destination": "app/es/documents/page.tsx",
       "displayEdits": 50,
-      "sourceHash": "7f788768526cf2a7bf98bd61402f399b666363cde1c57595964896bab955b47c"
+      "sourceHash": "8a54432bbdfbe4266e2646a223fd7fa59d9312932624f55ce53a33b1b3c207d3"
     },
     {
       "source": "app/documents/operational-trust-whitepaper/page.tsx",
       "destination": "app/es/documents/operational-trust-whitepaper/page.tsx",
       "displayEdits": 79,
-      "sourceHash": "ca58d7583969658838d8d0cb472b0a8f78366eabcab9467ec0c48830b809b4b6"
+      "sourceHash": "7c51a33e6b9b38cb2e17cce15bb026ba742446dd7dfef38f665ea9b2bf05e0b8"
     },
     {
       "source": "app/methodology/page.tsx",
       "destination": "app/es/methodology/page.tsx",
       "displayEdits": 34,
-      "sourceHash": "722f0ef843ba6e3fc166b1ce2b4fbee2884d28bd5f6b8433b977cfd86cd2a6ea"
+      "sourceHash": "84a100f25061214d62d97decc496f26ae62000b56b953ec6e70ff3bb69512114"
     },
     {
       "source": "app/journal/page.tsx",
       "destination": "app/es/journal/page.tsx",
       "displayEdits": 24,
-      "sourceHash": "547169bcf2841e332cdfcf2eced8ca15ac0dd679f05ca80634a15729de142d7a"
+      "sourceHash": "13af32220b94008a046a7acc4615f51003ee477f2a15fdf9c62ffb1867ab2314"
     },
     {
       "source": "app/about-us/page.tsx",
       "destination": "app/es/about/page.tsx",
       "displayEdits": 29,
-      "sourceHash": "c0fbef1741426728611d05ef487c5b42ef9c02a54539ecc672ca883a8ed37643"
+      "sourceHash": "db43859e528145c8d9a31cbfa2854a61d220d7817465e23ed9bf9af2fbfcce14"
     },
     {
       "source": "app/about/mission/page.tsx",
       "destination": "app/es/about/mission/page.tsx",
       "displayEdits": 30,
-      "sourceHash": "f93f99fb032094a7fbe654f69ae393f0e5d39cf8e7a03bf1c19f66bb3df24048"
+      "sourceHash": "7c05498072c2621675042c36742303be16fbcbcdcb18acfa033683854470ee61"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicEnglishFallbackHref } from "@/lib/i18n/public-locales";
+import { websiteLinkAvailable } from "@/lib/navigation/website-publication";
 
 export const metadata: Metadata = {
   title: "Contenido en español no disponible | Cyber Sentinels",
@@ -26,8 +27,11 @@ export default async function SpanishContentUnavailable({ searchParams }: Unavai
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/es" className="brand-primary-action">Ir a la página traducida</Link>
-          <a href={englishHref} lang="en" className="brand-secondary-action">Continuar en inglés</a>
+          {websiteLinkAvailable(englishHref)
+            ? <a href={englishHref} lang="en" className="brand-secondary-action">Continuar en inglés</a>
+            : <span aria-disabled="true" className="brand-secondary-action opacity-60">Continuar en inglés</span>}
         </div>
+        {!websiteLinkAvailable(englishHref) ? <p className="mt-5 text-sm text-zinc-400">El contenido en inglés tampoco está publicado en esta edición.</p> : null}
       </section>
     </main>
   );

@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import ts from "typescript";
 import React from "react";
+import { fixtureDeploymentSource } from "./deployment-profile.mjs";
 
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest } from "next/server.js";
@@ -13,9 +14,10 @@ const require = createRequire(import.meta.url);
 const root = process.cwd();
 const origin = "http://localhost:3000";
 
-// Execute the actual routes, middleware and components; replace only framework
-// request context and the external Auth/Turnstile service boundaries.
-export function harness({ locale = "en" } = {}) {
+// Published-profile tests use unmodified application source. Framework context
+// and external Auth/Turnstile boundaries are fixtures. The explicitly selected
+// platform-auth-unit profile changes only the fixture publication flag.
+export function harness({ locale = "en", deploymentProfile = "published" } = {}) {
   const jar = new Map();
   const calls = [];
   let accessStatus = "APPROVED";
@@ -94,7 +96,7 @@ export function harness({ locale = "en" } = {}) {
     if (cache.has(filename)) return cache.get(filename);
     const loaded = { exports: {} };
     cache.set(filename, loaded.exports);
-    const output = ts.transpileModule(readFileSync(filename, "utf8"), {
+    const output = ts.transpileModule(fixtureDeploymentSource(filename, readFileSync(filename, "utf8"), deploymentProfile), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => mocks[name] ?? (name.startsWith("@/") ? load(name.slice(2))

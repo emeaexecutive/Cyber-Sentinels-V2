@@ -3,7 +3,7 @@ import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metad
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 
 const spanishPageMetadata: Metadata = {
   ...publicSocialMetadata("Documentación para desarrolladores | Cyber Sentinels", "Referencias de API, guías de integración, esquemas y recursos de desarrollo de confianza operativa de Cyber Sentinels.", "/developers/docs"),
@@ -14,7 +14,7 @@ const spanishPageMetadata: Metadata = {
 
 const docs = [
   ["Referencia de OpenAPI", "/es/developers/api-reference", "Referencia V1 para personas, generada a partir del contrato canónico de OpenAPI."],
-  ["JSON original de OpenAPI", "/api/v1/openapi.json", "Contrato legible por máquinas para SDK, editores y automatización."],
+  ["JSON original de OpenAPI", "/documents/cyber-sentinels-public-api.openapi.json", "Contrato legible por máquinas para SDK, editores y automatización."],
   ["Autenticación", "/es/developers/authentication", "Cree claves con alcance limitado y conserve los secretos en el servidor."],
   ["Inicio rápido de agentes", "/es/developers/quickstart", "Siga el registro, la prueba de identidad, la autoridad, la decisión, el recibo y la reconstrucción."],
   ["Claves de API", "/developers/api-keys", "Gestione claves de desarrollo activas y revocadas."],

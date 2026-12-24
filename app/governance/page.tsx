@@ -1,6 +1,6 @@
 import { publicPageAlternates } from "@/lib/i18n/public-locales";
 import { publicSocialMetadata } from "@/lib/search/metadata";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import type { Metadata } from "next";
 import { ExecutiveSummary } from "@/components/executive-summary";
 

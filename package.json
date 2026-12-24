@@ -164,7 +164,7 @@
     "test:opengraph": "tsx --test tests/opengraph-boundary.test.mjs tests/opengraph-executor.test.mjs tests/opengraph-gateway-input.test.mjs tests/provider-execution-qualification.test.mjs tests/identity-corroboration-qualification.test.mjs",
     "test:sign-out-browser": "tsx --test tests/sign-out-browser.mjs",
     "test:synthetic-interaction": "tsx --test tests/synthetic-interaction-trust.test.mjs tests/judgeme-boundary.test.mjs tests/judgeme-installation.test.mjs tests/judgeme-webhook-runtime.test.mjs tests/webhook-event-replay.test.mjs",
-    "test:search": "tsx --test tests/search-authority.test.mjs tests/public-i18n.test.mjs tests/spanish-public-completion.test.mjs",
+    "test:search": "tsx --test tests/search-authority.test.mjs tests/public-i18n.test.mjs tests/spanish-public-completion.test.mjs tests/website-graphics.test.mjs tests/deployment-profile.test.mjs tests/kya-homepage.test.mjs tests/docker-profile.test.mjs tests/website-publication.test.mjs",
     "test:spanish-browser": "tsx tools/i18n/verify-public-browser.mjs",
     "test:watchtowers": "node --experimental-strip-types --test tests/watchtowers-public.test.mjs tests/river-loop-simulation.test.mjs tests/execution03-publication-status.test.mjs",
     "test:watchtowers-browser": "tsx tools/watchtowers/verify-browser.mjs",

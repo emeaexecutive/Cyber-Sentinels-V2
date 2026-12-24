@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PublicWebsiteLink from "@/components/public-website-link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { canonicalNavigation, publicHeaderLinks } from "@/lib/navigation/canonical-navigation";
@@ -44,7 +45,7 @@ function PublicNavigation({
   return (
     <>
       {publicHeaderLinks.map((item, index) => (
-        <Link
+        <PublicWebsiteLink
           key={item.href}
           href={localizedPublicHref(item.href, language)}
           onClick={onNavigate}
@@ -52,7 +53,7 @@ function PublicNavigation({
           className={item.href === "/login" ? "brand-primary-action" : "nav-control !border-transparent"}
         >
           {navigationLanguages[language].labels[index]}
-        </Link>
+        </PublicWebsiteLink>
       ))}
       <PublicLanguageSelector language={language} onSelect={onSelect} />
     </>

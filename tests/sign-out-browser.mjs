@@ -24,7 +24,7 @@ test("desktop/mobile real navigation posts logout; Back is denied; password logi
   const browser = await chromium.launch({ headless: true });
   try {
     for (const width of [1440, 768, 390]) {
-      const h = harness();
+      const h = harness({ deploymentProfile: "platform-auth-unit" });
       const login = () => h.client().auth.signInWithPassword({ email: "fixture@example.test", password: "fixture-password" });
       assert.equal((await login()).error, null);
       const page = await browser.newPage({ viewport: { width, height: 850 } });

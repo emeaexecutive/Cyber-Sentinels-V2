@@ -1,6 +1,6 @@
 import { publicPageAlternates } from "@/lib/i18n/public-locales";
 import { publicSocialMetadata } from "@/lib/search/metadata";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default function DeveloperQuickstartPage() {
       <p className="text-xs uppercase tracking-[0.22em] text-cyan-200">External Agent Trust API · V1</p>
       <h1 className="mt-3 text-4xl font-semibold">Agent Alpha: decision, receipt, Replay</h1>
       <p className="mt-4 max-w-3xl text-zinc-400">This executable non-Production journey creates an API-client-bound agent, proves Ed25519 key possession, grants bounded expiring authority through an authorized administrator, then requests ALLOW and DENY from the canonical Trust Fabric. Registration does not prove identity or grant authority, and every later consequential action requires fresh evaluation.</p>
-      <div className="mt-5 flex gap-4 text-sm"><Link className="underline" href="/developers/api-keys">Create API key</Link><Link className="underline" href="/developers/api-reference">OpenAPI reference</Link><a className="underline" href="/api/v1/openapi.json">View raw OpenAPI JSON</a></div>
+      <div className="mt-5 flex gap-4 text-sm"><Link className="underline" href="/developers/api-keys">Create API key</Link><Link className="underline" href="/developers/api-reference">OpenAPI reference</Link><a className="underline" href="/documents/cyber-sentinels-public-api.openapi.json">View raw OpenAPI JSON</a></div>
 
       <ol className="mt-10 grid gap-8">
         <li><h2 className="text-xl font-semibold">1. Get an API key</h2><p className="mt-2 text-sm text-zinc-400">Sign in, open Developer → API Keys, and use least privilege. The agent flow needs agents:write, agents:verify, authority:read, trust:request, trust:read and outcomes:write. Authority management and governed review use separate owner/admin keys with authority:write and review:read/review:write. Keep shown-once keys in server-side environment variables. If one is lost, rotate it; it cannot be displayed again. The script refuses live keys and Production hosts.</p></li>
