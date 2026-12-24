@@ -407,6 +407,8 @@ export async function middleware(req: NextRequest) {
 async function applicationMiddleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (WEBSITE_RELEASE_ONLY) {
+    const consentEndpoint = pathname === "/api/consent" || pathname.startsWith("/api/consent/");
+    if (!["GET","HEAD"].includes(req.method) && !consentEndpoint) return protectedSurfaceUnavailable(req);
     const sourcePath = pathname.startsWith("/es/") ? pathname.slice(3) : pathname;
     if (additionalPublicPages.some(path => path === sourcePath) && !["GET","HEAD"].includes(req.method)) {
       return protectedSurfaceUnavailable(req);

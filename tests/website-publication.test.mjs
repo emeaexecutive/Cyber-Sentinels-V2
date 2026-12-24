@@ -31,6 +31,7 @@ test('static public documents are exact GET/HEAD assets, not an enabled API or w
   }
  }
  assert.deepEqual(h.calls,[]);
+ for(const path of ['/','/platform/kya','/privacy','/es/privacy','/es/login','/es/unavailable?path=%2Flogin'])for(const method of ['POST','PUT','PATCH','DELETE'])assert.equal((await h.guard(path,{},method)).status,503,path);
  assert.deepEqual(JSON.parse(readFileSync('public/documents/cyber-sentinels-public-api.openapi.json','utf8')),publicApiOpenApi);
  assert.equal(readFileSync('public/documents/cyber-sentinels-operational-trust-whitepaper-v1.pdf').subarray(0,5).toString(),'%PDF-');
 });
