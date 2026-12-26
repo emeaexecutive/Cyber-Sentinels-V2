@@ -6,6 +6,7 @@ import { projectOperationalEntityIntelligence } from "@/lib/operational-entities
 import { NativeEntityVerificationPanel } from "@/components/native-entity-verification-panel";
 import { AlphaBetaProductProof } from "@/components/alpha-beta-product-proof";
 import { TenenteAuthorityPanel } from "@/components/tenente-authority-panel";
+import { OwnerCredentialRevocationPanel } from "@/components/owner-credential-revocation-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -236,6 +237,11 @@ export default async function OperationalEntityDetailPage({ params }: { params: 
           <article className="rounded-xl border border-slate-200 p-4"><h3 className="font-semibold">Conflicts</h3><p className="mt-2 text-sm text-slate-600">{value(latestNativeVerification?.conflicting_claims)}</p></article>
         </div>
         <div className="mt-4 rounded-xl border border-slate-200 p-4 text-sm"><p className="font-semibold">Evidence and reason codes</p><p className="mt-2 break-all text-slate-600">Evidence: {value(latestNativeVerification?.evidence_references)} · Reasons: {value(latestNativeVerification?.reason_codes)}</p><p className="mt-2 text-slate-500">A valid native identity proof establishes possession of the manifest-bound key. It does not by itself establish authority, safety, or independent corroboration.</p></div>
+        {canAdministerAuthority ? <OwnerCredentialRevocationPanel
+          entityId={detail.entity.entityId}
+          enterpriseId={detail.entity.enterpriseId}
+          credentials={detail.nativeVerification.credentials.map((credential) => ({ credentialId: String(credential.credential_id), state: String(credential.state) }))}
+        /> : null}
         {nativeDemoEnabled ? <NativeEntityVerificationPanel
           enterpriseId={detail.entity.enterpriseId}
           operationalEntityId={detail.entity.entityId}
