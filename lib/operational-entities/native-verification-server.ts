@@ -4,6 +4,7 @@ import type { User } from "@supabase/supabase-js";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { ingestContinuousTrustSignal } from "@/src/lib/continuous-trust/signal-service";
 import { hashCanonical } from "@/src/lib/trust-core/hash";
+import { attachAuthorityReceiptSignature } from "@/lib/trust-receipts/authority-signature-server";
 import {
   NATIVE_SIGNATURE_ALGORITHM,
   NativeVerificationError,
@@ -122,9 +123,12 @@ async function appendNativeEvent(context: NativeContext, operationalEntityId: st
   };
   const result = await db.from("operational_entity_native_replay_events").insert({ ...event, event_digest: hashCanonical(event) });
   if (result.error) fail("Native Replay append", result.error);
+  const revocationReceipt = input.eventType === "CREDENTIAL_REVOKED"
+    ? await attachAuthorityReceiptSignature({ ...event, event_digest: hashCanonical(event) }, context.enterpriseId, eventId)
+    : undefined;
   const audit = await db.from("trust_architecture_audit_log").insert({
     enterprise_id: context.enterpriseId, action: input.eventType, actor_reference: `user:${context.user.id}`,
-    target_type: "OPERATIONAL_ENTITY", target_id: operationalEntityId, correlation_id: crypto.randomUUID(), metadata: { eventId },
+    target_type: "OPERATIONAL_ENTITY", target_id: operationalEntityId, correlation_id: crypto.randomUUID(), metadata: revocationReceipt ? { eventId, revocationReceipt } : { eventId },
   });
   if (audit.error) fail("Native verification audit", audit.error);
   return eventId;
