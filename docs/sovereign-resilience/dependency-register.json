@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-29T10:34:49.920353+00:00",
+  "sourceBase": "7c00f37de9539ef776e063d437bbb93463e2b331",
+  "scope": "REPOSITORY_AND_PREVIOUS_RECEIPTS_NOT_PROVIDER_ACCOUNT_AUDIT",
+  "dependencies": [
+    {
+      "dependency": "Vercel",
+      "functions": "Web runtime, previews, environment custody",
+      "sourceEvidence": "next.config.mjs; lib/env.server.ts; tools/docker-verify.mjs",
+      "failureConcentration": "Hosted runtime and sealed secret access share the hosting control plane",
+      "isolationDisposition": "Public hosted pages/API unavailable; frozen local review restricted; alternate runtime review-required"
+    },
+    {
+      "dependency": "Supabase/PostgreSQL/Auth/Storage",
+      "functions": "Database, tenant RLS, sessions, private objects",
+      "sourceEvidence": "lib/supabase; tools/release/backup-recovery-point.mjs; tools/release/recovery-drill.mjs",
+      "failureConcentration": "DB, identity, storage and recovery access can share project/account; DB dump does not contain object payloads",
+      "isolationDisposition": "Cloud reads/writes and fresh authentication unavailable; restored isolated fixture review-required"
+    },
+    {
+      "dependency": "Cloudflare/registrar/DNS",
+      "functions": "Domain routing, TLS edge, Turnstile",
+      "sourceEvidence": "config/acceptance-turnstile.mjs; lib/turnstile-preview.ts; next.config.mjs",
+      "failureConcentration": "DNS, CAPTCHA and edge policy share provider/control account; independent registrar recovery not established",
+      "isolationDisposition": "New CAPTCHA-dependent login unavailable; never bypass; local authenticated offline profile review-required"
+    },
+    {
+      "dependency": "GitHub/Actions/packages",
+      "functions": "Source, CI, review, Academy private receipts",
+      "sourceEvidence": " .github/workflows; package-lock.json; tools/release/backup-production.ps1",
+      "failureConcentration": "Source and CI evidence in same account; independent signed mirror, dependency cache and reviewer access not established",
+      "isolationDisposition": "Existing frozen source/evidence independently readable; new remote CI/review/publication unavailable"
+    },
+    {
+      "dependency": "Stripe",
+      "functions": "Test billing and identity verification",
+      "sourceEvidence": "lib/billing/stripe.ts; lib/detection/providers/stripe-identity.ts",
+      "failureConcentration": "Billing and identity may share provider/account; existing Preview test secret sealed at Vercel",
+      "isolationDisposition": "Checkout/portal/new provider identity unavailable; local accounting/reconstruction restricted; no live fallback"
+    },
+    {
+      "dependency": "Resend/SMTP",
+      "functions": "Registered email/SMTP dependency and Auth delivery; actual current delivery qualification remains open",
+      "sourceEvidence": "lib/integrations/registry.ts; lib/runtime-validation/runner.ts; existing Supabase Auth delivery configuration references",
+      "failureConcentration": "Mailbox recovery, SMTP credentials and application identity may share founder control; custody unverified",
+      "isolationDisposition": "New email-dependent onboarding/recovery unavailable; no fabricated delivery"
+    },
+    {
+      "dependency": "AI/model providers",
+      "functions": "Advisory research/copilot and governed proposals",
+      "sourceEvidence": "lib/ai/openai.ts; lib/soc/copilot.ts; lib/ai/provider-policy.ts",
+      "failureConcentration": "Model, network and budget provider dependency; alternatives require configured adapters and independent qualification",
+      "isolationDisposition": "Deterministic local enforcement/evidence can remain restricted; model research unavailable; no authority delegated to model output"
+    },
+    {
+      "dependency": "Identity providers (Hopae, World ID, Stripe Identity)",
+      "functions": "External verification signals",
+      "sourceEvidence": "lib/providers/adapters; lib/identity-providers; lib/identity-signals/provider-resilience.ts",
+      "failureConcentration": "External identity proofs and callback trust roots can become stale; provider reachability is not trust",
+      "isolationDisposition": "Fresh attestations unavailable; preserved historical proofs are not current identity/authority"
+    },
+    {
+      "dependency": "Workload OIDC/JWKS",
+      "functions": "External workload identity",
+      "sourceEvidence": "lib/public-api/v1/workload-identity.ts; Execution26 canonical ledger",
+      "failureConcentration": "Approved issuer/audience/JWKS and key-rotation/revocation freshness remain open",
+      "isolationDisposition": "New workload sessions unavailable; no acceptance of stale/foreign issuer or invented metadata"
+    },
+    {
+      "dependency": "Signing roots and trust evidence",
+      "functions": "KYA/TENENTE/Swarm/CIPHER/REPLICANT",
+      "sourceEvidence": "lib/swarm/agent-message.ts; lib/trust-receipts; lib/replicant/engine.ts",
+      "failureConcentration": "Shared root/issuer or custodian defeats independence; timestamps cannot be trusted merely because receipt self-reports them",
+      "isolationDisposition": "Local verification restricted to pinned trusted policy; compromised mechanisms fail closed; historical authenticity may be indeterminate"
+    },
+    {
+      "dependency": "Docker/OS/Node/PostgreSQL/local laptop",
+      "functions": "Independent runtime and Academy schedule",
+      "sourceEvidence": "Dockerfile; tools/release/recovery-local-stack.mjs; private Academy scheduler",
+      "failureConcentration": "Laptop, volume, interactive account, power, clock and recovery keys are local single points; current Docker executable not found",
+      "isolationDisposition": "Frozen local deterministic evaluation possible with installed dependencies; Docker full-stack recovery currently unavailable"
+    },
+    {
+      "dependency": "Package registries/container registries",
+      "functions": "Reproducible dependency/image retrieval",
+      "sourceEvidence": "package-lock.json; tools/release/recovery-tools.Dockerfile; .github/workflows",
+      "failureConcentration": "Offline recovery fails if locks exist but verified tarballs/images are absent; registry trust shared with upstream",
+      "isolationDisposition": "Use preverified content-addressed caches only; new fetch/update review-required"
+    },
+    {
+      "dependency": "Treasury/destination/MCP/enterprise integrations",
+      "functions": "Protected effects, financial outcome and reconciliation",
+      "sourceEvidence": "lib/treasury; lib/operational-entities/http-tool-adapter.ts; lib/public-api/v1",
+      "failureConcentration": "Destination commit may survive controller loss; duplicate retry unsafe; callback control plane may be untrustworthy",
+      "isolationDisposition": "New real effects unavailable in isolation; UNKNOWN retained; authenticated destination reconciliation review-required"
+    },
+    {
+      "dependency": "Recovery vault/custodians/backup access",
+      "functions": "Independent recovery data and keys",
+      "sourceEvidence": "docs/operations/storage-recovery-closure-20261010.md; RECOVERY-CONTROLS-20261217.md",
+      "failureConcentration": "Existing vault is same founder laptop/volume; independent key and backup custody, offsite/offline copy and account separation not proven",
+      "isolationDisposition": "Historical isolated restore scoped PASS; fresh production independent recovery remains unavailable until containment/custody gates pass"
+    },
+    {
+      "dependency": "Trusted time and OS certificate roots",
+      "functions": "TTL, revocation freshness, TLS peer verification",
+      "sourceEvidence": "lib/core/authority-graph.ts; lib/swarm/agent-message.ts; existing Node TLS runtime",
+      "failureConcentration": "Clock rollback/freeze or shared root-store compromise can defeat freshness assumptions",
+      "isolationDisposition": "Effectful operations unavailable when required trusted-time/root freshness cannot be established"
+    },
+    {
+      "dependency": "AML datasets and financial-crime evidence providers",
+      "functions": "Risk evidence freshness and human disposition",
+      "sourceEvidence": "Existing separate AML programme and supplied execution receipts; no new external provider qualification here",
+      "failureConcentration": "Stale risk lists or missing provider/human evidence cannot support current compliance claims",
+      "isolationDisposition": "Historical evidence restricted; fresh external risk assessment unavailable; no invented clearance"
+    },
+    {
+      "dependency": "Customer gateways and physical isolation devices",
+      "functions": "Actual bounded egress and final destination fencing",
+      "sourceEvidence": "lib/swarm/sovereign-connectivity.ts is synthetic-only; real adapter absent",
+      "failureConcentration": "Shared gateway/critical segments and independent operator/control path require customer safety review",
+      "isolationDisposition": "Synthetic fixture qualified; real hardware/safety-critical actuation unavailable"
+    }
+  ],
+  "operationClasses": {
+    "INDEPENDENTLY_EXECUTABLE": [
+      "Read frozen local source/configuration manifests",
+      "Check hashes and replay locally available trusted evidence without granting operational authority"
+    ],
+    "RESTRICTED": [
+      "Deterministic local evaluation with pinned dependencies and no external effects",
+      "Bounded local-only actions when independent authority/revocation freshness is actually available"
+    ],
+    "REVIEW_REQUIRED": [
+      "Restore into an approved isolated target",
+      "Change connectivity mode or reconnect",
+      "Replace verification policy/algorithm using reviewed vetted implementation",
+      "Export fresh production backup after containment and data approval"
+    ],
+    "UNAVAILABLE": [
+      "New cloud-dependent identity/CAPTCHA/email sessions while dependencies unavailable",
+      "Real financial execution during isolation in this qualification profile",
+      "Fresh cloud authority/revocation claims when disconnected",
+      "Full Docker platform restore on this currently detected host"
+    ]
+  },
+  "accountAndKeyCustody": "NO_SECRET_VALUES_READ; SHARED_OWNER_CONCENTRATION_IDENTIFIED; EXACT_SSO_AND_CUSTODIAN_INDEPENDENCE_NOT_ESTABLISHED"
+}
