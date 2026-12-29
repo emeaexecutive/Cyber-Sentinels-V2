@@ -162,3 +162,20 @@ Explicit new scopes are required: `incidents:write`, `incidents:read`, `evidence
 ## Opt-in swarm runtime heartbeat (not Production-qualified)
 
 Use `signSwarmHeartbeat` with the operator-enrolled Ed25519 runtime key, then submit the envelope using `cs.agents.heartbeat(memberId, envelope)`. Claims are `domain: "cyber-sentinels:swarm-heartbeat:v1"`, the exact API `audience`, `tenantId`, `memberId`, current credential `version`, increasing `sequence`, and Unix milliseconds `at`. The API client must own the existing agent binding. The server independently checks all bindings and 30-second freshness. A revoked/suspended member cannot renew; restoration requires a different authorized human and a new public-key enrollment. This signed declaration is not remote attestation or proof of execution. The environment must explicitly enable swarm enforcement.
+
+
+### Proposed commercial owner-session interface
+
+The isolated commercial candidate adds `CommercialSessionClient` for an existing authenticated owner/admin browser session. It does not accept an operational API key or expand `trust:read`.
+
+```ts
+import { CommercialSessionClient } from '@cyber-sentinels/sdk';
+const billing = new CommercialSessionClient({ baseUrl: window.location.origin });
+const summary = await billing.summary();
+// Only approved existing test contracts/customer/prices; disabled by default:
+const checkout = await billing.testCheckout({
+  plan: 'developer', interval: 'month', requestId: crypto.randomUUID(),
+});
+```
+
+The caller must validate returned JSON and use the supported interface; missing sessions and auth redirects fail closed. An UNKNOWN checkout cannot create another session. Billing entitlements never grant operational permissions. The SDK is not published by this change. Hosted metering integration and external Stripe qualification remain separate activation gates.

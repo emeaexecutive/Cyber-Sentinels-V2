@@ -1299,6 +1299,7 @@ export default async function BackOfficePage({
               ["#help", "Help"],
               ["#feedback-signals", "Feedback"],
               ["#billing-readiness", "Billing"],
+              ["/back-office/commercial", "Commercial / Comercial"],
               ["#intelligence", "Intelligence"],
             ].map(([href, label]) => (
               <a

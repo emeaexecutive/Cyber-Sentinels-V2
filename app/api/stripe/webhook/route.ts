@@ -12,13 +12,14 @@ import { checkRequestRateLimit } from "@/lib/security";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import type { UserPlan } from "@/types/billing";
 import { completeWebhookEvent, reserveWebhookEvent, retainRejectedWebhookEvent } from "@/lib/webhooks/event-ledger";
+import { handleCommercialStripeEvent } from "@/lib/commercial/stripe-server";
 
 export const dynamic = "force-dynamic";
 const maxWebhookBytes = 1_000_000;
 
 async function reserveStripeEvent(event: Stripe.Event, rawBody: string) {
   const intake = await reserveWebhookEvent({ provider: "stripe", eventId: event.id, eventType: event.type, rawBody, tenantId: null, workflowId: null, correlationId: event.id });
-  return intake.reserved;
+  return intake;
 }
 
 async function finishStripeEvent(eventId: string, status: "processed" | "failed", failureReason?: string) {
@@ -248,11 +249,30 @@ export async function POST(req: Request) {
       signature,
       webhookSecret
     );
-    const reserved = await reserveStripeEvent(event, rawBody);
-    if (!reserved) {
-      return NextResponse.json({ received: true, duplicate: true });
+    if(event.livemode!==false)throw new Error("LIVE_COMMERCIAL_BILLING_NOT_AUTHORIZED");
+    const intake = await reserveStripeEvent(event, rawBody);
+    const intakeStatus="status" in intake?intake.status:undefined;
+    if(intakeStatus==="payload_mismatch")throw new Error("STRIPE_EVENT_PAYLOAD_CONFLICT");
+    if (!intake.reserved) {
+      if((intakeStatus==="duplicate"||intakeStatus==="processed")&&"duplicateOf" in intake&&intake.duplicateOf){
+        return NextResponse.json({ received: true, duplicate: true });
+      }
+      // The new commercial projection is one database transaction keyed by
+      // account/event. It can safely reconcile a lost global completion ack.
+      const recovered=await handleCommercialStripeEvent(event,stripe);
+      if(recovered.handled){await finishStripeEvent(event.id,"processed");return NextResponse.json({received:true,commercialTest:true,reconciled:true});}
+      return NextResponse.json({received:false,error:"WEBHOOK_OUTCOME_PENDING_RECONCILIATION"},{status:503});
     }
     retainedEventId = event.id;
+
+    const commercial=await handleCommercialStripeEvent(event,stripe);
+    if(commercial.handled){
+      await finishStripeEvent(event.id,"processed");
+      return NextResponse.json({received:true,commercialTest:true,duplicate:commercial.duplicate===true});
+    }
+
+    const commercialMetadata=(event.data.object as unknown as {metadata?:Record<string,string>}).metadata;
+    if(commercialMetadata?.commercial_checkout_attempt)throw new Error("COMMERCIAL_EVENT_RECONCILIATION_REQUIRED_NO_LEGACY_FALLBACK");
 
     switch (event.type) {
       case "checkout.session.completed":

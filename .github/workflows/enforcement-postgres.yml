@@ -101,6 +101,11 @@ jobs:
         env:
           TENENTE_LOCAL_PG_PORT: '55473'
           PGPASSWORD: local-synthetic-ci-only
+      - name: Qualify commercial outcome accounting on real PostgreSQL
+        run: node --import ./tools/commercial/local-guard.mjs --experimental-transform-types --experimental-test-isolation=none --test tests/commercial-postgres.test.mjs
+        env:
+          TENENTE_LOCAL_PG_PORT: '55473'
+          PGPASSWORD: local-synthetic-ci-only
       - name: Record sanitized PostgreSQL observations
         if: always()
         run: |

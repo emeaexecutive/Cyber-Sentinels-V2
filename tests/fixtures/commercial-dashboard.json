@@ -1,0 +1,15 @@
+{
+ "fixtureClassification":"SYNTHETIC_COMPONENT_RENDER_NOT_ACCOUNT_REVENUE_OR_HOSTED_AUTH_PROOF",
+ "availability":"AVAILABLE","environment":"TEST_LEDGER_NOT_LIVE_REVENUE","periodStart":"2026-12-01",
+ "testRecurringMicroEur":"499000000","testPaidInvoicesMicroEur":"499000000","testCreditsMicroEur":"20000000","testAccruedMicroEur":"150000",
+ "activeAgents":null,"verifiedAgentsObserved":3,"operations":9,"protectedOutcomes":3,"excluded":5,"ambiguous":1,
+ "liveRevenue":{"status":"NO_AUTHENTICATED_LIVE_INVOICE_SOURCE","mrrMicroEur":null,"arrMicroEur":null},
+ "moduleUsage":[{"module":"TREASURY_AML","operations":5,"protected_outcomes":3,"estimated_test_fees_micro_eur":"150000"},{"module":"TENENTE","operations":4,"protected_outcomes":0,"estimated_test_fees_micro_eur":"0"}],
+ "meterUsage":[{"meter":"protected_transaction","eligible_units":3}],
+ "customers":[{"tenant_id":"11111111-1111-4111-8111-111111111111","subscriptions":1,"fixed_test_mrr_micro_eur":"499000000"}],
+ "subscriptionHistory":[{"subscription_id":"sub_synthetic_display","status":"active","interval_unit":"month","amount_micro_eur":"499000000","cancel_at_period_end":false}],
+ "invoices":[{"invoice_id":"in_synthetic_display","status":"paid","total_micro_eur":"499000000","amount_paid_micro_eur":"499000000","evidence_ref":"stripe:evt_synthetic_display"}],
+ "evidence":[{"id":"11111111-2222-4333-8444-555555555555","operation_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","module":"TREASURY_AML","outcome":"SUCCEEDED","eligibility":"ELIGIBLE","evidence_ref":"replicant:synthetic-display-only","evidence_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","charge_micro_eur":"50000"}],
+ "contract":{"plan":"growth","approval":"APPROVED_TEST","pricingVersion":"commercial-proposal-20261228-v1","environment":"test","terms":{"allowances":{"governed_action":100000}}},
+ "actualCostData":"NOT_CONNECTED","modulePaidRevenue":"UNALLOCATED_NO_APPROVED_INVOICE_LINE_BINDINGS","enterprisePipeline":null
+}

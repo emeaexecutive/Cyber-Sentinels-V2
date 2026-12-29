@@ -118,6 +118,7 @@ export default async function BillingPage({
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/billing/commercial" className="rounded-lg border border-cyan-800 px-4 py-3 text-sm font-semibold text-cyan-200 hover:border-cyan-400">Commercial overview / Resumen comercial</Link>
             <Link
               href="/pricing"
               className="rounded-lg border border-zinc-700 px-4 py-3 text-sm font-semibold text-zinc-200 hover:border-cyan-500"

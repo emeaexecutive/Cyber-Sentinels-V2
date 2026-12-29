@@ -1,0 +1,26 @@
+{
+  "version": "commercial-proposal-20261228-v1",
+  "status": "PROPOSED_NOT_LIVE",
+  "currency": "EUR",
+  "moneyUnit": "MICRO_EUR",
+  "liveChargingEnabled": false,
+  "plans": [
+    {"id":"developer","monthlyMicroEur":99000000,"annualMicroEur":1188000000,"activeAgents":10,"governedActions":10000,"modules":["KYA","TENENTE"],"contractRequired":false},
+    {"id":"growth","monthlyMicroEur":499000000,"annualMicroEur":5988000000,"activeAgents":50,"governedActions":100000,"modules":["KYA","TENENTE","TENENTE_SWARM","REPLICANT"],"contractRequired":false},
+    {"id":"business","monthlyMicroEur":1999000000,"annualMicroEur":23988000000,"activeAgents":250,"governedActions":1000000,"modules":["KYA","TENENTE","TENENTE_SWARM","REPLICANT","CIPHER","TREASURY_AML"],"contractRequired":false},
+    {"id":"enterprise","monthlyMicroEur":null,"annualMicroEur":60000000000,"activeAgents":null,"governedActions":null,"modules":["KYA","TENENTE","TENENTE_SWARM","REPLICANT","CIPHER","TREASURY_AML"],"contractRequired":true}
+  ],
+  "overageRangesMicroEur": {
+    "identity_verification":{"min":20000,"max":100000},
+    "governed_action":{"min":1000,"max":10000},
+    "protected_transaction":{"min":50000,"max":250000},
+    "enhanced_investigation":{"min":500000,"max":2000000},
+    "aml_assessment":{"min":100000,"max":500000}
+  },
+  "modules":["KYA","TENENTE","TENENTE_SWARM","REPLICANT","CIPHER","TREASURY_AML"],
+  "defaultDiscountBps":0,
+  "billDenials":false,
+  "billRetries":false,
+  "billAmbiguousOutcomes":false,
+  "rateRecommendation":"BLOCKED_UNTIL_PROVIDER_AND_INFRASTRUCTURE_COSTS_VERIFIED"
+}

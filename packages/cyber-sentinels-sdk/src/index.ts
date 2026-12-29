@@ -1,4 +1,5 @@
 export type Decision = "ALLOW" | "REVIEW" | "DENY";
+export {CommercialSessionClient,CommercialSessionError} from "./commercial.js";
 export const API_VERSION = "2026-08-29" as const;
 export type ApiScope =
   | "incidents:read"
