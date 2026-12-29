@@ -1,0 +1,45 @@
+{
+  "version": "sovereign-resilience-proposal-20261229-v1",
+  "module": "SOVEREIGN_RESILIENCE",
+  "status": "PROPOSED_NOT_LIVE",
+  "commercialCatalogExtension": "Existing six-stream catalog remains unchanged; no activated entitlement",
+  "liveChargingEnabled": false,
+  "price": "REQUIRES_COMMERCIAL_APPROVAL",
+  "operationalAuthorityGranted": false,
+  "offerings": [
+    {
+      "id": "enterprise-resilience-assessment",
+      "deliverable": "source-bound dependency/isolation register",
+      "claim": "assessment only"
+    },
+    {
+      "id": "recovery-qualification",
+      "deliverable": "approved isolated restore receipt with measured duration, capture age, loss and integrity",
+      "claim": "only the exact verified dataset/profile"
+    },
+    {
+      "id": "governed-connectivity",
+      "deliverable": "signed authority/scope/epoch transition and observed gateway evidence",
+      "claim": "synthetic adapter only; physical isolation NOT_RUN"
+    },
+    {
+      "id": "cryptographic-assurance",
+      "deliverable": "inventory and vetted verification-policy migration review",
+      "claim": "no algorithm-breaking claim; actual PQ integration NOT_RUN"
+    },
+    {
+      "id": "recurring-resilience-reporting",
+      "deliverable": "private evidence-bound change/failure report",
+      "claim": "new resilience adapters not activated in daily Academy"
+    }
+  ],
+  "billingEligibility": "ONLY_APPROVED_VERIFIED_DELIVERABLE_NOT_DENIALS_RETRIES_OR_SIMULATIONS",
+  "releaseRequirements": [
+    "independent review",
+    "approved independent archive and key custody",
+    "provider-independent retrieval and contained restore",
+    "customer gateway safety qualification",
+    "actual vetted cryptographic interoperability",
+    "separate commercial and deployment approval"
+  ]
+}
