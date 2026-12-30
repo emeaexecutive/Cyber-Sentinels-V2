@@ -14,7 +14,7 @@ type ProWaitlistPageProps = {
 const waitlistPlans = {
   starter: {
     name: "Starter",
-    availability: "Pilot pricing",
+    availability: "By consultation",
     useCase: "starter_waitlist",
     status: "starter_waitlist",
   },
@@ -26,7 +26,7 @@ const waitlistPlans = {
   },
   premium: {
     name: "Premium",
-    availability: "Tailored to your environment",
+    availability: "By consultation",
     useCase: "premium_waitlist",
     status: "premium_waitlist",
   },
@@ -55,11 +55,12 @@ export default async function ProWaitlistPage({
             Join the Cyber Sentinels {selectedPlan.name} waitlist
           </h1>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-400">
-            {selectedPlan.name} is available through pilot and enterprise consultation. Commercial terms are tailored to workflow scope, evidence providers and deployment requirements.
+            {selectedPlan.name} is a legacy enquiry label, not a new subscription. Commercial terms are confirmed through pilot and enterprise consultation.
           </p>
           <p className="mt-3 text-sm text-zinc-500">
             {selectedPlan.availability}
           </p>
+          <a href="/pricing" className="mt-4 inline-block text-cyan-200 underline">View proposed pricing packages</a>
         </section>
 
         <section className="rounded-lg border border-zinc-800 bg-black p-6">
