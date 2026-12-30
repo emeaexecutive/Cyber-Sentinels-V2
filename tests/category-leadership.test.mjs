@@ -1,3 +1,4 @@
+import { assertConciseWebsiteHome } from "./fixtures/concise-website-home.mjs";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
@@ -7,13 +8,9 @@ import { buildTrustEvidencePack } from "../lib/trust-transparency.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("homepage owns Operational Trust Infrastructure in five focused sections", async () => {
-  const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
-  assert.match(source, /Operational Trust Infrastructure/);
-  assert.match(source, /Before an AI agent acts, prove it has the authority to do so\./);
-  for (const section of ["Core flow", "Trusted to do what?", "Product clarity"]) assert.match(source, new RegExp(section));
-  assert.doesNotMatch(source, /operational trust control plane/i);
+test("approved concise website homepage retains bounded decisions, agent links and evidence navigation", async () => {
+  const { source } = await assertConciseWebsiteHome();
+  assert.doesNotMatch(source,/operational trust control plane/i);
 });
 
 test("interactive walkthrough is user-triggered, accessible and completes in the fifteen-to-twenty-second target", async () => {

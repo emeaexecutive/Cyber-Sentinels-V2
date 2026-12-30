@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 
 const principles = [
   ["01", "Trust must be explainable.", "Operators should understand what changed, why it changed and which evidence informed the outcome."],

@@ -3,7 +3,7 @@ import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metad
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { ExecutiveSummary } from "@/components/executive-summary";
 
 const buildCards = [
@@ -56,7 +56,7 @@ export default function DevelopersPage() {
 
         <section className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm uppercase tracking-[0.2em] text-zinc-500">{"Incorporación de conectores"}</p><h2 className="mt-2 text-2xl font-semibold">{"Cuatro rutas, una API canónica de confianza"}</h2></div><Link href="/developers/api-keys" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">{"Crear una clave acotada"}</Link></div>
-          <div className="mt-5 grid min-w-0 gap-4 lg:grid-cols-2">{connectors.map((connector) => <article key={connector.title} className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-5"><p className="break-words text-xs font-semibold tracking-[0.16em] text-cyan-200">{connector.title}</p><p className="mt-3 break-words text-sm text-zinc-300">{"Perfil de clave de API: "}<code>{connector.preset}</code></p><p className="mt-2 break-words text-xs leading-5 text-zinc-500">{"Permisos necesarios: "}{connector.scopes}</p><pre className="mt-4 max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded bg-black p-3 text-xs leading-5 text-zinc-300">{"npm --prefix examples/agent-gamma install"}{"\n\n"}{connector.request}{"\n"}{connector.test}</pre><p className="mt-3 break-words text-xs text-zinc-500">{"El SDK TypeScript está en el repositorio y no se ha publicado. Los hallazgos de proveedores y aplicaciones siguen siendo pruebas AGENT_ASSERTED, nunca decisiones de autoridad del proveedor."}</p><div className="mt-3 flex flex-wrap gap-4 text-xs"><Link href={"/es/developers/quickstart"} className="text-cyan-200 underline">{"Ejecutar una llamada de prueba"}</Link><a href="/api/v1/openapi.json" className="text-cyan-200 underline">{"Resultado de OpenAPI"}</a></div></article>)}</div>
+          <div className="mt-5 grid min-w-0 gap-4 lg:grid-cols-2">{connectors.map((connector) => <article key={connector.title} className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 p-5"><p className="break-words text-xs font-semibold tracking-[0.16em] text-cyan-200">{connector.title}</p><p className="mt-3 break-words text-sm text-zinc-300">{"Perfil de clave de API: "}<code>{connector.preset}</code></p><p className="mt-2 break-words text-xs leading-5 text-zinc-500">{"Permisos necesarios: "}{connector.scopes}</p><pre className="mt-4 max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded bg-black p-3 text-xs leading-5 text-zinc-300">{"npm --prefix examples/agent-gamma install"}{"\n\n"}{connector.request}{"\n"}{connector.test}</pre><p className="mt-3 break-words text-xs text-zinc-500">{"El SDK TypeScript está en el repositorio y no se ha publicado. Los hallazgos de proveedores y aplicaciones siguen siendo pruebas AGENT_ASSERTED, nunca decisiones de autoridad del proveedor."}</p><div className="mt-3 flex flex-wrap gap-4 text-xs"><Link href={"/es/developers/quickstart"} className="text-cyan-200 underline">{"Ejecutar una llamada de prueba"}</Link><a href="/documents/cyber-sentinels-public-api.openapi.json" className="text-cyan-200 underline">{"Resultado de OpenAPI"}</a></div></article>)}</div>
         </section>
 
         <section className="mt-10">
@@ -119,14 +119,14 @@ export default function DevelopersPage() {
           <div className="rounded-lg border border-zinc-800 bg-black p-5">
             <h2 className="text-xl font-semibold">{"SDK TypeScript v0.1.0"}</h2>
             <p className="mt-3 text-sm leading-6 text-zinc-500">{"Registre y verifique criptográficamente agentes externos, solicite ALLOW / REVIEW / DENY y recupere transacciones, reconstrucciones y recibos. Se admiten webhooks salientes firmados de decisiones y cambios de confianza cuando el tenant configura un destino."}</p>
-            <div className="mt-4 flex gap-4 text-sm"><Link className="text-cyan-200 underline" href={"/es/developers/quickstart"}>{"Inicio rápido de Agent Gamma"}</Link><Link className="text-cyan-200 underline" href={"/es/developers/api-reference"}>{"Referencia de OpenAPI"}</Link><a className="text-cyan-200 underline" href="/api/v1/openapi.json">{"Ver el JSON original de OpenAPI"}</a></div>
+            <div className="mt-4 flex gap-4 text-sm"><Link className="text-cyan-200 underline" href={"/es/developers/quickstart"}>{"Inicio rápido de Agent Gamma"}</Link><Link className="text-cyan-200 underline" href={"/es/developers/api-reference"}>{"Referencia de OpenAPI"}</Link><a className="text-cyan-200 underline" href="/documents/cyber-sentinels-public-api.openapi.json">{"Ver el JSON original de OpenAPI"}</a></div>
           </div>
           <div className="rounded-lg border border-zinc-800 bg-black p-5">
             <h2 className="text-xl font-semibold">{"Seguridad y gobernanza"}</h2>
             <div className="mt-4 flex flex-wrap gap-3">
               {[
                 ["/es/security", "Seguridad"],
-                ["/trust-principles", "Principios de confianza"],
+                ["/es/unavailable?path=%2Ftrust-principles", "Principios de confianza"],
                 ["/ai-governance", "Gobernanza de IA"],
                 ["/transparency", "Transparencia"],
                 ["/es/documents", "Documentos"],

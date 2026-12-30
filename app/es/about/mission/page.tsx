@@ -3,7 +3,7 @@ import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metad
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 
 const spanishPageMetadata: Metadata = {
   ...publicSocialMetadata("Misión | Cyber Sentinels", "La misión y los principios de Cyber Sentinels para una confianza operativa respaldada por pruebas y supervisada por personas.", "/about/mission"),

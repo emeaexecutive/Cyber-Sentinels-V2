@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 
 type SummaryAction = {
   href: string;

@@ -1,6 +1,6 @@
 import { publicSocialMetadata } from "@/lib/search/metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { redirect } from "next/navigation";
 import { isAdminAllowlisted } from "@/lib/admin-auth";
 import { createClient } from "@/lib/supabase/server";

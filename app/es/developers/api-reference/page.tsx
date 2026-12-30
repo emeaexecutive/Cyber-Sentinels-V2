@@ -3,7 +3,7 @@ import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metad
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { spanishOpenApiView as publicApiOpenApi } from "@/lib/i18n/es-api-copy";
 
 const methods = ["get", "put", "post", "patch", "delete", "options", "head"] as const;
@@ -131,7 +131,7 @@ export default function DevelopersApiReferencePage() {
               <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-400">{"Esta página presenta el contrato canónico V1 de OpenAPI en un formato para desarrolladores. El JSON legible por máquinas sigue siendo público en el destino original indicado abajo."}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/api/v1/openapi.json" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">{"Ver el JSON original de OpenAPI"}</Link>
+              <Link href="/documents/cyber-sentinels-public-api.openapi.json" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">{"Ver el JSON original de OpenAPI"}</Link>
               <Link href={"/es/developers/docs"} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">{"Volver a la documentación de desarrollo"}</Link>
             </div>
           </div>

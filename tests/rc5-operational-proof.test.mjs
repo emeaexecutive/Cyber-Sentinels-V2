@@ -1,3 +1,4 @@
+import { assertConciseWebsiteHome } from "./fixtures/concise-website-home.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -56,13 +57,9 @@ test("Provider Operations uses the five RC5 classifications and normalized healt
   assert.match(readiness, /export function providerRealityState/);
 });
 
-test("homepage contains five restrained sections and two bounded CTAs", async () => {
-  const source = await read("app/page.tsx");
-  assert.equal((source.match(/<section/g) ?? []).length, 5);
-  assert.equal((source.match(/<Link\s/g) ?? []).length, 2);
-  assert.equal((source.match(/<LifecycleDiagram/g) ?? []).length, 0);
-  assert.equal((source.match(/<ComparisonCard/g) ?? []).length, 0);
-  for (const phrase of ["Operational Trust Infrastructure", "Identity", "Authority", "Action", "Decision", "Replay"]) assert.match(source, new RegExp(phrase, "i"));
+test("approved concise website homepage retains bounded decisions, agent links and evidence navigation", async () => {
+  await assertConciseWebsiteHome();
+
 });
 
 test("public API contract is versioned, traceable, paginated and duplicate registry POST is removed", async () => {

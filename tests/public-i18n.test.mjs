@@ -114,8 +114,10 @@ test("middleware selects real Spanish routes without bypassing existing public-r
   assert.equal(unavailable.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive");
 
   const protectedPath = await h.guard("/dashboard");
-  assert.equal(protectedPath.status, 307);
-  assert.equal(new URL(protectedPath.headers.get("location")).pathname, "/login");
+  assert.equal(protectedPath.status, 503);
+  assert.equal(protectedPath.headers.get("location"), null);
+  assert.equal(protectedPath.headers.get("x-middleware-next"), null);
+  assert.match(await protectedPath.text(), /Protected surface unavailable/);
 
   const english = await h.guard("/platform", {
     "x-public-locale": "es",

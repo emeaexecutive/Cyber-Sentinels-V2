@@ -2,7 +2,7 @@
 import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metadata";
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import type { Metadata } from "next";
 import { ExecutiveSummary } from "@/components/executive-summary";
 
@@ -29,7 +29,7 @@ export default function GovernancePage() {
           title={"Asigne a cada decisión sensible una persona responsable y una justificación revisable."}
           bullets={["Abra la cadena de pruebas antes de avanzar el proceso.", "Asigne el escalado y la revisión a una persona identificada.", "Registre la acción, su justificación y el cambio de confianza resultante.", "Conserve las pruebas mediante la reconstrucción y el recibo final."]}
           primary={{ href: "/es/enterprise-access?intent=trust-team", label: "Hablar con el equipo de confianza" }}
-          secondary={{ href: "/trust-principles", label: "Leer el marco de confianza" }}
+          secondary={{ href: "/es/unavailable?path=%2Ftrust-principles", label: "Leer el marco de confianza" }}
         />
 
         <section className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">

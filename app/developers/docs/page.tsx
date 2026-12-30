@@ -1,7 +1,7 @@
 import { publicPageAlternates } from "@/lib/i18n/public-locales";
 import { publicSocialMetadata } from "@/lib/search/metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 
 export const metadata: Metadata = {
   ...publicSocialMetadata("Developer Documentation | Cyber Sentinels", "Cyber Sentinels API references, integration guidance, schemas and operational trust developer resources.", "/developers/docs"),
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const docs = [
   ["OpenAPI Reference", "/developers/api-reference", "Human-readable V1 reference rendered from the canonical OpenAPI contract."],
-  ["Raw OpenAPI JSON", "/api/v1/openapi.json", "Machine-readable contract for SDKs, editors, and automation."],
+  ["Raw OpenAPI JSON", "/documents/cyber-sentinels-public-api.openapi.json", "Machine-readable contract for SDKs, editors, and automation."],
   ["Authentication", "/developers/authentication", "Create scoped keys and keep secrets server-side."],
   ["Agent Quickstart", "/developers/quickstart", "Follow registration, identity proof, authority, decision, receipt and Replay."],
   ["API Keys", "/developers/api-keys", "Manage active and revoked developer keys."],

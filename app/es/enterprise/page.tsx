@@ -3,7 +3,7 @@ import { translatedMetadata as finishSpanishMetadata } from "@/lib/i18n/es-metad
 import { publicPageAlternates } from "@/lib/i18n/es-metadata";
 import { publicSocialMetadata } from "@/lib/i18n/es-metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { BuyerJourneyGrid, type BuyerJourney } from "@/components/i18n/es/enterprise-visuals";
 import { ExecutiveSummary } from "@/components/executive-summary";
 import { enterpriseCtas } from "@/lib/i18n/es-enterprise-experience";

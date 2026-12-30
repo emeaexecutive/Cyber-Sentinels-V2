@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { enterpriseCtas } from "@/lib/enterprise-experience";
 
 const sharedActions = [

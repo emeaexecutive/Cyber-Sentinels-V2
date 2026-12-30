@@ -42,7 +42,11 @@ function generate(source,destination,route){
       const parent=node.parent;let value=node.text;
       if((ts.isImportDeclaration(parent)||ts.isExportDeclaration(parent))&&imports.has(value))value=imports.get(value);
       else if(value.startsWith('/')&&navigationLiteral(node)){
-        const [path]=value.split(/[?#]/);if(routes.has(path))value='/es'+(path==='/'?'':path)+value.slice(path.length);
+        const [path]=value.split(/[?#]/);
+        if(path==='/contact')value='/es/enterprise-access?intent=intro_call';
+        else if(['/trust-principles','/verification-receipts'].includes(path))value='/es/unavailable?path='+encodeURIComponent(value);
+        else if(path==='/privacy/cookies')value='/es/privacy/cookies'+value.slice(path.length);
+        else if(routes.has(path))value='/es'+(path==='/'?'':path)+value.slice(path.length);
       }else if(humanNode(node))value=dictionary.get(messageId(value));
       else if(value==='en-GB')value='es-ES';
       else if(value==='en'&&ts.isPropertyAssignment(parent)&&parent.name.getText(tree)==='inLanguage')value='es';

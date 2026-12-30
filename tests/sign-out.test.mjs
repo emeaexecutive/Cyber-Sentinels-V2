@@ -4,7 +4,7 @@ import { harness } from "./fixtures/sign-out-session.mjs";
 import { clearSignedOutSessionState, revalidateRestoredSession } from "../lib/auth/sign-out.ts";
 
 test("actual logout route closes the current session, clears cookies and denies protected routes; login works again", async () => {
-  const h = harness();
+  const h = harness({ deploymentProfile: "platform-auth-unit" });
   const login = () => h.client().auth.signInWithPassword({ email: "fixture@example.test", password: "fixture-password" });
   assert.equal((await login()).error, null);
   assert.equal((await h.guard("/dashboard")).status, 200);
@@ -27,7 +27,7 @@ test("actual logout route closes the current session, clears cookies and denies 
 });
 
 test("account approval blocks protected pages and APIs until the server-side state is approved", async () => {
-  const h = harness();
+  const h = harness({ deploymentProfile: "platform-auth-unit" });
   await h.client().auth.signInWithPassword({ email: "fixture@example.test", password: "fixture-password" });
   h.setAccessStatus("PENDING");
 

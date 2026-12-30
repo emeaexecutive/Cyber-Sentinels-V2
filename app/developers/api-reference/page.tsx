@@ -1,7 +1,7 @@
 import { publicPageAlternates } from "@/lib/i18n/public-locales";
 import { publicSocialMetadata } from "@/lib/search/metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { publicApiOpenApi } from "@/lib/public-api/v1/openapi";
 
 const methods = ["get", "put", "post", "patch", "delete", "options", "head"] as const;
@@ -131,7 +131,7 @@ export default function DevelopersApiReferencePage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/api/v1/openapi.json" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">
+              <Link href="/documents/cyber-sentinels-public-api.openapi.json" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">
                 View raw OpenAPI JSON
               </Link>
               <Link href="/developers/docs" className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">

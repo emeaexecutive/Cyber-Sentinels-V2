@@ -1,3 +1,4 @@
+import { assertConciseWebsiteHome } from "./fixtures/concise-website-home.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
@@ -55,23 +56,9 @@ test("primary navigation follows the canonical six-destination standard", () => 
   assert.doesNotMatch(navigation, /Consortium Intelligence|Funding \/ Build Plan/);
 });
 
-test("homepage stays focused and uses the canonical Operational Trust vocabulary", () => {
-  const homepage = read("app/page.tsx");
-
-  assert.match(homepage, /Operational Trust Intelligence™/);
-  assert.match(homepage, /Before an AI agent acts, prove it has the authority to do so\./);
-  assert.doesNotMatch(homepage, /Private Beta|Enterprise Pilot Ready|trust universe/i);
-
-  for (const label of [
-    "IDENTITY",
-    "AUTHORITY",
-    "ACTION",
-    "DECISION",
-    "EVIDENCE",
-    "Replay",
-  ]) {
-    assert.match(homepage, new RegExp(label));
-  }
+test("approved concise website homepage retains bounded decisions, agent links and evidence navigation", async () => {
+  const { html } = await assertConciseWebsiteHome();
+  assert.doesNotMatch(html,/Private Beta|Enterprise Pilot Ready|trust universe/i);
 });
 
 test("auth affordances remain visible and administrative navigation is role-gated", () => {

@@ -30,7 +30,7 @@ export default function DataSovereigntyPage() {
           title={"Mantenga el uso de proveedores, la política de datos y el registro de confianza bajo control del cliente."}
           bullets={["Clasifique los datos antes de interactuar con un proveedor.", "Bloquee el tratamiento externo de datos restringidos.", "Conserve el mismo contrato de autoridad y auditoría al cambiar de proveedor.", "Verifique por despliegue las garantías regionales, contractuales y de retención."]}
           primary={{ href: "/es/enterprise-access?intent=trust-team", label: "Hablar con el equipo de confianza" }}
-          secondary={{ href: "/trust-principles", label: "Leer el marco de confianza" }}
+          secondary={{ href: "/es/unavailable?path=%2Ftrust-principles", label: "Leer el marco de confianza" }}
         />
 
         <section className="mt-8">

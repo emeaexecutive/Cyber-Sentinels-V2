@@ -1,6 +1,6 @@
 import { publicSocialMetadata } from "@/lib/search/metadata";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { EnterpriseAccessForm } from "@/components/turnstile-field";
 import { EvidenceDisclaimer } from "@/components/evidence-disclaimer";
 import { operationalPilotTemplates } from "@/lib/pilot-templates";

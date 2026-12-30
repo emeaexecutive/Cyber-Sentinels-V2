@@ -1,6 +1,6 @@
 import { publicPageAlternates } from "@/lib/i18n/public-locales";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-website-link";
 import { PublicDisclosure } from "@/components/public-disclosure";
 import { ArchitectureBlock, TrustFlow, VisualFrame } from "@/components/enterprise-visuals";
 import { StructuredData } from "@/components/search/structured-data";

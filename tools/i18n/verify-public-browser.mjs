@@ -3,6 +3,7 @@ import {mkdirSync,writeFileSync,readFileSync,readdirSync,existsSync} from 'node:
 import {chromium} from '@playwright/test';
 import {canonicalPublicRoutes,protectedRoutePrefixes,routeMatchesPrefix} from '../../lib/navigation/route-visibility.ts';
 import {getPublishedPublicEquivalents} from '../../lib/i18n/public-locales.ts';
+import {additionalPublicPages} from '../../lib/navigation/website-publication.ts';
 
 const origin=process.env.PUBLIC_BROWSER_ORIGIN??'http://127.0.0.1:4340';
 assert.ok(/^http:\/\/(127\.0\.0\.1|localhost):4340$/.test(origin),'Local read-only public browser qualification only');
@@ -77,6 +78,27 @@ try{
     }
     await page.close();
   }
+  // Additional exact, non-indexed informational pages retain their source copy.
+  // Explicit English fallback is verified rather than asserted to be translated.
+  for(const [viewport,width,height] of [['mobile',390,844],['desktop',1440,1000]]){
+    const page=await context.newPage({viewport:{width,height}});
+    page.on('pageerror',error=>report.pageErrors.push({viewport,message:error.message}));
+    for(const source of additionalPublicPages)for(const locale of ['en','es']){
+      const path=(locale==='es'?'/es':'')+source;
+      const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+      assert.equal(response.status(),200,path);await page.locator('main h1').first().waitFor();
+      const fallback=locale==='es'&&source!=='/privacy/cookies';
+      assert.equal(new URL(page.url()).pathname,fallback?'/es/unavailable':path);
+      assert.equal(await page.locator('html').getAttribute('lang'),locale,path);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,path);
+      if(fallback)assert.equal(await page.getByRole('link',{name:'Continuar en inglés',exact:true}).getAttribute('href'),source);
+      for(const href of await page.locator('main a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))))if(href?.startsWith('/')&&!href.startsWith('//'))targets.add(href);
+      const body=await page.content();html.set(new URL(page.url()).pathname,body);
+      if(viewport==='mobile')report.http.push({path,status:response.status(),finalPath:new URL(page.url()).pathname,scope:fallback?'EXPLICIT_ENGLISH_FALLBACK':'EXACT_PUBLIC_INFORMATION'});
+      report.browser.push({viewport,width,height,path,lang:locale,fallback,overflow:false,heading:await page.locator('main h1').first().innerText()});
+    }
+    await page.close();
+  }
   for(const href of targets){
     const url=new URL(href,origin),response=await context.request.get(url.href,{timeout:60000});
     const item={href,status:response.status(),finalPath:new URL(response.url()).pathname};
@@ -108,11 +130,22 @@ try{
   report.browser.push({name:'Language navigation retains intent/hash across document reload',passed:true});
   const form=page.locator('main form').filter({has:page.locator('input[name="work_email"]')});
   let submissions=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/enterprise-access'))submissions++;});
-  const submit=form.locator('button[type=submit]');if(await submit.isEnabled())await submit.click();
-  assert.equal(submissions,0,'Empty required fields must not dispatch a form request');
-  report.browser.push({name:'Invalid empty Contact form causes zero API submissions',passed:true});
+  const formProfile=readFileSync('app/enterprise-access/page.tsx','utf8').match(/const enterpriseFormEnabled = (true|false);/);
+  assert.ok(formProfile,'Contact publication profile must be explicit');
+  if(formProfile[1]==='true'){
+    const submit=form.locator('button[type=submit]');if(await submit.isEnabled())await submit.click();
+    assert.equal(submissions,0,'Empty required fields must not dispatch a form request');
+    report.browser.push({name:'Invalid empty Contact form causes zero API submissions',passed:true});
+  }else{
+    assert.equal(await form.count(),0,'Unpublished form must not become an active control');
+    await page.getByText('El formulario seguro no está habilitado en esta edición pública.',{exact:false}).waitFor();
+    assert.match(await page.getByRole('link',{name:'Escribir a la dirección',exact:true}).getAttribute('href'),/^mailto:emeaexecutive@icloud\.com\?/);
+    assert.equal(submissions,0);
+    report.browser.push({name:'Explicit website Contact profile retains unavailable notice/mailto and zero API submissions',passed:true,formValidation:'NOT_RUN_FORM_NOT_PUBLISHED'});
+  }
   const spoof=await context.request.get(origin+'/platform',{headers:{'x-public-locale':'es','x-public-source-path':'/admin'}});assert.match(await spoof.text(),/<html[^>]*lang="en"/);
-  const fallback=await context.request.get(origin+'/es/demo');assert.match(fallback.url(),/\/es\/unavailable/);assert.match(await fallback.text(),/Continuar en ingl/);
+  const fallback=await context.request.get(origin+'/es/demo');assert.match(fallback.url(),/\/es\/unavailable/);const fallbackBody=await fallback.text();assert.match(fallbackBody,/Continuar en ingl/);
+  assert.doesNotMatch(fallbackBody,/<a\b[^>]*href="\/demo"/);assert.match(fallbackBody,/tampoco está publicado/);
   report.browser.push({name:'Spoofed locale headers denied; untranslated account/demo route has explicit fallback',passed:true});
   report.passedPublicRendering=report.pageErrors.length===0&&report.assetFailures.length===0;
   report.hostedWorkflowQualified=false;
