@@ -221,8 +221,14 @@
     "postcss": "$postcss",
     "sharp": "0.35.5",
     "source-map-js": "1.2.2",
-    "postcss-selector-parser": "7.1.7",
+    "postcss-selector-parser": "7.1.8",
     "brace-expansion@^1.1.7": "1.1.21",
-    "brace-expansion@^5.0.2": "5.0.12"
+    "brace-expansion@^5.0.2": "5.0.12",
+    "cross-spawn": "7.1.1",
+    "semver@^6.3.1": "6.3.2",
+    "semver@^7.7.1": "7.8.6",
+    "semver@^7.8.5": "7.8.6",
+    "semver@^7.7.3": "7.8.6",
+    "minimatch@^10.2.2": "11.0.10"
   }
 }
