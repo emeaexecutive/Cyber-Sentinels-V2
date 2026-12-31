@@ -53,8 +53,8 @@
     {
       "source": "app/trust/data-sovereignty/page.tsx",
       "destination": "app/es/trust/data-sovereignty/page.tsx",
-      "displayEdits": 51,
-      "sourceHash": "61784c59e28b26092039d3e479837dc6659fe970d158581fab2063dc85b66085"
+      "displayEdits": 52,
+      "sourceHash": "6e405715ee5a35f12fe98618b2cafeb4e83e17342b2bef91faf43d80f144355e"
     },
     {
       "source": "app/verification-replay/page.tsx",
@@ -65,8 +65,8 @@
     {
       "source": "app/enterprise/page.tsx",
       "destination": "app/es/enterprise/page.tsx",
-      "displayEdits": 60,
-      "sourceHash": "420ff441770ad2243080b825f8c40b3190fd6d6552f8f2fbee6c259f38bf06f6"
+      "displayEdits": 61,
+      "sourceHash": "3edd00d222b5fce47b564ef59831f201133b0999c103537df7955390c7167760"
     },
     {
       "source": "app/enterprise/agent-governance/page.tsx",
@@ -83,8 +83,8 @@
     {
       "source": "app/enterprise/hiring-security/page.tsx",
       "destination": "app/es/enterprise/hiring-security/page.tsx",
-      "displayEdits": 44,
-      "sourceHash": "f3afb87a477800e3ef24d46b6f600e024e51bed8de4103654aa5a8295f9859c4"
+      "displayEdits": 45,
+      "sourceHash": "d351414178e8f013d6942839fc6b180d497188be7d29128d586c0b479653d52b"
     },
     {
       "source": "app/enterprise/pilot/page.tsx",
@@ -101,14 +101,14 @@
     {
       "source": "app/developers/page.tsx",
       "destination": "app/es/developers/page.tsx",
-      "displayEdits": 69,
-      "sourceHash": "32ce53c2c4972abd1785029c6374931fe36782f05dcc8dcecf3cb87d03f25767"
+      "displayEdits": 72,
+      "sourceHash": "b52dbb1d9a28813b14a9a5a562faa7689aebcea31030bd126ea119544009e5f0"
     },
     {
       "source": "app/developers/docs/page.tsx",
       "destination": "app/es/developers/docs/page.tsx",
       "displayEdits": 52,
-      "sourceHash": "e35a2e12ef268cc6e012cc386500ee1e1b509f9aa5cc9f1fe2ce266f4e11f55d"
+      "sourceHash": "c3f5c74cb743a0232a294e948173586456d3e7bf23a4d0ae50240c67d297d8c8"
     },
     {
       "source": "app/developers/authentication/page.tsx",
@@ -120,19 +120,19 @@
       "source": "app/developers/api-reference/page.tsx",
       "destination": "app/es/developers/api-reference/page.tsx",
       "displayEdits": 35,
-      "sourceHash": "9f38cde063eb2cfa7963055e346cb743e4aeea1d45e5d4c21a6f78a224f58953"
+      "sourceHash": "712bab31036da4e414b8710bf030539bc6c9d184c0a17829fdb358c89461c9ed"
     },
     {
       "source": "app/developers/quickstart/page.tsx",
       "destination": "app/es/developers/quickstart/page.tsx",
       "displayEdits": 44,
-      "sourceHash": "8e9cd617a0f7f3fb6a77238b1bdd95bfde678c1d1f6ce9e8b9e4f1eb2ca0400d"
+      "sourceHash": "ffca69af7627e4fd93aa78d3a0d471248158e52736be108640359dbf583b6c34"
     },
     {
       "source": "app/governance/page.tsx",
       "destination": "app/es/governance/page.tsx",
-      "displayEdits": 26,
-      "sourceHash": "652bc143016c0098d97581efe06838c9258dc74d2ef070fc00f5223747bdc2b0"
+      "displayEdits": 27,
+      "sourceHash": "ed797b807c5ec29c4369cf9daa45e65a85fe6e6188ec9e68713e2bae69adfdd4"
     },
     {
       "source": "app/resources/agent-security/page.tsx",
@@ -173,14 +173,14 @@
     {
       "source": "app/about-us/page.tsx",
       "destination": "app/es/about/page.tsx",
-      "displayEdits": 29,
-      "sourceHash": "c0fbef1741426728611d05ef487c5b42ef9c02a54539ecc672ca883a8ed37643"
+      "displayEdits": 30,
+      "sourceHash": "21beafcb62a5991d913330a08d61143eab97c3241dd7ea16239dc972fd47b881"
     },
     {
       "source": "app/about/mission/page.tsx",
       "destination": "app/es/about/mission/page.tsx",
-      "displayEdits": 30,
-      "sourceHash": "f93f99fb032094a7fbe654f69ae393f0e5d39cf8e7a03bf1c19f66bb3df24048"
+      "displayEdits": 31,
+      "sourceHash": "3b93bb39c7b9724b90b313fbc8ba3e03abd4ec6e46acdf0e285ddb566ec8d695"
     }
   ]
 }

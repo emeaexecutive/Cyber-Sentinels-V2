@@ -2013,8 +2013,8 @@
     ]
   },
   {
-    "id": "5bf69b3582d41015",
-    "en": "Open Epic 36 coordination view →",
+    "id": "2a932d25892f5009",
+    "en": "View platform overview →",
     "files": [
       "app/enterprise/page.tsx"
     ]
@@ -2871,8 +2871,8 @@
     ]
   },
   {
-    "id": "2d99ddc4aa6ef7a2",
-    "en": "View Guided Scenario",
+    "id": "bbfaca30a88a0575",
+    "en": "Request a guided demo",
     "files": [
       "app/enterprise/hiring-security/page.tsx"
     ]
@@ -6696,8 +6696,8 @@
     ]
   },
   {
-    "id": "e35926c371712661",
-    "en": "View Demo",
+    "id": "1af2ef8f1409ec85",
+    "en": "Request a demo",
     "files": [
       "app/about-us/page.tsx"
     ]
@@ -6944,8 +6944,8 @@
     ]
   },
   {
-    "id": "0ae4926d4cbe5b7c",
-    "en": "The Future of Trust",
+    "id": "0a187a75c740a1a0",
+    "en": "Explore the platform",
     "files": [
       "app/about/mission/page.tsx"
     ]

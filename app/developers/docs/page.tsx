@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const docs = [
   ["OpenAPI Reference", "/developers/api-reference", "Human-readable V1 reference rendered from the canonical OpenAPI contract."],
-  ["Raw OpenAPI JSON", "/api/v1/openapi.json", "Machine-readable contract for SDKs, editors, and automation."],
+  ["Raw OpenAPI JSON", "/documents/public-api-v1.openapi.json", "Machine-readable contract for SDKs, editors, and automation."],
   ["Authentication", "/developers/authentication", "Create scoped keys and keep secrets server-side."],
   ["Agent Quickstart", "/developers/quickstart", "Follow registration, identity proof, authority, decision, receipt and Replay."],
   ["API Keys", "/developers/api-keys", "Manage active and revoked developer keys."],

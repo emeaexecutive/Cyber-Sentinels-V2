@@ -78,8 +78,8 @@ const faqs = {
 } as const;
 
 const workflowSteps = {
-  en: [["1", "View Demo", "/demo"], ["2", "Candidate Verification", "/verify/candidate"], ["3", "Session Integrity", "/verify/session"], ["4", "Governance Review", "/dashboard/governance"], ["5", "Replay Timeline", "/trust-replay"], ["6", "Verification Receipts", "/verification-receipts"]],
-  es: [["1", "Ver demostración", "/demo"], ["2", "Verificación de candidatos", "/verify/candidate"], ["3", "Integridad de sesión", "/verify/session"], ["4", "Revisión de gobernanza", "/dashboard/governance"], ["5", "Cronología de Replay", "/trust-replay"], ["6", "Recibos de verificación", "/verification-receipts"]],
+  en: [["1", "Request a demo", "/enterprise-access?intent=demo"], ["2", "Candidate Verification", "/verify/candidate"], ["3", "Session Integrity", "/verify/session"], ["4", "Governance Review", "/dashboard/governance"], ["5", "Replay Timeline", "/trust-replay"], ["6", "Verification Receipts", "/verification-replay"]],
+  es: [["1", "Solicitar demostración", "/enterprise-access?intent=demo"], ["2", "Verificación de candidatos", "/verify/candidate"], ["3", "Integridad de sesión", "/verify/session"], ["4", "Revisión de gobernanza", "/dashboard/governance"], ["5", "Cronología de Replay", "/trust-replay"], ["6", "Recibos de verificación", "/verification-replay"]],
 } as const;
 
 async function submitHelpQuestion(formData: FormData) {
@@ -193,7 +193,7 @@ export default async function HelpPage({ searchParams }: HelpPageProps) {
         </section>
 
         <section className="mt-8 flex flex-wrap gap-4">
-          <Link href={localizedPublicHref("/demo", locale)} className="brand-primary-action">{isSpanish ? "Explorar la demostración guiada" : "Explore the guided demo"}</Link>
+          <Link href={localizedPublicHref("/enterprise-access?intent=demo", locale)} className="brand-primary-action">{isSpanish ? "Solicitar una demostración guiada" : "Request a guided demo"}</Link>
           <Link href={localizedPublicHref("/developers/docs", locale)} className="inline-flex min-h-11 items-center text-cyan-200 underline">{isSpanish ? "Documentación para desarrolladores" : "Developer documentation"}</Link>
         </section>
 
@@ -353,13 +353,13 @@ export default async function HelpPage({ searchParams }: HelpPageProps) {
           ) : (
             <div className="mt-5 rounded-lg border border-zinc-800 bg-black p-4">
               <p className="text-sm text-zinc-400">
-                {isSpanish ? "Inicia sesión para enviar una pregunta de ayuda y solicitar una revisión." : "Sign in to submit a help question for review."}
+                {isSpanish ? "Contacta con el equipo para enviar una pregunta de ayuda y solicitar una revisión." : "Contact the team to submit a help question for review."}
               </p>
               <Link
-                href={localizedPublicHref("/login?next=/help", locale)}
+                href={localizedPublicHref("/enterprise-access?intent=support", locale)}
                 className="mt-4 inline-flex rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:border-cyan-500 hover:text-white"
               >
-                {isSpanish ? "Iniciar sesión · contenido en inglés" : "Sign in"}
+                {isSpanish ? "Contactar con el equipo" : "Contact the team"}
               </Link>
             </div>
           )}

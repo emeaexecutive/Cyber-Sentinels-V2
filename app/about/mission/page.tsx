@@ -89,7 +89,7 @@ export default function MissionPage() {
             AI assists. Humans decide. Cyber Sentinels preserves the evidence of how.
           </blockquote>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/about/future-of-trust" className="rounded-md bg-cyan-300 px-5 py-3 text-sm font-semibold text-zinc-950">The Future of Trust</Link>
+            <Link href="/platform" className="rounded-md bg-cyan-300 px-5 py-3 text-sm font-semibold text-zinc-950">Explore the platform</Link>
             <Link href="/enterprise-access" className="rounded-md border border-zinc-600 px-5 py-3 text-sm font-semibold text-white">Enterprise Access</Link>
           </div>
         </div>

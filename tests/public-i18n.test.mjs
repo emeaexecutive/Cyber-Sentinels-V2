@@ -114,8 +114,11 @@ test("middleware selects real Spanish routes without bypassing existing public-r
   assert.equal(unavailable.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive");
 
   const protectedPath = await h.guard("/dashboard");
-  assert.equal(protectedPath.status, 307);
-  assert.equal(new URL(protectedPath.headers.get("location")).pathname, "/login");
+  // The website-only release intentionally returns a hard denial before Auth.
+  assert.equal(protectedPath.status, 503);
+  assert.equal(protectedPath.headers.get("location"), null);
+  assert.match(protectedPath.headers.get("x-robots-tag"), /noindex/);
+  assert.equal(protectedPath.headers.get("cache-control"), "private, no-store");
 
   const english = await h.guard("/platform", {
     "x-public-locale": "es",

@@ -62,16 +62,23 @@ test("homepage stays focused and uses the canonical Operational Trust vocabulary
   assert.match(homepage, /Before an AI agent acts, prove it has the authority to do so\./);
   assert.doesNotMatch(homepage, /Private Beta|Enterprise Pilot Ready|trust universe/i);
 
-  for (const label of [
-    "IDENTITY",
-    "AUTHORITY",
-    "ACTION",
-    "DECISION",
-    "EVIDENCE",
-    "Replay",
+  // Check visible bilingual decision fields, rather than obsolete uppercase
+  // spellings or incidental occurrences in metadata and explanatory prose.
+  const example = homepage.match(/<aside\b[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(example, "the illustrative authority decision must remain visible");
+  for (const [spanish, english] of [
+    ["Acci\u00f3n solicitada", "Requested action"],
+    ["Identidad", "Identity"],
+    ["Autoridad", "Authority"],
+    ["Decisi\u00f3n de pol\u00edtica", "Policy decision"],
   ]) {
-    assert.match(homepage, new RegExp(label));
+    assert.match(example, new RegExp(`<dt[^>]*>\\{isSpanish \\? "${spanish}" : "${english}"\\}</dt>`));
   }
+  assert.match(example, /"Pruebas conservadas" : "Evidence stored"/);
+  assert.match(example, /"Recibo creado" : "Receipt created"/);
+  assert.match(example, /Replay \{isSpanish \? "disponible" : "available"\}/);
+  assert.match(example, />DENY<\/span>/);
+
 });
 
 test("auth affordances remain visible and administrative navigation is role-gated", () => {

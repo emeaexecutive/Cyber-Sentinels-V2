@@ -29,7 +29,7 @@ export default function GovernancePage() {
           title={"Asigne a cada decisión sensible una persona responsable y una justificación revisable."}
           bullets={["Abra la cadena de pruebas antes de avanzar el proceso.", "Asigne el escalado y la revisión a una persona identificada.", "Registre la acción, su justificación y el cambio de confianza resultante.", "Conserve las pruebas mediante la reconstrucción y el recibo final."]}
           primary={{ href: "/es/enterprise-access?intent=trust-team", label: "Hablar con el equipo de confianza" }}
-          secondary={{ href: "/trust-principles", label: "Leer el marco de confianza" }}
+          secondary={{ href: "/es/trust", label: "Leer el marco de confianza" }}
         />
 
         <section className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">

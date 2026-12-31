@@ -28,7 +28,8 @@ test('public Help guidance renders without initializing an unconfigured database
   const html=renderToStaticMarkup(await page({searchParams:Promise.resolve({})}));
   assert.equal(calls,0);
   assert.match(html,/How can we help/);
-  assert.match(html,/Sign in to submit/);
+  assert.match(html,/Contact the team to submit/);
+  assert.match(html,/href="\/enterprise-access\?intent=support"/);
   assert.match(html,/unavailable in this unconfigured local preview/);
   assert.doesNotMatch(html,/name="question"/);
 });

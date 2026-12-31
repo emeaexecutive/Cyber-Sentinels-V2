@@ -27,7 +27,7 @@ export default function GovernancePage() {
           title="Give every sensitive decision a responsible owner and reviewable rationale."
           bullets={["Open the evidence chain before a workflow advances.", "Assign escalation and review to a named owner.", "Record the action, rationale and resulting trust change.", "Preserve proof through Replay and the final receipt."]}
           primary={{ href: "/enterprise-access?intent=trust-team", label: "Talk to Trust Team" }}
-          secondary={{ href: "/trust-principles", label: "Read Trust Framework" }}
+          secondary={{ href: "/trust", label: "Read Trust Framework" }}
         />
 
         <section className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">

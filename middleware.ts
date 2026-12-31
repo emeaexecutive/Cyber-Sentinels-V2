@@ -288,7 +288,7 @@ function isWebsiteReleaseAllowedPath(pathname: string) {
       ? pathname.slice(3)
       : pathname;
   return isIndexablePublicRoute(sourcePath) ||
-    ["/privacy/preferences", "/privacy/consent-history", "/es/unavailable", "/sitemap.xml", "/robots.txt"].includes(pathname);
+    ["/privacy/preferences", "/privacy/consent-history", "/es/unavailable", "/sitemap.xml", "/robots.txt", "/kya-ai-agent-trust-flow.png", "/privacy/cookies", "/documents/cyber-sentinels-operational-trust-whitepaper-v1.pdf", "/documents/public-api-v1.openapi.json"].includes(pathname);
 }
 
 function clearAdminCookie(response: NextResponse) {

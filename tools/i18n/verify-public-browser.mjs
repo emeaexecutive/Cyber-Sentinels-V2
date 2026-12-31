@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,readFileSync,readdirSync,existsSync} from 'node:fs';
 import {chromium} from '@playwright/test';
 import {canonicalPublicRoutes,protectedRoutePrefixes,routeMatchesPrefix} from '../../lib/navigation/route-visibility.ts';
+import {classifyPublicResponse} from './public-response-classification.mjs';
 import {getPublishedPublicEquivalents} from '../../lib/i18n/public-locales.ts';
 
 const origin=process.env.PUBLIC_BROWSER_ORIGIN??'http://127.0.0.1:4340';
@@ -18,7 +19,7 @@ const guardedRoutes=['userPagePrefixes','adminPagePrefixes'].flatMap(name=>{
   assert.ok(declaration,'Missing middleware guard inventory: '+name);
   return [...declaration[1].matchAll(/"([^"]+)"/g)].map(match=>match[1]);
 });
-const protectedPrefixes=[...protectedRoutePrefixes,...guardedRoutes];
+const protectedPrefixes=[...protectedRoutePrefixes,...guardedRoutes,"/login","/design-partner"];
 const report={origin,checkedAt:new Date().toISOString(),scope:'LOCAL public rendering and browser navigation; no hosted Auth/DB/provider qualification',http:[],browser:[],links:[],pageErrors:[],assetFailures:[],apiFailures:[],protectedWorkflowBlockers:[],failures:[]};
 const browser=await chromium.launch({headless:true});
 try{
@@ -34,7 +35,13 @@ try{
     const page=await context.newPage();
     await page.setViewportSize({width,height});
     page.on('pageerror',e=>report.pageErrors.push({viewport,message:e.message}));
-    page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400){const failure={path:new URL(r.url()).pathname,status:r.status()};if(r.url().startsWith(origin+'/api/'))report.apiFailures.push(failure);else if(failure.status===503&&routeMatchesPrefix(failure.path,protectedPrefixes))report.protectedWorkflowBlockers.push(failure);else report.assetFailures.push(failure);}});
+    page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400){
+      const failure={path:new URL(r.url()).pathname,status:r.status(),resourceType:r.request().resourceType()};
+      const kind=classifyPublicResponse({pathname:failure.path,status:failure.status,resourceType:failure.resourceType,knownProtectedWorkflow:routeMatchesPrefix(failure.path,protectedPrefixes)});
+      if(kind==='api_failure')report.apiFailures.push(failure);
+      else if(kind==='protected_workflow_blocker')report.protectedWorkflowBlockers.push(failure);
+      else report.assetFailures.push(failure);
+    }});
     for(const path of paths){
       // Next Link prefetches can stay pending for protected routes in this unbound
       // environment. Readiness is the actual document and visible page contract.
@@ -108,15 +115,28 @@ try{
   report.browser.push({name:'Language navigation retains intent/hash across document reload',passed:true});
   const form=page.locator('main form').filter({has:page.locator('input[name="work_email"]')});
   let submissions=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/enterprise-access'))submissions++;});
-  const submit=form.locator('button[type=submit]');if(await submit.isEnabled())await submit.click();
-  assert.equal(submissions,0,'Empty required fields must not dispatch a form request');
-  report.browser.push({name:'Invalid empty Contact form causes zero API submissions',passed:true});
+  // This approved website release has no server-side enquiry form. Do not
+  // enable one, submit data or click a mailto link to satisfy qualification.
+  assert.equal(await form.count(),0,'The unapproved enquiry form must remain absent');
+  assert.match(await page.locator('main').innerText(),/formulario seguro no est\u00e1 habilitado/);
+  const mailbox=await page.locator('main a[href^="mailto:"]').first().getAttribute('href');
+  assert.match(mailbox,/^mailto:emeaexecutive@icloud\.com\?/);
+  assert.equal(submissions,0,'Mailbox-only public enquiries must cause zero API submissions');
+  report.browser.push({name:'Approved mailbox-only Contact surface; form absent and zero API submissions',passed:true,emailSent:false});
   const spoof=await context.request.get(origin+'/platform',{headers:{'x-public-locale':'es','x-public-source-path':'/admin'}});assert.match(await spoof.text(),/<html[^>]*lang="en"/);
   const fallback=await context.request.get(origin+'/es/demo');assert.match(fallback.url(),/\/es\/unavailable/);assert.match(await fallback.text(),/Continuar en ingl/);
   report.browser.push({name:'Spoofed locale headers denied; untranslated account/demo route has explicit fallback',passed:true});
+  for(const path of ['/login','/design-partner']){
+    const blocked=await context.request.get(origin+path);
+    assert.equal(blocked.status(),503,path+' must remain closed in website-only mode');
+    assert.match(blocked.headers()['x-robots-tag']??'',/noindex/);
+    assert.match(blocked.headers()['cache-control']??'',/no-store/);
+    assert.match(await blocked.text(),/Protected surface unavailable/);
+  }
+  report.browser.push({name:'Account and admission workflows remain closed, non-indexable and non-cacheable',passed:true,hostedWorkflowQualified:false});
   report.passedPublicRendering=report.pageErrors.length===0&&report.assetFailures.length===0;
   report.hostedWorkflowQualified=false;
   report.limitations=['No valid Contact submission, Auth session, consent persistence, real positive Turnstile challenge or provider execution was attempted.','Any API 503s in this unbound local environment remain recorded as blockers, not successful backend tests.'];
   if(!report.passedPublicRendering)process.exitCode=1;
 }catch(error){report.failures.push(error.stack);process.exitCode=1;}
-finally{writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2)+'\n');await browser.close();console.log(JSON.stringify({http:report.http.length,browser:report.browser.length,links:report.links.length,pageErrors:report.pageErrors.length,failures:report.failures,apiFailures:report.apiFailures,passedPublicRendering:report.passedPublicRendering}));}
+finally{writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2)+'\n');await browser.close();console.log(JSON.stringify({http:report.http.length,browser:report.browser.length,links:report.links.length,pageErrors:report.pageErrors.length,failures:report.failures,assetFailures:report.assetFailures,protectedWorkflowBlockers:report.protectedWorkflowBlockers,apiFailures:report.apiFailures,passedPublicRendering:report.passedPublicRendering}));}
