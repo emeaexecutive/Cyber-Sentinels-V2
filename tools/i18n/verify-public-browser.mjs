@@ -108,9 +108,14 @@ try{
   report.browser.push({name:'Language navigation retains intent/hash across document reload',passed:true});
   const form=page.locator('main form').filter({has:page.locator('input[name="work_email"]')});
   let submissions=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/enterprise-access'))submissions++;});
-  const submit=form.locator('button[type=submit]');if(await submit.isEnabled())await submit.click();
-  assert.equal(submissions,0,'Empty required fields must not dispatch a form request');
-  report.browser.push({name:'Invalid empty Contact form causes zero API submissions',passed:true});
+  // This approved website release has no server-side enquiry form. Do not
+  // enable one, submit data or click a mailto link to satisfy qualification.
+  assert.equal(await form.count(),0,'The unapproved enquiry form must remain absent');
+  assert.match(await page.locator('main').innerText(),/formulario seguro no est\u00e1 habilitado/);
+  const mailbox=await page.locator('main a[href^="mailto:"]').first().getAttribute('href');
+  assert.match(mailbox,/^mailto:emeaexecutive@icloud\.com\?/);
+  assert.equal(submissions,0,'Mailbox-only public enquiries must cause zero API submissions');
+  report.browser.push({name:'Approved mailbox-only Contact surface; form absent and zero API submissions',passed:true,emailSent:false});
   const spoof=await context.request.get(origin+'/platform',{headers:{'x-public-locale':'es','x-public-source-path':'/admin'}});assert.match(await spoof.text(),/<html[^>]*lang="en"/);
   const fallback=await context.request.get(origin+'/es/demo');assert.match(fallback.url(),/\/es\/unavailable/);assert.match(await fallback.text(),/Continuar en ingl/);
   report.browser.push({name:'Spoofed locale headers denied; untranslated account/demo route has explicit fallback',passed:true});
