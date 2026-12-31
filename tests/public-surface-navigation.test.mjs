@@ -148,3 +148,16 @@ test("required Sprint 9.4 documentation exists in the tracked source tree", asyn
     "docs/RELEASE_CANDIDATE_AUDIT.md",
   ].map(read));
 });
+
+
+test("website-only release serves the exact published KYA diagram and keeps unknown assets and APIs closed", async () => {
+  const h = harness({ publicSupabaseConfigured: false });
+  const asset = await h.guard("/kya-ai-agent-trust-flow.png");
+  assert.equal(asset.status, 200);
+  assert.equal(asset.headers.get("x-middleware-next"), "1");
+  for (const path of ["/private-evidence.png", "/api/admin/evidence.png", "/api/operational-entities", "/dashboard"]) {
+    const blocked = await h.guard(path);
+    assert.equal(blocked.status, 503, path);
+    assert.match(await blocked.text(), /Protected surface unavailable/);
+  }
+});
