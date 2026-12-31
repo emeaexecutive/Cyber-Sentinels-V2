@@ -102,13 +102,13 @@
       "source": "app/developers/page.tsx",
       "destination": "app/es/developers/page.tsx",
       "displayEdits": 72,
-      "sourceHash": "eeb3cc5bf20097888196ef8de54af43cf8596747deaa431560d6bff4f357a65a"
+      "sourceHash": "b52dbb1d9a28813b14a9a5a562faa7689aebcea31030bd126ea119544009e5f0"
     },
     {
       "source": "app/developers/docs/page.tsx",
       "destination": "app/es/developers/docs/page.tsx",
       "displayEdits": 52,
-      "sourceHash": "e35a2e12ef268cc6e012cc386500ee1e1b509f9aa5cc9f1fe2ce266f4e11f55d"
+      "sourceHash": "c3f5c74cb743a0232a294e948173586456d3e7bf23a4d0ae50240c67d297d8c8"
     },
     {
       "source": "app/developers/authentication/page.tsx",
@@ -120,13 +120,13 @@
       "source": "app/developers/api-reference/page.tsx",
       "destination": "app/es/developers/api-reference/page.tsx",
       "displayEdits": 35,
-      "sourceHash": "9f38cde063eb2cfa7963055e346cb743e4aeea1d45e5d4c21a6f78a224f58953"
+      "sourceHash": "712bab31036da4e414b8710bf030539bc6c9d184c0a17829fdb358c89461c9ed"
     },
     {
       "source": "app/developers/quickstart/page.tsx",
       "destination": "app/es/developers/quickstart/page.tsx",
       "displayEdits": 44,
-      "sourceHash": "8e9cd617a0f7f3fb6a77238b1bdd95bfde678c1d1f6ce9e8b9e4f1eb2ca0400d"
+      "sourceHash": "ffca69af7627e4fd93aa78d3a0d471248158e52736be108640359dbf583b6c34"
     },
     {
       "source": "app/governance/page.tsx",

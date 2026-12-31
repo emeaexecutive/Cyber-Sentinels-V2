@@ -39,11 +39,17 @@ test('all rendered public EN/ES main links respect the actual website-only middl
  t.diagnostic(JSON.stringify({renderedRoutes,uniqueLocalTargets:targets.size,protectedWorkflowBlockers}));
 });
 
-test('raw OpenAPI is static public documentation and does not open execution routes',async()=>{
+test('static OpenAPI download preserves the contract while the API route remains closed',async()=>{
  const h=harness({publicSupabaseConfigured:false});
- assert.equal((await h.guard('/api/v1/openapi.json')).status,200);
- const route=h.load('app/api/v1/openapi.json/route.ts');
- const response=route.GET();assert.equal(response.status,200);assert.equal((await response.json()).openapi,'3.1.0');
- assert.equal(route.POST,undefined);
- for(const path of ['/api/v1/openapi.json/private','/api/v1/decisions','/api/v1/agents','/api/admin','/private-evidence.png'])assert.equal((await h.guard(path)).status,503,path);
+ assert.equal((await h.guard('/documents/public-api-v1.openapi.json')).status,200);
+ const published=JSON.parse(readFileSync('public/documents/public-api-v1.openapi.json','utf8'));
+ assert.deepEqual(published,h.load('lib/public-api/v1/openapi.ts').publicApiOpenApi);
+ assert.equal(published.openapi,'3.1.0');
+ for(const path of ['/api/v1/openapi.json','/documents/public-api-v1.openapi.json/private','/api/v1/decisions','/api/v1/agents','/api/admin','/private-evidence.png'])assert.equal((await h.guard(path)).status,503,path);
+});
+
+test('every declared favicon points to an existing public asset',()=>{
+ const layout=readFileSync('app/layout.tsx','utf8'),icons=layout.match(/icons: \{([\s\S]*?)\n  \},/)[1];
+ const paths=[...icons.matchAll(/"(\/[^\"]+)"/g)].map(m=>m[1]);assert.ok(paths.length);
+ for(const path of paths)assert.ok(existsSync('public'+path),path);
 });

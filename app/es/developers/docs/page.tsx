@@ -14,7 +14,7 @@ const spanishPageMetadata: Metadata = {
 
 const docs = [
   ["Referencia de OpenAPI", "/es/developers/api-reference", "Referencia V1 para personas, generada a partir del contrato canónico de OpenAPI."],
-  ["JSON original de OpenAPI", "/api/v1/openapi.json", "Contrato legible por máquinas para SDK, editores y automatización."],
+  ["JSON original de OpenAPI", "/documents/public-api-v1.openapi.json", "Contrato legible por máquinas para SDK, editores y automatización."],
   ["Autenticación", "/es/developers/authentication", "Cree claves con alcance limitado y conserve los secretos en el servidor."],
   ["Inicio rápido de agentes", "/es/developers/quickstart", "Siga el registro, la prueba de identidad, la autoridad, la decisión, el recibo y la reconstrucción."],
   ["Claves de API", "/developers/api-keys", "Gestione claves de desarrollo activas y revocadas."],

@@ -131,7 +131,7 @@ export default function DevelopersApiReferencePage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/api/v1/openapi.json" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">
+              <Link href="/documents/public-api-v1.openapi.json" className="rounded-lg border border-cyan-800 px-4 py-2 text-sm text-cyan-100">
                 View raw OpenAPI JSON
               </Link>
               <Link href="/developers/docs" className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-200">

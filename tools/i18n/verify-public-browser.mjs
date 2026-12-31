@@ -124,4 +124,4 @@ try{
   report.limitations=['No valid Contact submission, Auth session, consent persistence, real positive Turnstile challenge or provider execution was attempted.','Any API 503s in this unbound local environment remain recorded as blockers, not successful backend tests.'];
   if(!report.passedPublicRendering)process.exitCode=1;
 }catch(error){report.failures.push(error.stack);process.exitCode=1;}
-finally{writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2)+'\n');await browser.close();console.log(JSON.stringify({http:report.http.length,browser:report.browser.length,links:report.links.length,pageErrors:report.pageErrors.length,failures:report.failures,apiFailures:report.apiFailures,passedPublicRendering:report.passedPublicRendering}));}
+finally{writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2)+'\n');await browser.close();console.log(JSON.stringify({http:report.http.length,browser:report.browser.length,links:report.links.length,pageErrors:report.pageErrors.length,failures:report.failures,assetFailures:report.assetFailures,apiFailures:report.apiFailures,passedPublicRendering:report.passedPublicRendering}));}
