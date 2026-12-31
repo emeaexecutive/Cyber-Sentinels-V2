@@ -85,6 +85,14 @@ export default async function Home() {
           <Link className="text-cyan-200 underline" href={isSpanish ? "/es/verification-replay" : "/verification-replay"}>Replay</Link>
           <Link className="text-cyan-200 underline" href={isSpanish ? "/es/trust#trust-memory" : "/trust#trust-memory"}>Trust Memory™</Link>
         </div>
+        <div className="mt-8 max-w-3xl border-t border-zinc-800 pt-6">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">
+            {isSpanish ? "Nuestro principio fundacional" : "Our founding principle"}
+          </h3>
+          <p className="mt-3 text-lg leading-8 text-zinc-200">
+            {isSpanish ? "La tecnología debe fortalecer la autonomía de las personas. La confianza debe ganarse con autenticidad y pruebas, nunca darse por sentada por el estatus o la popularidad." : "Technology should empower humanity. Trust must be earned through authenticity and evidence, never assumed through status or popularity."}
+          </p>
+        </div>
       </section>
     </main>
   );
