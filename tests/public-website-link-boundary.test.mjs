@@ -1,3 +1,4 @@
+import {classifyPublicResponse} from '../tools/i18n/public-response-classification.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readdirSync,readFileSync} from 'node:fs';
@@ -52,4 +53,17 @@ test('every declared favicon points to an existing public asset',()=>{
  const layout=readFileSync('app/layout.tsx','utf8'),icons=layout.match(/icons: \{([\s\S]*?)\n  \},/)[1];
  const paths=[...icons.matchAll(/"(\/[^\"]+)"/g)].map(m=>m[1]);assert.ok(paths.length);
  for(const path of paths)assert.ok(existsSync('public'+path),path);
+});
+
+
+test('closed workflow prefetch is a blocker; failed resources and APIs cannot be counted as success',()=>{
+ const classify=(pathname,status,resourceType,knownProtectedWorkflow)=>classifyPublicResponse({pathname,status,resourceType,knownProtectedWorkflow});
+ assert.equal(classify('/login',503,'fetch',true),'protected_workflow_blocker');
+ assert.equal(classify('/design-partner',503,'document',true),'protected_workflow_blocker');
+ for(const resourceType of ['image','stylesheet','font','script','media','manifest'])assert.equal(classify('/login',503,resourceType,true),'asset_failure');
+ assert.equal(classify('/login',500,'fetch',true),'asset_failure');
+ assert.equal(classify('/login.png',503,'fetch',false),'asset_failure');
+ assert.equal(classify('/api/v1/decisions',503,'fetch',true),'api_failure');
+ assert.equal(classify('/missing.css',404,'stylesheet',false),'asset_failure');
+ assert.equal(classify('/favicon.ico',200,'image',false),null);
 });
