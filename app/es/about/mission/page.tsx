@@ -64,7 +64,7 @@ export default function MissionPage() {
         <div className="mx-auto max-w-6xl px-6 py-20 md:px-8">
           <blockquote className="max-w-4xl text-3xl font-semibold leading-tight tracking-[-0.02em] text-white md:text-5xl">{"La IA ayuda. Las personas deciden. Cyber Sentinels conserva las pruebas de cómo ocurrió."}</blockquote>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/es/platform" className="rounded-md bg-cyan-300 px-5 py-3 text-sm font-semibold text-zinc-950">{"Explorar la plataforma"}</Link>
+            <Link href={"/es/platform"} className="rounded-md bg-cyan-300 px-5 py-3 text-sm font-semibold text-zinc-950">{"Explorar la plataforma"}</Link>
             <Link href={"/es/enterprise-access"} className="rounded-md border border-zinc-600 px-5 py-3 text-sm font-semibold text-white">{"Acceso empresarial"}</Link>
           </div>
         </div>

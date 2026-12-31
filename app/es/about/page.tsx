@@ -31,7 +31,7 @@ export default function AboutUsPage() {
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-300">{"Cyber Sentinels ayuda a supervisar las acciones de agentes de IA comprobando su autoridad frente a políticas actuales y conservando pruebas de las decisiones."}</p>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-300">{"El producto no promete que la IA pueda garantizar la confianza. Es un sistema práctico para mostrar qué se verificó, qué cambió, quién revisó el caso y qué pruebas quedan."}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/es/enterprise-access?intent=demo" className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-cyan-100">{"Solicitar demostración"}</Link>
+            <Link href={"/es/enterprise-access?intent=demo"} className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-cyan-100">{"Solicitar una demostración"}</Link>
             <Link href={"/es/enterprise-access"} className="rounded-lg border border-cyan-800 px-5 py-3 text-sm font-semibold text-cyan-100 hover:border-cyan-400">{"Solicitar acceso empresarial"}</Link>
             <Link href={"/es/enterprise-access?intent=design_partner"} className="rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-100 hover:border-zinc-400">{"Participar como socio de diseño"}</Link>
             <Link href={"/es/enterprise-access?intent=intro_call"} className="rounded-lg border border-zinc-700 px-5 py-3 text-sm font-semibold text-zinc-100 hover:border-zinc-400">{"Reservar una llamada introductoria"}</Link>

@@ -41,7 +41,7 @@ export default function HiringSecurityPage() {
           title={"Aplique la infraestructura del ciclo de confianza continua a decisiones de contratación de impacto."}
           bullets={["Haga visible el riesgo de candidatos sintéticos, entrevistas por suplantación e integridad de sesión.", "Mantenga las decisiones de contratación en manos de revisores humanos responsables.", "Conecte pruebas, justificación de la revisión y resultado final.", "Reconstruya lo que cambió cuando se impugne una decisión."]}
           primary={enterpriseCtas.requestDemo}
-          secondary={{ href: "/es/enterprise-access?intent=demo", label: "Solicitar una demostración" }}
+          secondary={{ href: "/es/enterprise-access?intent=demo", label: "Solicitar una demostración guiada" }}
         />
 
         <section className="mt-8 rounded-lg border border-zinc-800 bg-zinc-950 p-6">
