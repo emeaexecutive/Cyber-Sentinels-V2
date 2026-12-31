@@ -8,6 +8,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest } from "next/server";
+import { fullPlatformFixtureSource } from "./fixtures/website-release-mode.mjs";
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -15,7 +16,7 @@ const origin = "http://localhost:3000";
 
 // Execute the actual routes, middleware and components; replace only framework
 // request context and the external Auth/Turnstile service boundaries.
-export function harness() {
+export function harness({ fullPlatform = false } = {}) {
   const jar = new Map();
   const calls = [];
   let revoked = false;
@@ -98,7 +99,7 @@ export function harness() {
     if (cache.has(filename)) return cache.get(filename);
     const loaded = { exports: {} };
     cache.set(filename, loaded.exports);
-    const output = ts.transpileModule(readFileSync(filename, "utf8"), {
+    const output = ts.transpileModule(fullPlatformFixtureSource(filename, readFileSync(filename, "utf8"), fullPlatform), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => mocks[name] ?? (name.startsWith("@/") ? load(name.slice(2))
@@ -137,7 +138,7 @@ export function harness() {
 }
 
 test("external workload bearer reaches its own verifier while recovery cookies stay quarantined", async () => {
-  const h = harness();
+  const h = harness({ fullPlatform: true });
   const external = 'eyJhbGciOiJFZERTQSJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlLnRlc3QifQ.invalid';
   const allowed = await h.guard('/api/v1/workloads/agent:1/decisions', { authorization: `Bearer ${external}` }, 'POST');
   assert.equal(allowed.status, 200);
@@ -149,7 +150,7 @@ test("external workload bearer reaches its own verifier while recovery cookies s
 });
 
 test("connected recovery: email → PKCE callback → visible form → quarantine → update → sign out → login → no replay", async () => {
-  const h = harness();
+  const h = harness({ fullPlatform: true });
   await h.begin();
   const email = h.calls.find((c) => c.path.endsWith("/recover"));
   assert.equal(new URLSearchParams(email.query).get("redirect_to"), origin + "/auth/callback");
@@ -201,7 +202,7 @@ test("connected recovery: email → PKCE callback → visible form → quarantin
 
 test("normal session plus forged recovery marker and expired recovery fail before password update", async () => {
   for (const expired of [false, true]) {
-    const h = harness();
+    const h = harness({ fullPlatform: true });
     if (expired) { await h.begin(); h.expire(); await h.client().auth.refreshSession(); }
     else {
       await h.client().auth.signInWithPassword({ email: "fixture@example.test", password: "fixture-old-password" });
@@ -217,7 +218,7 @@ test("normal session plus forged recovery marker and expired recovery fail befor
 });
 
 test("Turnstile rejection prevents recovery email dispatch", async () => {
-  const h = harness();
+  const h = harness({ fullPlatform: true });
   const response = await h.load("app/api/auth/password-reset/request/route.ts").POST(h.request("/api/auth/password-reset/request", {
     email: "fixture@example.test", turnstileToken: "invalid",
   }));

@@ -8,6 +8,7 @@ import React from "react";
 
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest } from "next/server.js";
+import { fullPlatformFixtureSource } from "./website-release-mode.mjs";
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -15,7 +16,7 @@ const origin = "http://localhost:3000";
 
 // Execute the actual routes, middleware and components; replace only framework
 // request context and the external Auth/Turnstile service boundaries.
-export function harness({ locale = "en" } = {}) {
+export function harness({ locale = "en", fullPlatform = false } = {}) {
   const jar = new Map();
   const calls = [];
   let accessStatus = "APPROVED";
@@ -94,7 +95,7 @@ export function harness({ locale = "en" } = {}) {
     if (cache.has(filename)) return cache.get(filename);
     const loaded = { exports: {} };
     cache.set(filename, loaded.exports);
-    const output = ts.transpileModule(readFileSync(filename, "utf8"), {
+    const output = ts.transpileModule(fullPlatformFixtureSource(filename, readFileSync(filename, "utf8"), fullPlatform), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => mocks[name] ?? (name.startsWith("@/") ? load(name.slice(2))

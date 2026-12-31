@@ -15,6 +15,7 @@ const envFile = resolve(
   process.env.CYBER_SENTINELS_DOCKER_ENV_FILE || ".env.docker.example",
 );
 const checkConfigOnly = process.argv.includes("--check-config-only");
+const websiteOnly = /^const WEBSITE_RELEASE_ONLY = true;$/m.test(readFileSync(resolve(repoRoot, "middleware.ts"), "utf8"));
 const port = Number(process.env.CYBER_SENTINELS_DOCKER_PORT || "3000");
 
 function fail(message) {
@@ -135,7 +136,7 @@ async function waitForHealth() {
   let lastError;
   for (let attempt = 0; attempt < 80; attempt += 1) {
     try {
-      const result = await getResponse("/api/health");
+      const result = await getResponse(websiteOnly ? "/" : "/api/health");
       if (result.response.ok) return result;
       lastError = new Error(`HTTP ${result.response.status}`);
     } catch (error) {
@@ -143,7 +144,7 @@ async function waitForHealth() {
     }
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 750));
   }
-  fail(`Container health endpoint did not become ready: ${safeDiagnostic(lastError?.message)}`);
+  fail(`Container readiness probe did not become ready: ${safeDiagnostic(lastError?.message)}`);
 }
 
 if (!existsSync(envFile)) fail("Docker env file does not exist.");
@@ -267,31 +268,51 @@ function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   started = true;
 
   const health = await waitForHealth();
-  const healthBody = JSON.parse(health.text);
-  if (healthBody.status !== "ok" || healthBody.probe !== "liveness") {
-    fail("Docker health response did not match the liveness contract.");
-  }
-
-  const homepage = await getResponse("/");
-  if (!homepage.response.ok) fail(`Docker homepage returned HTTP ${homepage.response.status}.`);
-
-  const openApi = await getResponse("/api/v1/openapi.json");
-  if (!openApi.response.ok) fail(`Docker OpenAPI returned HTTP ${openApi.response.status}.`);
-  const openApiBody = JSON.parse(openApi.text);
-  if (!openApiBody.openapi || !openApiBody.paths || Object.keys(openApiBody.paths).length === 0) {
-    fail("Docker OpenAPI document is not a populated OpenAPI contract.");
-  }
-
-  const ready = await getResponse("/api/ready");
-  const readyBody = JSON.parse(ready.text);
-  if (ready.response.status === 200) {
-    if (readyBody.status !== "READY") fail("Docker readiness returned 200 without READY.");
-  } else if (ready.response.status === 503) {
-    if (!readyBody.reasonCode || !["NOT_READY", "BLOCKED"].includes(String(readyBody.status))) {
-      fail("Docker readiness did not identify its unavailable dependency.");
+  if (websiteOnly) {
+    for (const pathname of ["/", "/pricing", "/es/pricing"]) {
+      const probe = await getResponse(pathname);
+      if (!probe.response.ok || !probe.text.includes("Cyber Sentinels")) fail("Website route failed: " + pathname);
     }
+    for (const pathname of ["/api/health", "/api/ready", "/api/v1/openapi.json", "/dashboard", "/back-office"]) {
+      const probe = await getResponse(pathname);
+      if (probe.response.status !== 503 || !probe.response.headers.get("x-robots-tag")?.includes("noindex") ||
+          !probe.response.headers.get("cache-control")?.includes("no-store")) fail("Website-only boundary failed: " + pathname);
+    }
+    console.log("DOCKER_WEBSITE_PUBLIC_ROUTES=PASS");
+    console.log("DOCKER_WEBSITE_PRIVATE_BOUNDARY=PASS");
+    console.log("DOCKER_PLATFORM_HEALTH_READY_OPENAPI=NOT_RUN_WEBSITE_ONLY");
   } else {
-    fail(`Docker readiness returned unexpected HTTP ${ready.response.status}.`);
+    const healthBody = JSON.parse(health.text);
+    if (healthBody.status !== "ok" || healthBody.probe !== "liveness") {
+      fail("Docker health response did not match the liveness contract.");
+    }
+  
+    const homepage = await getResponse("/");
+    if (!homepage.response.ok) fail(`Docker homepage returned HTTP ${homepage.response.status}.`);
+  
+    const openApi = await getResponse("/api/v1/openapi.json");
+    if (!openApi.response.ok) fail(`Docker OpenAPI returned HTTP ${openApi.response.status}.`);
+    const openApiBody = JSON.parse(openApi.text);
+    if (!openApiBody.openapi || !openApiBody.paths || Object.keys(openApiBody.paths).length === 0) {
+      fail("Docker OpenAPI document is not a populated OpenAPI contract.");
+    }
+  
+    const ready = await getResponse("/api/ready");
+    const readyBody = JSON.parse(ready.text);
+    if (ready.response.status === 200) {
+      if (readyBody.status !== "READY") fail("Docker readiness returned 200 without READY.");
+    } else if (ready.response.status === 503) {
+      if (!readyBody.reasonCode || !["NOT_READY", "BLOCKED"].includes(String(readyBody.status))) {
+        fail("Docker readiness did not identify its unavailable dependency.");
+      }
+    } else {
+      fail(`Docker readiness returned unexpected HTTP ${ready.response.status}.`);
+    }
+  
+  
+    console.log("DOCKER_HEALTH=PASS");
+    console.log(`DOCKER_READY_HTTP=${ready.response.status};REASON=${readyBody.reasonCode || "READY"}`);
+    console.log(`DOCKER_OPENAPI=PASS;ROUTES=${Object.keys(openApiBody.paths).length}`);
   }
 
   const logs = run(docker, ["logs", container], { capture: true }).stdout;
@@ -307,11 +328,8 @@ function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   console.log(`DOCKER_RUNTIME_USER_B=${rebuildImageUser}`);
   console.log(`DOCKER_REPRODUCIBILITY=PASS;SOURCE_BASE_SHA=${sha};SOURCE_STATE=${sourceState};NODE_MAJOR=22`);
   console.log("DOCKER_HOMEPAGE=PASS");
-  console.log("DOCKER_HEALTH=PASS");
-  console.log(`DOCKER_READY_HTTP=${ready.response.status};REASON=${readyBody.reasonCode || "READY"}`);
-  console.log(`DOCKER_OPENAPI=PASS;ROUTES=${Object.keys(openApiBody.paths).length}`);
   console.log("DOCKER_SECRET_AND_LOG_SCAN=PASS");
-  console.log("DOCKER_VERIFY=PASS");
+  console.log(`DOCKER_VERIFY=PASS;SCOPE=${websiteOnly ? "WEBSITE_ONLY" : "FULL_PLATFORM"}`);
 } finally {
   if (started) {
     run(docker, ["stop", "--time", "10", container], { capture: true, allowFailure: true });

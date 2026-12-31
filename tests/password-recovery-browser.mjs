@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { harness } from "./password-recovery-flow.test.mjs";
 
 test("browser submits the real reset form to the secure completion route and navigates to login", async () => {
-  const h = harness();
+  const h = harness({ fullPlatform: true });
   await h.begin();
   const bundle = await build({
     stdin: { contents: 'import React from "react"; import {createRoot} from "react-dom/client"; import {ResetPasswordForm} from "./app/account/reset-password/reset-password-form"; createRoot(document.getElementById("root")).render(<ResetPasswordForm/>);',
@@ -69,7 +69,7 @@ test("email recovery stays in one tab through callback, reset and one login navi
   try {
     for (const state of ["fresh", "signed-out", "authenticated", "stale-cookie", "expired-link", "consumed-link"]) {
       let origin = "http://localhost:3000";
-      const h = harness();
+      const h = harness({ fullPlatform: true });
       if (["signed-out", "authenticated", "consumed-link"].includes(state)) {
         await h.client().auth.signInWithPassword({ email: "fixture@example.test", password: "fixture-password" });
         if (state === "signed-out") await h.client().auth.signOut({ scope: "local" });
