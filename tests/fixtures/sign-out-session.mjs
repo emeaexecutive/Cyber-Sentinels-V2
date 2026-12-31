@@ -93,6 +93,11 @@ export function harness({ locale = "en", fullPlatform = false } = {}) {
     if (!resolved) throw new Error(`Test module could not resolve to a source file: ${filename}`);
     filename = resolved;
     if (cache.has(filename)) return cache.get(filename);
+    if (filename.endsWith(".json")) {
+      const data = JSON.parse(readFileSync(filename, "utf8"));
+      cache.set(filename, data);
+      return data;
+    }
     const loaded = { exports: {} };
     cache.set(filename, loaded.exports);
     const output = ts.transpileModule(fullPlatformFixtureSource(filename, readFileSync(filename, "utf8"), fullPlatform), {

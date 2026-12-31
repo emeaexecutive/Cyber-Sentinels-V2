@@ -41,8 +41,8 @@ export default function AboutUsPage() {
             reviewed the case and what proof remains.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/demo" className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-cyan-100">
-              View Demo
+            <Link href="/enterprise-access?intent=demo" className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-cyan-100">
+              Request a demo
             </Link>
             <Link href="/enterprise-access" className="rounded-lg border border-cyan-800 px-5 py-3 text-sm font-semibold text-cyan-100 hover:border-cyan-400">
               Request Enterprise Access

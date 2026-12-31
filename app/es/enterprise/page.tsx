@@ -126,7 +126,7 @@ export default function EnterprisePage() {
           </div>
           <div className="mt-6 flex flex-wrap gap-4">
             <Link href={"/es/security"} className="inline-flex text-sm font-semibold text-cyan-200 hover:text-white">{"Consultar controles de seguridad →"}</Link>
-            <Link href="/enterprise/trust-platform" className="inline-flex text-sm font-semibold text-cyan-200 hover:text-white">{"Abrir la vista de coordinación de Epic 36 →"}</Link>
+            <Link href="/es/platform" className="inline-flex text-sm font-semibold text-cyan-200 hover:text-white">{"Ver la plataforma →"}</Link>
           </div>
         </section>
       </div>

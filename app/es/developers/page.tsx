@@ -126,9 +126,9 @@ export default function DevelopersPage() {
             <div className="mt-4 flex flex-wrap gap-3">
               {[
                 ["/es/security", "Seguridad"],
-                ["/trust-principles", "Principios de confianza"],
-                ["/ai-governance", "Gobernanza de IA"],
-                ["/transparency", "Transparencia"],
+                ["/es/trust", "Principios de confianza"],
+                ["/es/governance", "Gobernanza de IA"],
+                ["/es/trust#provider-transparency", "Transparencia"],
                 ["/es/documents", "Documentos"],
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="rounded-lg border border-cyan-800 px-3 py-2 text-sm text-cyan-100 hover:text-white">

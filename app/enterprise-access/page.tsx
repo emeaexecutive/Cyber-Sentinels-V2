@@ -108,7 +108,7 @@ export default async function EnterpriseAccessPage({ searchParams }: {
           </div>
           <div className="mt-8 flex flex-wrap gap-3 text-sm">
             <Link href={localizedPublicHref("/pricing", locale)} className="brand-secondary-action">{isSpanish ? "Consultar precios orientativos" : "View indicative pricing"}</Link>
-            <Link href={localizedPublicHref("/demo", locale)} className="brand-secondary-action">{isSpanish ? "Ver demostración guiada" : "View Guided Demo"}</Link>
+            <Link href={localizedPublicHref("/verification-replay", locale)} className="brand-secondary-action">{isSpanish ? "Ver pruebas de decisiones" : "Explore decision evidence"}</Link>
           </div>
         </section>
 

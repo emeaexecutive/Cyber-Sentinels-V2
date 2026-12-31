@@ -39,7 +39,7 @@ export default function HiringSecurityPage() {
           title="Apply Continuous Trust Lifecycle infrastructure to consequential hiring decisions."
           bullets={["Surface synthetic applicant, proxy interview and session-integrity risk.", "Keep hiring judgment with accountable human reviewers.", "Connect evidence, review rationale and the final outcome.", "Replay what changed when a decision is challenged."]}
           primary={enterpriseCtas.requestDemo}
-          secondary={{ href: "/demo/hiring-attack", label: "View Guided Scenario" }}
+          secondary={{ href: "/enterprise-access?intent=demo", label: "Request a guided demo" }}
         />
 
         <section className="mt-8 rounded-lg border border-zinc-800 bg-zinc-950 p-6">

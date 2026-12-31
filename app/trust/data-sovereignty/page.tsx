@@ -28,7 +28,7 @@ export default function DataSovereigntyPage() {
           title="Keep provider use, data policy and the enterprise trust record under customer control."
           bullets={["Classify data before any provider interaction.", "Block restricted data from external processing.", "Preserve the same authority and audit contract across provider changes.", "Verify regional, retention and contractual guarantees per deployment."]}
           primary={{ href: "/enterprise-access?intent=trust-team", label: "Talk to Trust Team" }}
-          secondary={{ href: "/trust-principles", label: "Read Trust Framework" }}
+          secondary={{ href: "/trust", label: "Read Trust Framework" }}
         />
 
         <section className="mt-8">
