@@ -48,3 +48,14 @@ test('website release disables platform execution and background jobs',()=>{
  assert.match(middleware,/pathname === "\/api\/consent"/);
  assert.equal(vercel.crons,undefined);
 });
+
+test('security due diligence links do not publish or certify draft policy',()=>{
+ const {LegalDraftPage}=load('components/legal-draft-page.tsx');
+ const draft={title:'Security',subtitle:'UNAPPROVED WARRANTY',sections:[{title:'PRIVATE POLICY',body:'UNAPPROVED'}]};
+ const html=renderToStaticMarkup(LegalDraftPage({...draft,showSecurityResources:true}));
+ assert.match(html,/approved version has not been published/);
+ assert.match(html,/not an approved security policy or certification/);
+ assert.doesNotMatch(html,/UNAPPROVED|PRIVATE POLICY/);
+ for(const path of ['/enterprise/buyer-documentation','/enterprise/pilot-checklist','/developers/docs','/enterprise-access?intent=trust-team'])assert.ok(html.includes('href="'+path+'"'),path);
+ assert.doesNotMatch(renderToStaticMarkup(LegalDraftPage(draft)),/Technical due diligence/);
+});

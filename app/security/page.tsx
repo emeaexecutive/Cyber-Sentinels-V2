@@ -16,6 +16,7 @@ export default function SecurityPage() {
   return (
     <LegalDraftPage
       title="Security and Online Safety"
+      showSecurityResources
       subtitle="Cyber Sentinels is designed around evidence-backed verification, protected evidence handling, accountable governance review and auditable operational chronology."
       sections={[
         {
