@@ -161,3 +161,26 @@ test("website-only release serves the exact published KYA diagram and keeps unkn
     assert.match(await blocked.text(), /Protected surface unavailable/);
   }
 });
+
+test("actual EN/ES customer journey is quote-only, truthful and connected to security review", async () => {
+  for (const locale of ["en", "es"]) {
+    const prefix = locale === "es" ? "/es" : "";
+    const h = harness({locale});
+    const page = h.load("app" + prefix + "/enterprise-access/page.tsx");
+    const html = renderToStaticMarkup(await page.default({searchParams: Promise.resolve({intent:"pilot",success:"1",error:"1"})}));
+    assert.match(html, locale === "es" ? /Qué queremos demostrar/ : /What we want to demonstrate/);
+    assert.doesNotMatch(html, /Your request has been received|Hemos recibido tu solicitud|Please check the required fields|Comprueba los campos obligatorios/);
+    assert.match(html, /mailto:emeaexecutive@icloud\.com\?subject=/);
+    for (const target of ["/enterprise/pilot-checklist", "/enterprise/buyer-documentation", "/developers/docs"]) {
+      assert.ok(html.includes('href="' + prefix + target + '"'), locale + " " + target);
+    }
+    const security = h.load("app" + prefix + "/security/page.tsx");
+    const securityHtml = renderToStaticMarkup(await security.default());
+    assert.match(securityHtml, locale === "es" ? /Todavía no se ha publicado una versión aprobada/ : /approved version has not been published/);
+    assert.match(securityHtml, locale === "es" ? /no constituyen una política de seguridad aprobada ni una certificación/ : /not an approved security policy or certification/);
+    assert.doesNotMatch(securityHtml, /security@cybersentinels\.ai|No Raw Biometric Storage/);
+    for (const target of ["/enterprise/pilot-checklist", "/enterprise/buyer-documentation", "/developers/docs", "/enterprise-access?intent=trust-team"]) {
+      assert.ok(securityHtml.includes('href="' + prefix + target + '"'), locale + " " + target);
+    }
+  }
+});
