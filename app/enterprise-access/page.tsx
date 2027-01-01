@@ -4,6 +4,7 @@ import Link from "next/link";
 import { EnterpriseAccessForm } from "@/components/turnstile-field";
 import { EvidenceDisclaimer } from "@/components/evidence-disclaimer";
 import { operationalPilotTemplates } from "@/lib/pilot-templates";
+import { buildPilotContactHref, pilotProofScenarios } from "@/lib/pilot-engagement";
 import { getPublicRequestLocale } from "@/lib/i18n/request-locale";
 import { localizedPublicHref, publicPageAlternates } from "@/lib/i18n/public-locales";
 
@@ -35,6 +36,7 @@ export default async function EnterpriseAccessPage({ searchParams }: {
   const trustTeam = query.intent === "trust-team";
   const pilot = query.intent === "pilot";
   const enterpriseFormEnabled = false;
+  const contactHref = buildPilotContactHref("mailto:emeaexecutive@icloud.com", locale, query.intent);
   const pageTitle = designPartner
     ? isSpanish ? "Conviértete en socio de diseño" : "Become a Design Partner"
     : introCall
@@ -44,7 +46,7 @@ export default async function EnterpriseAccessPage({ searchParams }: {
         : trustTeam
           ? isSpanish ? "Hablar con el equipo de confianza" : "Talk to Trust Team"
           : pilot
-            ? isSpanish ? "Iniciar un piloto" : "Start Pilot"
+            ? isSpanish ? "Consultar un piloto controlado" : "Discuss a controlled pilot"
             : isSpanish ? "Solicitar acceso empresarial" : "Request Enterprise Access";
   const buttonLabel = designPartner
     ? isSpanish ? "Conviértete en socio de diseño" : "Become a Design Partner"
@@ -55,7 +57,7 @@ export default async function EnterpriseAccessPage({ searchParams }: {
         : trustTeam
           ? isSpanish ? "Hablar con el equipo de confianza" : "Talk to Trust Team"
           : pilot
-            ? isSpanish ? "Iniciar un piloto" : "Start Pilot"
+            ? isSpanish ? "Consultar un piloto controlado" : "Discuss a controlled pilot"
             : isSpanish ? "Solicitar acceso empresarial" : "Request Enterprise Access";
   const accessCapabilities = isSpanish
     ? [["Estado de confianza persistente", "El estado operativo permanece visible cuando cambian la identidad, la autorización, la sesión y las pruebas."], ["Escalado de gobernanza", "La autoridad humana permanece vinculada a la transición del flujo y a su justificación."], ["Continuidad de Replay", "La cronología de Replay, los recibos y las referencias de auditoría conservan qué cambió y por qué."], ["Ejecución gobernada", "Los equipos pueden ver si la actividad humana o del agente está autorizada, restringida o pendiente de revisión."]]
@@ -68,7 +70,7 @@ export default async function EnterpriseAccessPage({ searchParams }: {
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">{isSpanish ? "Contacto empresarial" : "Enterprise Access"}</p>
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-zinc-500">{isSpanish ? "Resumen ejecutivo" : "Executive Summary"}</p>
           <h1 className="mt-4 text-4xl font-semibold md:text-5xl">{pageTitle}</h1>
-          <p className="mt-4 text-sm text-zinc-300">{isSpanish ? "¿Prefieres el correo electrónico? " : "Prefer email? "}<a className="text-cyan-200 underline" href={isSpanish ? "mailto:emeaexecutive@icloud.com?subject=Consulta%20sobre%20Cyber%20Sentinels" : "mailto:emeaexecutive@icloud.com?subject=Cyber%20Sentinels%20Pilot%20Enquiry"}>{isSpanish ? "Contacta con la dirección sobre acceso o un piloto" : "Contact the founder about access or a pilot"}</a>. {isSpanish ? "Se abrirá tu aplicación de correo." : "This opens your email application."}</p>
+          <p className="mt-4 text-sm text-zinc-300">{isSpanish ? "¿Prefieres el correo electrónico? " : "Prefer email? "}<a className="text-cyan-200 underline" href={contactHref}>{isSpanish ? "Contacta con la dirección sobre acceso o un piloto" : "Contact the founder about access or a pilot"}</a>. {isSpanish ? "Se abrirá tu aplicación de correo." : "This opens your email application."}</p>
           <ul className="mt-5 grid max-w-2xl gap-3 text-sm leading-6 text-zinc-300 sm:grid-cols-2">
             <li className="border-l border-cyan-900 pl-4">{isSpanish ? "Describe el flujo y la decisión empresarial en riesgo." : "Name the workflow and business decision at risk."}</li>
             <li className="border-l border-cyan-900 pl-4">{isSpanish ? "Identifica a la persona responsable de la operación." : "Identify the accountable operational owner."}</li>
@@ -106,6 +108,27 @@ export default async function EnterpriseAccessPage({ searchParams }: {
               </div>
             ))}
           </div>
+          <section aria-labelledby="pilot-proof-heading" className="mt-8 rounded-xl border border-zinc-800 bg-[#070b12] p-5 sm:p-6">
+            <h2 id="pilot-proof-heading" className="text-xl font-semibold text-white">{isSpanish ? "Qué queremos demostrar" : "What we want to demonstrate"}</h2>
+            <p className="mt-2 text-sm leading-6 text-zinc-300">{isSpanish ? "Una sesión de 30 minutos sobre un flujo de pagos sintéticos. Estos son los criterios de aceptación previstos, no resultados de una ejecución en vivo." : "A 30-minute session around one synthetic payment workflow. These are proposed acceptance criteria, not results from a live execution."}</p>
+            <ol className="mt-4 divide-y divide-zinc-800">
+              {pilotProofScenarios[locale].map((scenario) => (
+                <li key={scenario.id} className="grid gap-2 py-4 sm:grid-cols-[6rem_1fr] sm:items-start">
+                  <span className={`w-fit rounded-md border px-2.5 py-1 text-xs font-semibold ${scenario.status === "ALLOW" ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200" : scenario.status === "DENY" ? "border-red-500/40 bg-red-950/30 text-red-200" : scenario.status === "REVIEW" ? "border-amber-500/40 bg-amber-950/30 text-amber-200" : "border-cyan-500/40 bg-cyan-950/30 text-cyan-200"}`}>{scenario.status}</span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-zinc-100">{scenario.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-zinc-300">{scenario.evidence}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 border-t border-zinc-800 pt-4 text-xs leading-5 text-zinc-400">{isSpanish ? "Sin dinero real ni datos de clientes. El piloto requiere alcance, límites de seguridad y aceptación acordados." : "No real money or customer data. A pilot requires agreed scope, security boundaries and acceptance criteria."}</p>
+            <div className="mt-4 flex flex-wrap gap-4 text-sm">
+              <Link className="font-semibold text-cyan-200 underline" href={localizedPublicHref("/enterprise/pilot-checklist", locale)}>{isSpanish ? "Lista de comprobación del piloto" : "Pilot acceptance checklist"}</Link>
+              <Link className="font-semibold text-cyan-200 underline" href={localizedPublicHref("/enterprise/buyer-documentation", locale)}>{isSpanish ? "Documentación para compradores" : "Buyer assurance documentation"}</Link>
+              <Link className="font-semibold text-cyan-200 underline" href={localizedPublicHref("/developers/docs", locale)}>{isSpanish ? "Contrato y documentación de la API" : "API contract and documentation"}</Link>
+            </div>
+          </section>
           <div className="mt-8 flex flex-wrap gap-3 text-sm">
             <Link href={localizedPublicHref("/pricing", locale)} className="brand-secondary-action">{isSpanish ? "Consultar precios orientativos" : "View indicative pricing"}</Link>
             <Link href={localizedPublicHref("/verification-replay", locale)} className="brand-secondary-action">{isSpanish ? "Ver pruebas de decisiones" : "Explore decision evidence"}</Link>
@@ -113,23 +136,23 @@ export default async function EnterpriseAccessPage({ searchParams }: {
         </section>
 
         <section className="min-w-0 rounded-lg border border-zinc-800 bg-black p-6">
-          {query.success ? <p className="mb-5 rounded-md border border-emerald-900 bg-emerald-950/20 p-4 text-sm text-emerald-100">{isSpanish ? "Hemos recibido tu solicitud. Nos pondremos en contacto contigo para hablar del encaje y los siguientes pasos del piloto." : "Your request has been received. We will follow up about pilot fit and next steps."}</p> : null}
-          {query.error ? <p className="mb-5 rounded-md border border-amber-900 bg-amber-950/20 p-4 text-sm text-amber-100">{isSpanish ? "Comprueba los campos obligatorios e inténtalo de nuevo." : "Please check the required fields and try again."}</p> : null}
+          {enterpriseFormEnabled && query.success ? <p className="mb-5 rounded-md border border-emerald-900 bg-emerald-950/20 p-4 text-sm text-emerald-100">{isSpanish ? "Hemos recibido tu solicitud. Nos pondremos en contacto contigo para hablar del encaje y los siguientes pasos del piloto." : "Your request has been received. We will follow up about pilot fit and next steps."}</p> : null}
+          {enterpriseFormEnabled && query.error ? <p className="mb-5 rounded-md border border-amber-900 bg-amber-950/20 p-4 text-sm text-amber-100">{isSpanish ? "Comprueba los campos obligatorios e inténtalo de nuevo." : "Please check the required fields and try again."}</p> : null}
           {enterpriseFormEnabled ? (
             <EnterpriseAccessForm buttonLabel={buttonLabel} designPartner={designPartner} locale={locale} />
           ) : (
             <div className="grid gap-4 text-sm leading-6 text-zinc-300">
+              <h2 className="text-xl font-semibold text-white">{isSpanish ? "Hablemos de tu caso de uso" : "Discuss your use case"}</h2>
               <p>{isSpanish
-                ? "El formulario seguro no está habilitado en esta edición pública. Para una demostración, un piloto o una conversación de diseño, escribe directamente a la dirección."
-                : "The secure form is not enabled in this public edition. For a demo, pilot or design-partner conversation, contact the founder directly."}</p>
+                ? "El formulario seguro no está habilitado en esta edición pública. La admisión a un entorno protegido se acuerda durante la incorporación. Escribe directamente a la dirección."
+                : "The secure form is not enabled in this public edition. Access to a protected environment is arranged during onboarding. Contact the founder directly."}</p>
               <a
                 className="brand-primary-action w-full p-3 text-center"
-                href={isSpanish
-                  ? "mailto:emeaexecutive@icloud.com?subject=Consulta%20sobre%20Cyber%20Sentinels"
-                  : "mailto:emeaexecutive@icloud.com?subject=Cyber%20Sentinels%20Pilot%20Enquiry"}
+                href={contactHref}
               >
-                {isSpanish ? "Escribir a la dirección" : "Email the founder"}
+                {isSpanish ? "Preparar correo de consulta" : "Prepare enquiry email"}
               </a>
+              <p className="text-xs leading-5 text-zinc-400">{isSpanish ? "Se abrirá un borrador de correo con preguntas sobre el piloto. No se envía nada automáticamente. No compartas credenciales, datos personales ni información de transacciones." : "Opens an email draft with pilot discovery questions. Nothing is sent automatically. Do not share credentials, personal data or transaction information."}</p>
             </div>
           )}
         </section>
